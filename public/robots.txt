@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Sitemap placeholder — replace the host when the app is deployed.
+# Sitemap: https://example.com/sitemap.xml

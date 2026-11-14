@@ -1,0 +1,82 @@
+import { ar } from './ar'
+import { en, type TranslationKey } from './en'
+
+export type Locale = 'en' | 'ar'
+
+export interface LocaleMeta {
+  readonly label: string
+  readonly nativeLabel: string
+  readonly dir: 'ltr' | 'rtl'
+  readonly htmlLang: string
+  /** Arabic keeps Latin digits for data density and readability. */
+  readonly intlLocale: string
+}
+
+export const DEFAULT_LOCALE: Locale = 'en'
+
+export const LOCALES: Record<Locale, LocaleMeta> = {
+  en: { label: 'English', nativeLabel: 'English', dir: 'ltr', htmlLang: 'en', intlLocale: 'en-US' },
+  ar: { label: 'Arabic', nativeLabel: 'العربية', dir: 'rtl', htmlLang: 'ar', intlLocale: 'ar-u-nu-latn' },
+}
+
+const dictionaries = { en, ar } as const
+
+export type TranslationParams = Record<string, string | number>
+
+/**
+ * Translate a key for a locale and interpolate `{param}` placeholders.
+ * Missing keys fall back to English so a partial translation never breaks the UI.
+ */
+export function translate(locale: Locale, key: TranslationKey, params?: TranslationParams): string {
+  const template: string = dictionaries[locale]?.[key] ?? en[key] ?? key
+  if (!params) return template
+
+  return template.replace(/\{(\w+)\}/g, (match, name: string) =>
+    Object.hasOwn(params, name) ? String(params[name]) : match,
+  )
+}
+
+export function isLocale(value: unknown): value is Locale {
+  return value === 'en' || value === 'ar'
+}
+
+/** Pick the best locale for a raw `navigator.language` value. */
+export function detectLocale(language: string | undefined): Locale {
+  return language?.toLowerCase().startsWith('ar') ? 'ar' : DEFAULT_LOCALE
+}
+
+export function formatNumber(locale: Locale, value: number, options?: Intl.NumberFormatOptions): string {
+  return new Intl.NumberFormat(LOCALES[locale].intlLocale, options).format(value)
+}
+
+export function formatCurrency(locale: Locale, value: number, currency = 'USD'): string {
+  return new Intl.NumberFormat(LOCALES[locale].intlLocale, {
+    style: 'currency',
+    currency,
+    maximumFractionDigits: 0,
+  }).format(value)
+}
+
+export function formatPercent(locale: Locale, ratio: number, fractionDigits = 1): string {
+  return new Intl.NumberFormat(LOCALES[locale].intlLocale, {
+    style: 'percent',
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  }).format(ratio)
+}
+
+export function formatTime(locale: Locale, date: Date): string {
+  return new Intl.DateTimeFormat(LOCALES[locale].intlLocale, {
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date)
+}
+
+/** Short weekday for an ISO date (YYYY-MM-DD), interpreted in local time. */
+export function formatWeekday(locale: Locale, isoDate: string): string {
+  return new Intl.DateTimeFormat(LOCALES[locale].intlLocale, { weekday: 'short' }).format(
+    new Date(`${isoDate}T00:00:00`),
+  )
+}
+
+export type { TranslationKey }

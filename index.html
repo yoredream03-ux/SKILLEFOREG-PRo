@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <title>Nova — Build products that scale</title>
+    <meta
+      name="description"
+      content="Nova is a bilingual (Arabic/English) product platform starter with a production-grade design system, dark mode and RTL support."
+    />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111322" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="index, follow" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Nova" />
+    <meta property="og:title" content="Nova — Build products that scale" />
+    <meta
+      property="og:description"
+      content="A bilingual product platform starter with a production-grade design system, dark mode and full RTL support."
+    />
+    <meta property="og:image" content="/og-cover.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Nova — Build products that scale" />
+    <meta
+      name="twitter:description"
+      content="A bilingual product platform starter with a production-grade design system, dark mode and full RTL support."
+    />
+
+    <script>
+      // Apply the persisted theme before first paint to prevent a flash of the wrong theme.
+      ;(function () {
+        try {
+          var stored = localStorage.getItem('nova-theme')
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+          var isDark = stored === 'dark' || ((!stored || stored === 'system') && prefersDark)
+          var root = document.documentElement
+          root.classList.toggle('dark', isDark)
+          root.style.colorScheme = isDark ? 'dark' : 'light'
+        } catch {
+          /* localStorage can be unavailable in private mode */
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>This application requires JavaScript to run.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
