@@ -27,19 +27,23 @@ npm run typecheck && npm run lint && npm test && npm run build
 
 ---
 
-## Phase 1 — App Shell & Design Tokens ⏳
+## Phase 1 — App Shell & Design Tokens ✅
 
-- [ ] فرع `feat/skillforge-os-v5` (بعد الموافقة).
-- [ ] توكنز V5: `--secondary`, `--text` alias, ألوان 8 فئات, ألوان 4 رتب, هويات مستخدمين مستقلة.
-- [ ] ثيم داكن افتراضي + إبقاء الفاتح + انتقال سلس للمتغيرات.
-- [ ] `AppShell`: Sidebar (طي/فتح، مؤشر نشط متحرك، أيقونات تدور/تكبر) + Header + MobileNav.
-- [ ] ستة أقسام أساسية + Settings/Profile/Notifications/Help.
-- [ ] تقسيم i18n إلى وحدات مجال + اتحاد مفاتيح واحد.
-- [ ] مكوّنات UI جديدة: Modal, Input, Select, Tabs, Progress, Tooltip, Dropdown, EmptyState, StarRating.
-- [ ] Placeholder صفحات معلّمة "Phase N" — **لا أزرار وهمية**.
-- [ ] اختبارات: توجيه + RTL + فتح/طي Sidebar.
+- [x] فرع `feat/skillforge-os-v5` (بعد الموافقة).
+- [x] توكنز V5: `--secondary`, `--text` alias, ألوان 8 فئات, ألوان 4 رتب, هويات مستخدمين مستقلة.
+- [x] ثيم داكن افتراضي + إبقاء الفاتح + مفتاح `skillforge:v5:theme` + سكربت ما قبل الرسم.
+- [x] `AppShell`: Sidebar (طي/فتح محفوظ، مؤشر نشط متحرك، أيقونات) + Header + MobileNav (Escape + قفل تمرير).
+- [x] ستة أقسام أساسية + Settings/Profile/Notifications/Help.
+- [x] قاموس شل i18n مستقل (`shell/en.ts` + `shell/ar.ts`) مدموج بنوع واحد.
+- [x] مكوّنات UI جديدة: Modal, Input, Select, Tabs, Progress, Tooltip, Dropdown, EmptyState, StarRating.
+- [x] Placeholder صفحات معلّمة "Phase N" — **لا أزرار وهمية**.
+- [x] اختبارات: ثيم + توجيه + RTL + فتح/طي Sidebar (7 اختبارات، الإجمالي 19/19).
 
-**القبول:** التنقل يعمل على 360px وسطح المكتب، اللغة تُبدّل الاتجاه بلا كسر، وكل الفحوص خضراء.
+**القبول:** ✅ التنقل يعمل على 360px وسطح المكتب، اللغة تُبدّل الاتجاه بلا كسر، وكل الفحوص خضراء
+(typecheck/lint/tests/build + dev smoke).
+
+**ملاحظات للمرحلة 2:** الصفحات القديمة ما زالت في الكود بلا توجيه؛ تُزال/تُعاد استخدامها هنا. استخدم
+`renderApp` من `tests/test-utils.tsx` (لا Data Router في الاختبارات).
 
 ---
 

@@ -14,7 +14,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       type="button"
       onClick={toggleTheme}
       className={cn(
-        'grid size-10 place-items-center rounded-full border border-border-subtle bg-surface text-foreground',
+        'grid size-9 place-items-center rounded-full border border-border-subtle bg-surface text-foreground sm:size-10',
         'transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
         className,
       )}

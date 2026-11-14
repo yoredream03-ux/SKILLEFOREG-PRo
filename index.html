@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="en" dir="ltr" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,43 +7,46 @@
     <link rel="apple-touch-icon" href="/favicon.svg" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <title>Nova — Build products that scale</title>
+    <title>SkillForge OS — AI Skills Marketplace</title>
     <meta
       name="description"
-      content="Nova is a bilingual (Arabic/English) product platform starter with a production-grade design system, dark mode and RTL support."
+      content="SkillForge OS V5: a local-first workspace to discover, publish and manage AI skills, with an IDE-style builder and reputation system."
     />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#111322" media="(prefers-color-scheme: dark)" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#0b1020" />
+    <meta name="color-scheme" content="dark light" />
     <meta name="robots" content="index, follow" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Nova" />
-    <meta property="og:title" content="Nova — Build products that scale" />
+    <meta property="og:site_name" content="SkillForge OS" />
+    <meta property="og:title" content="SkillForge OS — AI Skills Marketplace" />
     <meta
       property="og:description"
-      content="A bilingual product platform starter with a production-grade design system, dark mode and full RTL support."
+      content="Discover, build and manage AI skills in one local-first workspace."
     />
     <meta property="og:image" content="/og-cover.svg" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Nova — Build products that scale" />
-    <meta
-      name="twitter:description"
-      content="A bilingual product platform starter with a production-grade design system, dark mode and full RTL support."
-    />
+    <meta name="twitter:title" content="SkillForge OS — AI Skills Marketplace" />
+    <meta name="twitter:description" content="Discover, build and manage AI skills in one local-first workspace." />
 
     <script>
-      // Apply the persisted theme before first paint to prevent a flash of the wrong theme.
+      // Apply the stored theme before first paint. Dark is the V5 default.
       ;(function () {
         try {
-          var stored = localStorage.getItem('nova-theme')
-          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-          var isDark = stored === 'dark' || ((!stored || stored === 'system') && prefersDark)
+          var raw = localStorage.getItem('skillforge:v5:theme')
+          var stored = null
+          try {
+            stored = raw === null ? null : JSON.parse(raw)
+          } catch {
+            stored = null
+          }
+          if (stored !== 'dark' && stored !== 'light' && stored !== 'system') stored = null
+          var prefersDark = !window.matchMedia('(prefers-color-scheme: light)').matches
+          var isDark = stored === 'dark' || (stored === 'system' && prefersDark) || stored === null
           var root = document.documentElement
           root.classList.toggle('dark', isDark)
           root.style.colorScheme = isDark ? 'dark' : 'light'
         } catch {
-          /* localStorage can be unavailable in private mode */
+          document.documentElement.classList.add('dark')
         }
       })()
     </script>

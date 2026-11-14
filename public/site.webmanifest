@@ -1,11 +1,11 @@
 {
-  "name": "Nova — Professional App",
-  "short_name": "Nova",
-  "description": "A bilingual (Arabic/English) product platform starter.",
+  "name": "SkillForge OS V5 — AI Skills Marketplace",
+  "short_name": "SkillForge",
+  "description": "Local-first workspace to discover, create and evaluate AI skills.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#6366f1",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020",
   "lang": "en",
   "dir": "ltr",
   "icons": [

@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useMemo, type ReactNode } from 'react'
 import { ThemeContext, type ResolvedTheme, type ThemePreference } from '@/lib/theme/context'
+import { STORAGE_PREFIX } from '@/lib/env'
 import { useLocalStorage } from '@/hooks/useLocalStorage'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 
-const STORAGE_KEY = 'nova-theme'
+const STORAGE_KEY = `${STORAGE_PREFIX}theme`
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const prefersDark = useMediaQuery('(prefers-color-scheme: dark)')
-  const [theme, setTheme] = useLocalStorage<ThemePreference>(STORAGE_KEY, 'system')
+  /** V5 is dark-first; the light theme remains available as an explicit choice. */
+  const [theme, setTheme] = useLocalStorage<ThemePreference>(STORAGE_KEY, 'dark')
 
   const resolvedTheme: ResolvedTheme = theme === 'system' ? (prefersDark ? 'dark' : 'light') : theme
 

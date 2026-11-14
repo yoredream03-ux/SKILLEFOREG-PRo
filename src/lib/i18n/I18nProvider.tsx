@@ -10,8 +10,9 @@ import {
   type TranslationParams,
 } from './index'
 import { useLocalStorage } from '@/hooks/useLocalStorage'
+import { STORAGE_PREFIX } from '@/lib/env'
 
-const STORAGE_KEY = 'nova-lang'
+const STORAGE_KEY = `${STORAGE_PREFIX}locale`
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const detected = useMemo(() => detectLocale(navigator.language), [])

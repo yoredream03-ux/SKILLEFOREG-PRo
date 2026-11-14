@@ -1,0 +1,29 @@
+import type { LucideIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { cn } from '@/lib/utils'
+
+export interface EmptyStateProps {
+  readonly icon: LucideIcon
+  readonly title: string
+  readonly description: string
+  readonly action?: ReactNode
+  readonly className?: string
+}
+
+export function EmptyState({ icon: Icon, title, description, action, className }: EmptyStateProps) {
+  return (
+    <div
+      className={cn(
+        'flex flex-col items-center gap-3 rounded-card border border-dashed border-border-subtle bg-surface-muted/40 px-5 py-10 text-center',
+        className,
+      )}
+    >
+      <span className="grid size-12 place-items-center rounded-2xl bg-surface text-muted">
+        <Icon className="size-6" aria-hidden="true" />
+      </span>
+      <h2 className="text-base font-bold text-foreground">{title}</h2>
+      <p className="max-w-md text-sm text-muted">{description}</p>
+      {action ? <div className="mt-2">{action}</div> : null}
+    </div>
+  )
+}
