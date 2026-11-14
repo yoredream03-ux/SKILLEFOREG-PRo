@@ -1,203 +1,181 @@
 # PROJECT_CONTEXT.md
 
-> **المرجع المركزي للمشروع.** اقرأ هذا الملف أولاً في أي جلسة OpenCode جديدة قبل تعديل الكود.
-> آخر تحديث: 2026-11-14.
+> **المرجع المركزي للمشروع.** اقرأه أولاً في كل جلسة OpenCode جديدة قبل أي تعديل.
+> **آخر تحديث:** 2026-11-14 — المرحلة 0 (تدقيق) مكتملة.
 
 ---
 
-## 1. هدف المشروع
+## 0. هوية المنتج
 
-**Nova / ProfessionalApp** هو تطبيق واجهة أمامية احترافي (Frontend Product Starter) ثنائي اللغة
-(العربية RTL + الإنجليزية LTR) مبني ليكون:
+**SkillForge OS V5 — AI Skills Marketplace & Creation Workspace**
 
-- نقطة انطلاق جاهزة للإنتاج لأي منتج SaaS أو لوحة تحكم أو موقع تعريفي.
-- مرجعاً عملياً لنظام تصميم (Design System) قابل لإعادة الاستخدام.
-- مثالاً على معايير هندسية: Type Safety، Clean Code، Accessibility، Performance، Testing، SEO.
+منصة تشغيل متكاملة لاكتشاف مهارات الذكاء الاصطناعي ونشرها وتنظيمها وتقييمها وإدارتها، بواجهة
+مستوحاة من أنظمة التشغيل: Sidebar تفاعلي، Bento Grid، IDE Workspace داخل المتصفح، نظام رتب وسمعة،
+وتحليلات — بالعربية والإنجليزية مع RTL كامل.
 
-الصفحات الحالية: الرئيسية، الأسعار، لوحة التحكم (بيانات تجريبية)، صفحة 404.
+- **البداية:** المشروع كان `Nova` (starter ثنائي اللغة) في commit `b57a83f`.
+- **القرار:** V5 يُبنى فوق أسس Nova (Stack، i18n، Theme، التوكنز، المكوّنات، الاختبارات).
+- **الآن:** المرحلة 0 فقط (تدقيق وتوثيق). **لا كود تطبيقي تغيّر بعد.**
+- **المرجع التفصيلي:** [`docs/phase-0-audit.md`](./docs/phase-0-audit.md).
+
+النسخة الحالية (`/`, `/pricing`, `/dashboard` التسويقية) تُعد **V1 مؤقتة** وستُستبدل بشاشات V5.
 
 ---
 
-## 2. بيئة التشغيل (Termux / Android)
+## 1. بيئة التشغيل (Termux / Android)
 
 | العنصر | القيمة |
 | --- | --- |
 | الجهاز | Android 13 — arm64-v8a |
-| Termux | googleplay.2026.10.09 (إصدار Google Play — قديم؛ يُفضّل F-Droid مستقبلاً) |
-| Node.js | v24.17.0 (LTS من مستودع Termux) |
-| npm | 11.17.0 |
-| Git | 2.54.0 |
-| OpenCode | v2.3.0 |
+| Termux | googleplay.2026.10.09 (مهجور رسمياً؛ F-Droid لاحقاً) |
+| Node.js / npm | v24.17.0 / 11.17.0 |
+| Git / OpenCode | 2.54.0 / v2.3.0 |
 | المسار | `~/Projects/ProfessionalApp` |
 | المساحة الحرة | ~54 GB |
-
-لا يوجد `sudo`، ولا Docker، ولا حاسوب. كل الأوامر تعمل داخل Termux فقط.
-
----
-
-## 3. التقنيات والإصدارات المثبّتة
-
-| الحزمة | الإصدار | الدور |
-| --- | --- | --- |
-| react / react-dom | 19.3.1 | واجهة المستخدم |
-| react-router-dom | 7.18.5 | التوجيه + lazy routes |
-| typescript | 5.9.3 | الأنواع (strict) |
-| vite | 7.3.8 | أداة البناء والتطوير |
-| @vitejs/plugin-react | 5.2.0 | دعم React/Fast Refresh |
-| tailwindcss / @tailwindcss/vite | 4.3.5 | نظام التنسيق (CSS-first) |
-| lucide-react | 1.73.0 | الأيقونات |
-| vitest | 3.2.7 | اختبارات الوحدة |
-| @testing-library/react | 16.3.3 | اختبار المكوّنات |
-| @testing-library/jest-dom | 7.0.1 | مُطابِقات DOM |
-| @testing-library/user-event | 14.6.10 | محاكاة تفاعل المستخدم |
-| jsdom | 27.4.0 | بيئة DOM للاختبار |
-| eslint | 9.39.5 | فحص الكود (Flat Config) |
-| typescript-eslint | 8.72.2 | قواعد TypeScript |
-| eslint-plugin-jsx-a11y | 6.10.2 | قواعد سهولة الوصول |
-| eslint-plugin-react-hooks | 7.1.1 | قواعد Hooks |
-
-**قرار:** تم تجنّب أحدث الإصدارات الرئيسية (Vite 8، TypeScript 7) لصالح خطوط مستقرة ومُختبرة،
-لأن البناء يتم على هاتف ولا يوجد مجال لهدر الوقت في عدم توافق الأدوات.
+| قيود | لا sudo، لا Docker، لا حاسوب؛ أولوية لخفة الذاكرة |
 
 ---
 
-## 4. هيكل الملفات
+## 2. التقنيات (ثابتة ما لم يُذكر خلاف ذلك)
+
+React 19.3 · TypeScript 5.9 (strict) · Vite 7.3 · Tailwind 4.3 · React Router 7.18 · Lucide 1.73 ·
+Vitest 3.2 + Testing Library + jsdom · ESLint 9 (flat) + jsx-a11y + react-hooks.
+
+**قاعدة:** لا اعتماديات جديدة إلا بضرورة موثّقة هنا. لا مكتبات حركة/رسوم/حالة/نماذج/أيقونات إضافية.
+
+---
+
+## 3. الحالة الحالية (V1 + Phase 0)
+
+| البند | القيمة |
+| --- | --- |
+| الفرع | `main` |
+| آخر commit | `b57a83f` — أساس Nova |
+| شجرة العمل | نظيفة |
+| ملفات المصدر | 46 ملف `.ts/.tsx/.css` (20 مكوّن) |
+| اعتماديات | 4 runtime / 18 dev |
+| typecheck | ✅ 0 أخطاء |
+| lint | ✅ 0 تحذيرات |
+| tests | ✅ 12/12 |
+| build | ✅ (`dist` ≈ 443K، CSS 7.1KB gzip) |
+
+### ما يمكن البناء عليه فوراً
+
+- رموز تصميم دلالية + Dark + تقليل الحركة + تركيز مرئي.
+- قاموسان مُتحقَّقان نوعياً (`en.ts` / `ar.ts`) + `Intl` + تبديل `dir/lang` مُختبَر.
+- `ThemeProvider`, `I18nProvider`, `ErrorBoundary`, `useSEO`, `useLocalStorage`, `useMediaQuery`.
+- `Button`, `Card`, `Badge`, `Skeleton`, `Container`, `PageHeader`, `SectionHeading`.
+- نمط طبقةخدمات + Hook تحميل بلا تسريبات (`useDashboard` + `AbortController`).
+- `tests/test-utils.tsx` + `setup.ts` (matchMedia stub).
+
+### ما سيتغيّر
+
+- `/` التسويقية → **Overview Bento**.
+- `/pricing` يُزال عند الاستبدال (محفوظ في Git).
+- `/dashboard` → redirect إلى `/`.
+- الثيم الافتراضي → داكن (مع إبقاء الفاتح كخيار).
+- اسم التطبيق في `src/lib/env.ts` و`index.html` → SkillForge OS.
+
+---
+
+## 4. هيكل الملفات الحالي
 
 ```
-ProfessionalApp/
-├── config/                     # إعدادات TypeScript و ESLint
-│   ├── eslint.config.js
-│   ├── tsconfig.app.json
-│   └── tsconfig.node.json
-├── docs/
-│   └── design-system.md        # مرجع الرموز والمكوّنات
-├── public/                     # favicon, manifest, robots, og-cover
-├── src/
-│   ├── assets/                 # أصول ثابتة (فارغ حالياً)
-│   ├── components/
-│   │   ├── ui/                 # Button, Card, Badge, Container, SectionHeading, PageHeader, Skeleton
-│   │   ├── layout/             # Navbar, Footer, Logo, ThemeToggle, LanguageToggle
-│   │   ├── sections/           # Hero, StatBand, FeatureGrid, CtaBand
-│   │   ├── dashboard/          # MetricCard, ActivityChart, ActivityList
-│   │   └── feedback/           # ErrorBoundary + RouteErrorFallback
-│   ├── hooks/                  # useI18n, useTheme, useLocalStorage, useMediaQuery, useSEO, useDashboard
-│   ├── layouts/                # RootLayout (skip link + Navbar + Outlet + Footer)
-│   ├── lib/
-│   │   ├── i18n/               # en.ts, ar.ts, index.ts (ترجمة/تنسيق), context.ts, I18nProvider.tsx
-│   │   ├── theme/              # context.ts, ThemeProvider.tsx
-│   │   ├── content.ts          # بيانات المحتوى (ميزات، خطط، أسئلة، تنقّل)
-│   │   ├── env.ts              # قراءة VITE_* بأنواع
-│   │   └── utils.ts            # cn, externalLinkProps, assertNever
-│   ├── pages/                  # HomePage, PricingPage, DashboardPage, NotFoundPage
-│   ├── services/               # http.ts (fetch wrapper), dashboard.ts (بيانات تجريبية)
-│   ├── styles/index.css        # رموز التصميم + Tailwind v4
-│   ├── App.tsx                 # تعريف المسارات
-│   └── main.tsx                # نقطة الدخول + المزوّدات
-├── tests/                      # setup + test-utils + 3 ملفات اختبار
-├── index.html
-├── vite.config.ts
-├── tsconfig.json
-├── eslint.config.js
-├── package.json
-└── .env.example
+config/  tsconfig + eslint
+docs/    design-system.md · phase-0-audit.md
+public/  favicon · manifest · robots · og-cover
+src/
+  components/{ui,layout,sections,dashboard,feedback}
+  hooks/   useI18n · useTheme · useLocalStorage · useMediaQuery · useSEO · useDashboard
+  layouts/ RootLayout
+  lib/{i18n,theme} · content.ts · env.ts · utils.ts
+  pages/   HomePage · PricingPage · DashboardPage · NotFoundPage
+  services/http.ts · dashboard.ts
+  styles/index.css
+tests/     12 اختباراً
 ```
+
+**البنية المستهدفة لـ V5** (app/features/data/store/types) موثّقة في `docs/phase-0-audit.md §7`.
 
 ---
 
-## 5. القرارات المعمارية
+## 5. القرارات المعمارية السارية
 
 | القرار | السبب |
 | --- | --- |
-| **Tailwind v4 CSS-first** (`@theme` بدون `tailwind.config.js`) | إعداد أقل، رموز دلالية عبر CSS Variables، تبديل مظهر فوري |
-| **رموز دلالية** (`--background`, `--surface`, `--primary`…) | تغيير الهوية من مكان واحد، واتساق الوضعين الفاتح/الداكن |
-| **الوضع الداكن بالكلاس** `.dark` + سكربت مبكر في `index.html` | احترام اختيار المستخدم فوق إعداد النظام، ومنع وميض المظهر (FOUC) |
-| **i18n مخصص بدون مكتبة** | الحجم صغير، تحقق نوعي كامل على مفاتيح الترجمة، لا تبعية إضافية |
-| **`Dictionary` type + `as const`** | أي مفتاح ناقص أو زائد في العربية يفشل عند `tsc` |
-| **Context + Hooks للمزوّدات** | واجهة استهلاك بسيطة (`useI18n`, `useTheme`) واختبار سهل بـ `test-utils` |
-| **React Router 7 Data Router + `lazy`** | تقسيم الكود لكل صفحة (Pricing/Dashboard حِزم منفصلة) |
-| **طبقة `services/`** | عزل الوصول للبيانات؛ استبدال البيانات التجريبية بـ API حقيقي دون لمس الواجهة |
-| **`useDashboard` مع AbortController** | إلغاء الطلبات القديمة عند تغيير النطاق، ومنع تحديث حالة مكوّن مُزال |
-| **أيقونات Lucide مستوردة بالاسم** | Tree-shaking فعلي (تم التحقق: لا حِزمة أيقونات كاملة) |
-| **بلا مكتبات حالة/نماذج/رسوم** | لا حاجة حالياً؛ الرسوم بـ CSS، والحالة محلية. تُضاف عند الحاجة الفعلية فقط |
-| **`manualChunks` وظيفي** | فصل React/Router في حزمة vendor قابلة للتخزين المؤقت |
-| **Termux: npm كمدير حزم فقط** | لا pnpm/yarn، تقليل استهلاك الذاكرة والوقت |
+| Tailwind v4 CSS-first عبر `@theme inline` | رموز دلالية، لا ملف إعداد ضخم |
+| Dark بالكلاس + سكربت مبكر في `index.html` | لا وميض، تفضيل المستخدم يتقدّم على النظام |
+| i18n مخصص مُحكم الأنواع | حجم صغير + فشل البناء عند نقص مفتاح |
+| React Router Data Router + `lazy` | تقسيم كود لكل مسار |
+| طبقة `services/` منفصلة | استبدال البيانات الوهمية بـ API دون لمس الواجهة |
+| `manualChunks` وظيفي | vendor مستقر وقابل للتخزين المؤقت |
+| لا مكتبات إضافية | أداء الهاتف + قابلية الصيانة |
+
+### مقترحات V5 بانتظار الموافقة (Phase 0 §10)
+
+1. التطوير على فرع `feat/skillforge-os-v5` داخل نفس المشروع **(موصى به)**.
+2. إزالة الصفحات التسويقية عند بناء Overview **(موصى به)**.
+3. مُعرض Markdown مخصص آمن بدون اعتماديات **(موصى به)**.
+4. إبقاء الوضع الفاتح كخيار مع جعل الداكن افتراضياً **(موصى به)**.
+5. Hakim/Shaitan/Khalid بيانات تجريبية معلّمة فقط **(إلزامي: لا إحصاءات حقيقية)**.
 
 ---
 
 ## 6. المهام المنجزة
 
-- [x] فحص البيئة (Android/Termux/Node/Git/OpenCode/التخزين/المجلدات).
-- [x] تثبيت Node.js LTS + npm داخل Termux.
-- [x] إنشاء البنية الكاملة للمجلدات.
-- [x] إعداد TypeScript strict + Path Alias (`@/*`) + Project References.
-- [x] إعداد Vite 7 + React 19 + Tailwind 4 + Vitest.
-- [x] إعداد ESLint 9 Flat Config + jsx-a11y + react-hooks.
-- [x] نظام تصميم: رموز ألوان/ظلال/حركة، وضع داكن، تقليل الحركة، تركيز مرئي.
-- [x] دعم كامل AR/EN مع RTL وتنسيق أرقام وعملات بـ `Intl`.
-- [x] مكوّنات قابلة لإعادة الاستخدام (Button/Card/Badge/Container/SectionHeading/PageHeader/Skeleton).
-- [x] التخطيط: Navbar متجاوب بقائمة جوال + Footer + Skip Link.
-- [x] الصفحات: الرئيسية، الأسعار (خطط + FAQ)، لوحة تحكم (مؤشرات/رسم/جدول)، 404.
-- [x] طبقة خدمات + Hook تحميل مع حالات تحميل/تحديث/خطأ/فراغ.
-- [x] SEO ديناميكي لكل صفحة (`useSEO`) + Open Graph + manifest + robots.
-- [x] Error Boundary + صفحة خطأ للمسارات.
-- [x] 12 اختباراً (Button، i18n، الصفحة الرئيسية، تبديل اللغة/RTL) — كلها ناجحة.
-- [x] `tsc -b` بدون أخطاء، `eslint .` بدون تحذيرات.
-- [x] بناء إنتاجي ناجح + تحقق من الـ CSS الناتج + اختبار خادم المعاينة.
-- [x] توثيق: README, ARCHITECTURE, DEVELOPMENT_PLAN, docs/design-system.md.
-- [x] تهيئة Git وأول commit.
+**V1 (commit b57a83f):**
+- [x] بيئة Termux + Node LTS + فحص كامل.
+- [x] هيكل + إعدادات TS/Vite/Tailwind/ESLint/Vitest.
+- [x] نظام تصميم + Dark + RTL/LTR + i18n + Formatters.
+- [x] مكوّنات أساسية + تخطيط متجاوب + 4 صفحات + SEO + Error Boundary.
+- [x] 12 اختباراً + build + توثيق + Git.
+
+**V5 — Phase 0 (هذه الجلسة):**
+- [x] تدقيق الكود الحالي وأدلة صحته (typecheck/lint/test/build).
+- [x] تحليل الفجوة مقابل متطلبات V5 لكل وحدة.
+- [x] تصميم نماذج البيانات والرتب والتخزين وMarkdown والحركة.
+- [x] خريطة المسارات والبنية المستهدفة والمخاطر وبوابة قبول المرحلة 1.
+- [x] تحديث PROJECT_CONTEXT و DEVELOPMENT_PLAN.
+- [x] **لا تغيير في كود التطبيق** — فقط `docs/phase-0-audit.md` + هذا الملف + الخطة.
 
 ---
 
-## 7. المهام المتبقية (مقترحة للجلسات القادمة)
+## 7. خريطة المراحل (V5)
 
-- [ ] استبدال بيانات لوحة التحكم بـ API حقيقي عبر `src/services/http.ts`.
-- [ ] إضافة مصادقة (Auth) وحماية المسارات إن لزم.
-- [ ] اختبارات E2E (Playwright غير مناسب حالياً لـ Termux — يُنفّذ على CI).
-- [ ] إضافة `sitemap.xml` عند معرفة رابط النشر النهائي.
-- [ ] خطوط عربية محلية (Noto Kufi Arabic) بدل الاعتماد على خطوط النظام.
-- [ ] ترجمة محتوى `docs/` أو توحيد لغتها.
-- [ ] إعداد CI (GitHub Actions): typecheck + lint + test + build.
+| المرحلة | المحتوى | الحالة |
+| --- | --- | --- |
+| 0 | تدقيق + قرارات + توثيق | ✅ مكتملة |
+| 1 | App Shell + Sidebar + Header + توكنز V5 + i18n | ⏳ التالية |
+| 2 | Overview Bento (8 بطاقات) + Modal + XP/Rank | ⏳ |
+| 3 | Marketplace (بحث/فلاتر/فرز/تفاصيل/مفضلة) | ⏳ |
+| 4 | Skill Builder IDE (Explorer/Editor/Preview/Import/Export) | ⏳ |
+| 5 | Community + Profiles + Reviews + Leaderboard | ⏳ |
+| 6 | Analytics + Settings + Data management | ⏳ |
+| 7 | صقل الحركة + الجوال + RTL + الأداء | ⏳ |
+| 8 | QA نهائي + تقرير | ⏳ |
+
+التفاصيل ومعايير القبول لكل مرحلة في [`DEVELOPMENT_PLAN.md`](./DEVELOPMENT_PLAN.md).
 
 ---
 
 ## 8. المشكلات المعروفة
 
-1. **Termux من Google Play مهجور رسمياً** — قد تتأخر تحديثات الحزم. الحل لاحقاً: التثبيت من F-Droid.
-2. **تحذير npm عند التثبيت**: حزمة `esbuild` لها postinstall غير مُعتمد (`allow-scripts`). تم التحقق يدوياً أن
-   `require('esbuild')` يعمل على Android arm64 والبناء ناجح، فلا حاجة لتدخّل. إن ظهر خطأ مستقبلاً:
-   `npm approve-scripts esbuild` ثم `npm rebuild esbuild`.
-3. **تحذير إهمال eslint@9**: الإصدار مدعوم عملياً، لكن ESLint 10 متاح. الترقية مؤجلة لتجنب تغييرات إعداد
-   غير ضرورية على الهاتف.
-4. **SPA Routing**: الاستضافة الثابتة تحتاج إعادة توجيه لكل المسارات إلى `index.html` (موثّق في README).
-5. **لا اختبار متصفح حقيقي**: التحقق جرى عبر jsdom + تحليل الحِزم. يجب فتح `npm run dev` على الهاتف ومعاينة
-   الواجهة بصرياً.
-6. **الخطوط**: نستخدم خطوط النظام (بدون طلب شبكة). مظهر العربية قد يختلف بين الأجهزة.
+1. **Termux (Google Play) مهجور** — يعمل الآن؛ الانتقال إلى F-Droid قرار مستخدم.
+2. **تحذير npm `allow-scripts` لـ esbuild** — غير مؤثر (تم التحقق يدوياً). عند الخطأ: `npm approve-scripts esbuild`.
+3. **تحذير إهمال eslint@9** — ترقية ESLint 10 مؤجلة.
+4. **SPA routing** — يحتاج host rewrites إلى `index.html` عند النشر.
+5. **لا تحقق بصري بالمتصفح** — التحقق عبر jsdom + HTTP + تحليل الحِزم؛ المعاينة المرئية مسؤولية المستخدم.
+6. **Tailwind يفحص ملفات Markdown** — يضيف ~1.5KB CSS من أمثلة التوثيق (مقبول؛ `@source` غير موثوق في 4.3.5).
+7. **بيانات V5 ستكون تجريبية بالكامل** حتى يُوصَل backend حقيقي؛ تُعلَّم بوضوح.
 
 ---
 
-## 9. كيفية استكمال العمل في جلسة جديدة
+## 9. طريقة الاستكمال
 
 ```bash
 cd ~/Projects/ProfessionalApp
-npm run dev        # خادم التطوير على http://localhost:5173
-npm run typecheck  # فحص الأنواع
-npm run lint       # فحص الجودة
-npm test           # الاختبارات
-npm run build      # بناء إنتاجي إلى dist/
+npm run dev        # http://localhost:5173
+npm run typecheck && npm run lint && npm test && npm run build
 ```
 
-اكتب في بداية الجلسة: «اقرأ PROJECT_CONTEXT.md ثم أكمل المهمة …».
-**حدّث هذا الملف** عند إضافة صفحة/مكوّن/تبعية أو تغيير قرار معماري.
-
----
-
-## 10. الحالة الحالية
-
-| البند | النتيجة |
-| --- | --- |
-| typecheck | ✅ 0 أخطاء |
-| lint | ✅ 0 تحذير |
-| tests | ✅ 12/12 |
-| build | ✅ ناجح (~9 ثوانٍ) |
-| gzip initial JS | ~117 KB (vendor 101 KB + app 16 KB) |
-| حجم `dist/` | ~435 KB |
+قيادة العمل: `CONTINUE` | `PAUSE` | `STATUS` | `AUDIT` | `FIX` | `RESUME`.
