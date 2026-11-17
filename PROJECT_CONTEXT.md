@@ -1,7 +1,7 @@
 # PROJECT_CONTEXT.md
 
 > **المرجع المركزي للمشروع.** اقرأه أولاً في كل جلسة OpenCode جديدة قبل أي تعديل.
-> **آخر تحديث:** 2026-11-14 — المرحلة 1 (الهيكل والتوكنز) مكتملة على فرع `feat/skillforge-os-v5`.
+> **آخر تحديث:** 2026-11-17 — المرحلة 2 (Overview Bento + الرتب/XP) مكتملة على فرع `feat/skillforge-os-v5`.
 
 ---
 
@@ -15,12 +15,12 @@
 
 - **البداية:** المشروع كان `Nova` (starter ثنائي اللغة) في commit `b57a83f`.
 - **القرار:** V5 يُبنى فوق أسس Nova (Stack، i18n، Theme، التوكنز، المكوّنات، الاختبارات).
-- **الآن:** المرحلة 1 مكتملة — App Shell داكن + Sidebar متحرك + i18n عربي/إنجليزي RTL كامل + 9 مكوّنات UI جديدة.
+- **الآن:** المرحلة 2 مكتملة — Overview Bento حي بـ 8 مهارات، رتب/XP محسوبة، Leaderboard، مكتبة محلية، وفتح/تعديل/حذف مع تراجع.
 - **المرجع التفصيلي:** [`docs/phase-0-audit.md`](./docs/phase-0-audit.md).
 
-كل مسارات الشل العشرة تعمل الآن كصفحات نائبة **معلّمة بمرحلتها**؛ الصفحات التسويقية القديمة
-(`HomePage`, `PricingPage`, `DashboardPage`) ما زالت موجودة في الكود لكنها **خارج التوجيه**، وتُزال/تُعاد
-استخدامها في المرحلة 2.
+الصفحة الرئيسية الآن هي **Overview** الحقيقية. بقية مسارات الشل التسعة تعمل كصفحات نائبة **معلّمة بمرحلتها**؛
+الصفحات التسويقية القديمة (`HomePage`, `PricingPage`, `DashboardPage`) ما زالت في الكود لكنها **خارج التوجيه**
+وتبقى اختباراتها خضراء حتى إزالتها.
 
 ---
 
@@ -47,38 +47,55 @@ Vitest 3.2 + Testing Library + jsdom · ESLint 9 (flat) + jsx-a11y + react-hooks
 
 ---
 
-## 3. الحالة الحالية (V5 — Phase 1)
+## 3. الحالة الحالية (V5 — Phase 2)
 
 | البند | القيمة |
 | --- | --- |
 | الفرع | `feat/skillforge-os-v5` |
-| الأساس | `e604a66` (Phase 0 docs) فوق `b57a83f` (Nova) |
-| شجرة العمل | Phase 1 كاملة (بانتظار commit المرحلة) |
+| الأساس | `2b03c5b` (Phase 1) فوق `e604a66` (Phase 0) فوق `b57a83f` (Nova) |
+| شجرة العمل | Phase 2 كاملة (بانتظار commit المرحلة) |
 | اعتماديات | 4 runtime / 18 dev — **بلا إضافات** |
 | typecheck | ✅ 0 أخطاء |
 | lint | ✅ 0 تحذيرات |
-| tests | ✅ 19/19 (12 قديمة + 7 شل) |
-| build | ✅ CSS 46.0KB (8.95KB gzip) · app JS 56.3KB (18.7KB gzip) · vendor 315KB (100KB gzip) |
-| dev smoke | ✅ `/`, `/marketplace`, `/src/main.tsx` ترجع 200 و`class="dark"` موجود |
+| tests | ✅ 40/40 (19 قديمة + 21 جديدة: رتب، مخزن، Overview) |
+| build | ✅ CSS 65.68KB (11.42KB gzip) · app JS 125.71KB (36.97KB gzip) · vendor 314.83KB (100.21KB gzip) |
+| dev smoke | ✅ `/`, `/marketplace`, `/builder`, `/analytics` ترجع 200 |
 
-### ما أُنجز في Phase 1
+### ما أُنجز في Phase 2
 
-- توكنز V5: `--secondary`, `--warning`, `--surface-raised`, `--text`, 8 ألوان فئات, 4 ألوان رتب,
-  `glass`/`ambient`/`grid` utilities, وتخفيف blur على الجوال. **تم التحقق من صدور المتغيرات في CSS النهائي.**
-- داكن افتراضي: `index.html` + سكربت ما قبل الرسم + `ThemeProvider` على `skillforge:v5:theme`، والفاتح خيار.
-- i18n: قاموس شل مستقل (`shell/{en,ar}.ts`) مدموج في نوع واحد + `STORAGE_PREFIX` للترجمة.
-- App Shell: `AppShell`, `Sidebar` (مؤشر نشط متحرك بقياس فعلي، طي محفوظ، درج جوال بـ Escape وقفل تمرير),
-  `Topbar`, `Brand`, `navigation.ts`, `routes.tsx` (10 مسارات + redirect `/dashboard` + 404).
-- مكوّنات UI: Modal, Input, Select, Tabs, Progress, Tooltip, Dropdown, EmptyState, StarRating —
-  كلها مع أسماء وصول وقفل تركيز/تنقل لوحة مفاتيح.
-- كل صفحة نائبة تعرض Phase badge + Demo/Local + Progress صادق، **بلا أزرار وهمية**.
+- **12 فئة معتمدة** (`prompt, finetuning, code, voice, vision, labeling, 3d, rag, mlops, video, agents, automation`)
+  و**6 هويات لونية** منفصلة تماماً عن الرتب، مع تحقق من صدور كل التوكنز في CSS الإنتاج.
+- **نماذج النطاق** في `src/types/domain.ts`: `Skill`, `UserProfile`, `Rank`, `CategoryId`, `IdentityColor`.
+- **8 مهارات تجريبية ثنائية اللغة** + **6 ملفات منشئين** (Hakim Gold/violet، Shaitan Silver/crimson،
+  Khalid Bronze/ivory…) وكلها `isDemo`.
+- **رتب/XP**: Bronze 0–999 · Silver 1000–2499 · Gold 2500–5999 · Diamond Elite ≥6000، والرتبة **مشتقة**
+  من XP دائماً، مع `rankProgress` ونسبة وشريط واختبارات حدود.
+- **مخزن واحد مُصدَّر** `skillforge:v5:data` بـ `schemaVersion: 1`: مكتبة (saved/favorites/progress)،
+  تعديلات لكل مهارة، حذف قابل للاستعادة، و`localSkills` جاهزة للمرحلة 4. القراءة دفاعية: JSON تالف
+  أو إصدار مختلف أو معرّفات مجهولة تُهمَل بأمان.
+- **OverviewPage**: Bento متجاوب = RankCard + LeaderboardCard + LibraryCard + 8 SkillCards.
+- **تفاعلات حقيقية فقط**: فتح تفاصيل (Modal بلوحة مفاتيح + Escape)، إضافة/إزالة من المكتبة،
+  تعديل وحذف للمهارات المملوكة مع تأكيد + Toast + Undo. **لا زر BUILD وهمي** قبل المرحلة 4.
+- **حركة CSS/React فقط**: hover lift + glow ديناميكي + fade-up متدرج + XP count-up، مع احترام
+  `prefers-reduced-motion` (والاختبارات تفعّله فتستقر الأرقام فوراً).
+- **i18n**: قاموس `overview/{en,ar}.ts` كامل مع RTL، وتنسيق أرقام/تواريخ/compact عبر `Intl`.
+- **بنية اختبار**: `renderApp` عبر `MemoryRouter + useRoutes` + `AppProviders` مشتركة، و`userEvent`
+  بـ `delay: null` و`testTimeout` أوسع لبيئة الهاتف.
+
+### ما أُنجز في Phase 1 (ملخص)
+
+- App Shell داكن افتراضي (فاتح اختياري) + Sidebar متحرك قابل للطي + Topbar + Drawer جوال بـ Escape.
+- 10 مسارات + redirect `/dashboard` → `/` + 404، وقاموس شل EN/AR مُتحكم النوع.
+- 9 مكوّنات UI قابلة لإعادة الاستخدام مع أسماء وصول وقفل تركيز.
 
 ### ما يمكن البناء عليه فوراً
 
-- نفس أساس Nova السابق (رموز، `Intl`, Providers، `ErrorBoundary`, `useSEO`, `useLocalStorage`, `useMediaQuery`).
-- `Button`, `Card`, `Badge`, `Skeleton`, `Container`, `PageHeader`, `SectionHeading` + المكوّنات التسعة الجديدة.
-- `routes.tsx` كمصدر واحد للمسارات (يستخدمه التطبيق والاختبارات).
-- `tests/test-utils.tsx` (`renderApp` عبر `useRoutes`) + `setup.ts` (matchMedia stub).
+- `AppProviders` (`Theme` + `I18n` + `AppData` + `Toast`) — تستخدمها `main.tsx` والاختبارات معاً.
+- `useAppData` / `useAppActions`: `skills`, `profile`, `savedIds`, `toggleLibrary`, `saveSkill`, `deleteSkill`, `restoreSkill`, `restoreAllSkills`.
+- `lib/rank.ts` و`lib/taxonomy.ts` كمصدر واحد للرتب والفئات والهويات والمستويات.
+- `resolveSkills` / `resolveProfile` / `parseAppData` — أساس جاهز لتصدير/استيراد Phase 6.
+- `SkillCard`, `SkillDetailModal`, `EditSkillModal`, `DeleteSkillModal`, `Toast`, `Textarea`, `Button variant="danger"`.
+- `routes.tsx` كمصدر واحد للمسارات (يستخدمه التطبيق والاختبارات) و`tests/test-utils.tsx`.
 
 ---
 
@@ -89,16 +106,21 @@ config/  tsconfig + eslint
 docs/    design-system.md · phase-0-audit.md
 public/  favicon · manifest · robots · og-cover
 src/
-  app/      AppShell · Sidebar · Topbar · Brand · navigation.ts · routes.tsx
+  app/      AppShell · Sidebar · Topbar · Brand · navigation.ts · routes.tsx · providers.tsx
   components/{ui,layout,sections,dashboard,feedback}
-  hooks/   useI18n · useTheme · useLocalStorage · useMediaQuery · useSEO · useDashboard
-  layouts/ RootLayout (legacy, unrouted)
-  lib/{i18n,theme} · content.ts · env.ts · utils.ts
-  lib/i18n/shell/{en,ar}.ts
-  pages/   PlaceholderPage · NotFoundPage · HomePage/PricingPage/DashboardPage (legacy, unrouted)
-  services/http.ts · dashboard.ts
-  styles/index.css
-tests/     shell.test.tsx + legacy suites (19 اختباراً)
+  data/     demo.ts (8 مهارات + 6 ملفات)
+  features/overview/  OverviewPage · SkillCard · RankCard · XpBar · LeaderboardCard · LibraryCard
+                      · SkillDetailModal · EditSkillModal · DeleteSkillModal
+  hooks/    useI18n · useTheme · useLocalStorage · useMediaQuery · useSEO · useDashboard · useCountUp
+  layouts/  RootLayout (legacy, unrouted)
+  lib/      i18n · theme · rank.ts · taxonomy.ts · content.ts · env.ts · utils.ts
+  lib/i18n/ shell/{en,ar}.ts · overview/{en,ar}.ts
+  pages/    PlaceholderPage · NotFoundPage · HomePage/PricingPage/DashboardPage (legacy, unrouted)
+  services/ http.ts · dashboard.ts
+  store/    appData.ts · AppDataProvider.tsx · keys.ts
+  styles/   index.css (توكنز V5: 12 فئة + 6 هويات + 4 رتب)
+  types/    domain.ts
+tests/      40 اختباراً: shell · overview · rank · appData · i18n + legacy suites
 ```
 
 **البنية المستهدفة لـ V5** (app/features/data/store/types) موثّقة في `docs/phase-0-audit.md §7`.
@@ -113,6 +135,10 @@ tests/     shell.test.tsx + legacy suites (19 اختباراً)
 | Dark بالكلاس + سكربت مبكر في `index.html` | لا وميض، تفضيل المستخدم يتقدّم على النظام |
 | i18n مخصص مُحكم الأنواع | حجم صغير + فشل البناء عند نقص مفتاح |
 | React Router 7: `createBrowserRouter` في التطبيق، `MemoryRouter + useRoutes` في الاختبارات | اختبارات jsdom تفشل مع Data Router بسبب AbortSignal في Node 24؛ السلوك المختبر متطابق |
+| مخزن واحد `skillforge:v5:data` مع `schemaVersion` + قراءة دفاعية | تصدير/استيراد نظيف لاحقاً، ولا انهيار من بيانات تالفة |
+| الرتبة مشتقة من XP والهوية لون منفصل | Hakim يبقى بنفسجي حتى لو تغيّرت رتبته؛ لا خلط دلالي |
+| حذف المهارة = override وليس إزالة فيزيائية | Undo فوري + استعادة جماعية دون فقدان التعديلات |
+| لا BUILD قبل Phase 4 | كل زر ظاهر يعمل فعلاً؛ لا إجراءات وهمية |
 | تحميل الصفحات eager الآن و`lazy` مؤجل لمراحل الصفحات الحقيقية | لا فائدة من تقسيم صفحات نائبة صغيرة؛ يتجنب تعقيد Suspense مبكراً |
 | طبقة `services/` منفصلة | استبدال البيانات الوهمية بـ API دون لمس الواجهة |
 | `manualChunks` وظيفي | vendor مستقر وقابل للتخزين المؤقت |
@@ -156,6 +182,16 @@ tests/     shell.test.tsx + legacy suites (19 اختباراً)
 - [x] 7 اختبارات شل (ثيم داكن/محفوظ، توجيه، طي محفوظ، Escape، RTL).
 - [x] typecheck + lint + 19/19 tests + build + dev smoke — كلها خضراء.
 
+**V5 — Phase 2 (Overview Bento + Rank/XP):**
+- [x] توكنز 12 فئة + 6 هويات + 4 رتب، مع تحقق من CSS الإنتاج.
+- [x] نماذج النطاق + بيانات تجريبية (8 مهارات، 6 ملفات) ثنائية اللغة ومعلّمة Demo.
+- [x] منطق الرتب/XP + شريط تقدم + اختبارات حدود كاملة.
+- [x] مخزن `schemaVersion: 1` (مكتبة/تعديلات/حذف/استعادة) مع قراءة دفاعية.
+- [x] Overview Bento: Rank + Leaderboard + Library + 8 SkillCards متجاوبة.
+- [x] Modal تفاصيل بلوحة مفاتيح + مكتبة + تعديل/حذف بتأكيد وUndo.
+- [x] قاموس Overview EN/AR + RTL + تنسيق Intl + حركة تحترم reduced motion.
+- [x] 21 اختباراً جديداً (40/40 إجمالاً) + typecheck/lint/build + dev smoke خضراء.
+
 ---
 
 ## 7. خريطة المراحل (V5)
@@ -164,8 +200,8 @@ tests/     shell.test.tsx + legacy suites (19 اختباراً)
 | --- | --- | --- |
 | 0 | تدقيق + قرارات + توثيق | ✅ مكتملة |
 | 1 | App Shell + Sidebar + Header + توكنز V5 + i18n | ✅ مكتملة |
-| 2 | Overview Bento (8 بطاقات) + Modal + XP/Rank | ⏳ التالية |
-| 3 | Marketplace (بحث/فلاتر/فرز/تفاصيل/مفضلة) | ⏳ |
+| 2 | Overview Bento (8 بطاقات) + Modal + XP/Rank | ✅ مكتملة |
+| 3 | Marketplace (بحث/فلاتر/فرز/تفاصيل/مفضلة) | ⏳ التالية |
 | 4 | Skill Builder IDE (Explorer/Editor/Preview/Import/Export) | ⏳ |
 | 5 | Community + Profiles + Reviews + Leaderboard | ⏳ |
 | 6 | Analytics + Settings + Data management | ⏳ |
@@ -185,9 +221,11 @@ tests/     shell.test.tsx + legacy suites (19 اختباراً)
 5. **لا تحقق بصري بالمتصفح** — التحقق عبر jsdom + HTTP + تحليل الحِزم؛ المعاينة المرئية مسؤولية المستخدم.
 6. **Tailwind يفحص ملفات Markdown** — يضيف ~1.5KB CSS من أمثلة التوثيق (مقبول؛ `@source` غير موثوق في 4.3.5).
 7. **بيانات V5 ستكون تجريبية بالكامل** حتى يُوصَل backend حقيقي؛ تُعلَّم بوضوح.
-8. **صفحات Nova القديمة ما زالت في الكود** (`HomePage`/`PricingPage`/`DashboardPage`/`RootLayout`) لكنها خارج التوجيه؛ تبقى اختباراتها خضراء حتى إزالتها في Phase 2.
-9. **الاختبارات لا تستخدم Data Router** — قيد jsdom/Node 24 موثّق أعلاه؛ أي اختبار جديد يستخدم `renderApp` من `tests/test-utils.tsx`.
-10. **إحصاء Phase في الشل ثابت عند 1** في `PlaceholderPage`؛ يُحدَّث مع كل مرحلة مكتملة.
+8. **صفحات Nova القديمة ما زالت في الكود** (`HomePage`/`PricingPage`/`DashboardPage`/`RootLayout`) لكنها خارج التوجيه؛ تبقى اختباراتها خضراء حتى إزالتها في مرحلة لاحقة.
+9. **الاختبارات لا تستخدم Data Router** — قيد jsdom/Node 24 موثّق أعلاه؛ أي اختبار جديد يستخدم `renderApp` من `tests/test-utils.tsx`. تُشغَّل التفاعلات بـ `userEvent.setup({ delay: null })` و`testTimeout: 15000` لأن بيئة الهاتف بطيئة.
+10. **إحصاء Phase في الشل = 2** في `PlaceholderPage`؛ يُحدَّث مع كل مرحلة مكتملة.
+11. **مؤلف المهارة**: يُبحث عنه عبر `findProfile(authorId)`؛ مهارات Builder في Phase 4 ستحتاج fallback لمؤلف المستخدم الحالي.
+12. **حذف المهارات تجريبي محلي** — override في `localStorage` وليس حذفاً من مصدر البيانات؛ مناسب الآن، ويُستبدل عند وجود backend.
 
 ---
 

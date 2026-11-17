@@ -52,6 +52,8 @@ export const shellEn = {
 
   'common.demo': 'Demo',
   'common.localOnly': 'Local',
+  'common.dismiss': 'Dismiss',
+  'common.close': 'Close',
   'common.phase': 'Phase {phase}',
   'common.of': 'of',
 } as const

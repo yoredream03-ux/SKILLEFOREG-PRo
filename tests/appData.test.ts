@@ -1,0 +1,114 @@
+import { describe, expect, it } from 'vitest'
+import {
+  appDataReducer,
+  createDefaultData,
+  deletedSkillCount,
+  parseAppData,
+  resolveProfile,
+  resolveSkills,
+} from '@/store/appData'
+
+describe('app data defaults and parsing', () => {
+  it('creates a versioned, local-only default state', () => {
+    const data = createDefaultData()
+    expect(data.schemaVersion).toBe(1)
+    expect(data.profile.xp).toBe(3420)
+    expect(data.library.saved).toContain('skill-agent-orchard')
+    expect(resolveProfile(data).rank).toBe('gold')
+  })
+
+  it('falls back to defaults for invalid JSON, wrong versions and unknown ids', () => {
+    expect(parseAppData('{not json').schemaVersion).toBe(1)
+    expect(parseAppData(JSON.stringify({ schemaVersion: 2 })).profile.xp).toBe(3420)
+
+    const raw = JSON.stringify({
+      schemaVersion: 1,
+      profile: { xp: 999, reputation: 12 },
+      library: { saved: ['skill-prompt-architect', 'ghost-skill'], favorites: ['ghost'], progress: {} },
+      overrides: { 'ghost-skill': { patch: {}, deleted: true } },
+      localSkills: [],
+    })
+    const parsed = parseAppData(raw)
+    expect(parsed.profile).toEqual({ xp: 999, reputation: 12 })
+    expect(parsed.library.saved).toEqual(['skill-prompt-architect'])
+    expect(parsed.overrides).toEqual({})
+  })
+
+  it('sanitizes numeric patches and progress bounds', () => {
+    const raw = JSON.stringify({
+      schemaVersion: 1,
+      profile: { xp: -5, reputation: 'nope' },
+      library: {
+        saved: [],
+        favorites: [],
+        progress: { 'skill-prompt-architect': 240 },
+      },
+      overrides: {},
+      localSkills: [],
+    })
+    const parsed = parseAppData(raw)
+    expect(parsed.profile.xp).toBe(0)
+    expect(parsed.profile.reputation).toBe(87)
+    expect(parsed.library.progress['skill-prompt-architect']).toBe(100)
+  })
+})
+
+describe('library and skill overrides', () => {
+  it('toggles a skill in the saved library', () => {
+    let state = createDefaultData()
+    state = appDataReducer(state, { type: 'library/toggle', skillId: 'skill-prompt-architect' })
+    expect(state.library.saved).toContain('skill-prompt-architect')
+
+    state = appDataReducer(state, { type: 'library/toggle', skillId: 'skill-prompt-architect' })
+    expect(state.library.saved).not.toContain('skill-prompt-architect')
+  })
+
+  it('keeps the untouched locale when a skill is edited', () => {
+    let state = createDefaultData()
+    state = appDataReducer(state, {
+      type: 'skill/save',
+      skillId: 'skill-prompt-architect',
+      patch: { name: { en: 'Prompt Architect Pro' } },
+    })
+
+    const skill = resolveSkills(state).find((entry) => entry.id === 'skill-prompt-architect')
+    expect(skill?.name.en).toBe('Prompt Architect Pro')
+    expect(skill?.name.ar).toBe('مهندس الأوامر')
+  })
+
+  it('deletes, restores and reports hidden skills without losing edits', () => {
+    let state = createDefaultData()
+    state = appDataReducer(state, {
+      type: 'skill/save',
+      skillId: 'skill-agent-orchard',
+      patch: { level: 'beginner' },
+    })
+    state = appDataReducer(state, { type: 'skill/delete', skillId: 'skill-agent-orchard' })
+
+    expect(resolveSkills(state).some((skill) => skill.id === 'skill-agent-orchard')).toBe(false)
+    expect(deletedSkillCount(state)).toBe(1)
+
+    state = appDataReducer(state, { type: 'skill/restore', skillId: 'skill-agent-orchard' })
+    const restored = resolveSkills(state).find((skill) => skill.id === 'skill-agent-orchard')
+    expect(restored?.level).toBe('beginner')
+    expect(deletedSkillCount(state)).toBe(0)
+  })
+
+  it('restores every deleted skill but keeps edits', () => {
+    let state = createDefaultData()
+    state = appDataReducer(state, { type: 'skill/delete', skillId: 'skill-agent-orchard' })
+    state = appDataReducer(state, { type: 'skill/delete', skillId: 'skill-mlops-watchtower' })
+    state = appDataReducer(state, {
+      type: 'skill/save',
+      skillId: 'skill-prompt-architect',
+      patch: { tagline: { en: 'A sharper tagline for testing.' } },
+    })
+    state = appDataReducer(state, { type: 'skills/restoreAll' })
+
+    expect(deletedSkillCount(state)).toBe(0)
+    expect(resolveSkills(state)).toHaveLength(8)
+    expect(
+      resolveSkills(state).find((skill) => skill.id === 'skill-prompt-architect')?.tagline.en,
+    ).toBe('A sharper tagline for testing.')
+  })
+})

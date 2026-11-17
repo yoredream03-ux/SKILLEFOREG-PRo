@@ -1,7 +1,7 @@
 # DEVELOPMENT_PLAN.md — SkillForge OS V5
 
 خطة تنفيذ مراحلية، كل مرحلة تُسلَّم وتُتحقَّق ثم تتوقف بانتظار موافقة.
-**آخر تحديث:** 2026-11-14 — Phase 0 مكتملة.
+**آخر تحديث:** 2026-11-17 — Phase 2 مكتملة.
 
 بوابة عامة لكل مرحلة (لا تُعتبر منجزة بدونها):
 
@@ -30,7 +30,7 @@ npm run typecheck && npm run lint && npm test && npm run build
 ## Phase 1 — App Shell & Design Tokens ✅
 
 - [x] فرع `feat/skillforge-os-v5` (بعد الموافقة).
-- [x] توكنز V5: `--secondary`, `--text` alias, ألوان 8 فئات, ألوان 4 رتب, هويات مستخدمين مستقلة.
+- [x] توكنز V5: `--secondary`, `--text` alias, ألوان 12 فئة معتمدة, ألوان 4 رتب, هويات مستخدمين مستقلة.
 - [x] ثيم داكن افتراضي + إبقاء الفاتح + مفتاح `skillforge:v5:theme` + سكربت ما قبل الرسم.
 - [x] `AppShell`: Sidebar (طي/فتح محفوظ، مؤشر نشط متحرك، أيقونات) + Header + MobileNav (Escape + قفل تمرير).
 - [x] ستة أقسام أساسية + Settings/Profile/Notifications/Help.
@@ -47,18 +47,26 @@ npm run typecheck && npm run lint && npm test && npm run build
 
 ---
 
-## Phase 2 — Overview Bento + Rank/XP ⏳
+## Phase 2 — Overview Bento + Rank/XP ✅
 
-- [ ] Bento Grid متجاوب بـ 8 بطاقات مهارات (بيانات تجريبية واقعية).
-- [ ] بطاقة: عنوان، وصف، فئة، مؤلف، تقييم، استخدام، مستوى، توثيق، تقدم، BUILD/OPEN.
-- [ ] Hover lift + glow ديناميكي + click scale + Modal بتفاصيل + Add to library.
-- [ ] Edit/Delete للمهارات المملوكة محلياً فقط.
-- [ ] RankCard: Bronze/Silver/Gold/Diamond + XP count-up + شارات + Leaderboard مصغّر.
-- [ ] فصل الهوية اللونية عن الرتبة (Hakim Gold، Shaitan Silver/أحمر، Khalid Bronze/أبيض — Demo).
-- [ ] استبدال Home التسويقية بـ Overview + redirect `/dashboard` → `/`.
-- [ ] تحديث الاختبارات (بطاقات، فتح modal، XP).
+- [x] Bento Grid متجاوب بـ 8 بطاقات مهارات (بيانات تجريبية واقعية).
+- [x] بطاقة: عنوان، وصف، فئة، مؤلف، تقييم، استخدام، مستوى، توثيق، تقدم، OPEN (لا BUILD قبل Phase 4).
+- [x] Hover lift + glow ديناميكي + click scale + Modal بتفاصيل + Add to library.
+- [x] Edit/Delete للمهارات المملوكة محلياً فقط + تأكيد + Undo.
+- [x] RankCard: Bronze/Silver/Gold/Diamond + XP count-up + شارات + Leaderboard مصغّر.
+- [x] فصل الهوية اللونية عن الرتبة (Hakim Gold/violet، Shaitan Silver/crimson، Khalid Bronze/ivory — Demo).
+- [x] استبدال Home التسويقية بـ Overview + redirect `/dashboard` → `/`.
+- [x] تحديث الاختبارات (بطاقات، فتح/إغلاق Modal، XP، حذف/تعديل، عربي/RTL).
 
-**القبول:** 8 بطاقات تعمل كلياً، Modal يفتح/يغلق بلوحة المفاتيح، والحسابات مُختبرة.
+**القبول:** ✅ 8 بطاقات تعمل كلياً، Modal يفتح/يغلق بلوحة المفاتيح، والحسابات مُختبرة
+(حدود الرتب + تقدم XP + مخزن defensively-parsed).
+
+**المخرجات:** 12 فئة + 6 هويات + 4 رتب في CSS؛ `types/domain.ts`; `data/demo.ts`; `lib/rank.ts`;
+`lib/taxonomy.ts`; `store/{appData,AppDataProvider,keys}`; `features/overview/*`; `Toast`/`Textarea`;
+قاموس `overview/{en,ar}`; 21 اختباراً جديداً (الإجمالي **40/40**).
+**الحزمة:** CSS 65.68KB (11.42 gzip) · app 125.71KB (36.97 gzip) · vendor 314.83KB (100.21 gzip).
+**ملاحظات للمرحلة 3:** أعد استخدام `useAppData`/`resolveSkills` و`SkillDetailModal` و`taxonomy` بدل
+تكرار المنطق؛ لا تُضف مكتبات بحث/رسوم. البيانات التجريبية الحالية 8 مهارات فقط، والمرحلة 3 تتطلب 24.
 
 ---
 

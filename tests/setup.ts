@@ -8,7 +8,8 @@ import { afterEach } from 'vitest'
  */
 function createMatchMedia(query: string): MediaQueryList {
   return {
-    matches: false,
+    // Reduced motion is on in tests so count-up/animations settle immediately.
+    matches: query.includes('prefers-reduced-motion'),
     media: query,
     onchange: null,
     addEventListener: () => {},

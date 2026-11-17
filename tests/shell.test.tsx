@@ -10,12 +10,14 @@ describe('application shell', () => {
   it('defaults to the dark theme', async () => {
     renderApp('/')
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Overview' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Welcome back, Hakim' }),
+    ).toBeInTheDocument()
     expect(document.documentElement).toHaveClass('dark')
   })
 
   it('toggles to the light theme and persists the JSON preference', async () => {
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
     renderApp('/')
 
     await user.click(await screen.findByRole('button', { name: 'Theme: Light' }))
@@ -26,16 +28,16 @@ describe('application shell', () => {
     expect(JSON.parse(window.localStorage.getItem(THEME_KEY) ?? 'null')).toBe('light')
   })
 
-  it('renders the sidebar, topbar and overview placeholder', async () => {
+  it('renders the sidebar, topbar and overview dashboard', async () => {
     renderApp('/')
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Overview' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Welcome back, Hakim' })).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Primary sidebar' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Collapse sidebar' })).toBeInTheDocument()
   })
 
   it('navigates between sections and marks the active link', async () => {
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
     renderApp('/')
 
     const marketplaceLink = screen.getByRole('link', { name: 'AI Marketplace' })
@@ -46,7 +48,7 @@ describe('application shell', () => {
   })
 
   it('collapses the sidebar and persists the preference', async () => {
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
     renderApp('/')
 
     await user.click(await screen.findByRole('button', { name: 'Collapse sidebar' }))
@@ -58,7 +60,7 @@ describe('application shell', () => {
   })
 
   it('opens and closes the mobile navigation drawer with Escape', async () => {
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
     renderApp('/')
 
     await user.click(screen.getByRole('button', { name: 'Open navigation menu' }))
@@ -72,7 +74,7 @@ describe('application shell', () => {
   })
 
   it('switches to Arabic and mirrors the layout to RTL', async () => {
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
     renderApp('/')
 
     await user.click(screen.getByRole('button', { name: /Switch to العربية/i }))

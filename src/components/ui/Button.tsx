@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react'
 import { Link, type LinkProps } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost'
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
 const baseStyles =
@@ -18,6 +18,8 @@ const variantStyles: Record<ButtonVariant, string> = {
   secondary:
     'border border-border-subtle bg-surface text-foreground hover:bg-surface-muted hover:-translate-y-0.5',
   ghost: 'text-muted hover:bg-surface-muted hover:text-foreground',
+  danger:
+    'bg-danger text-white shadow-card hover:brightness-110 hover:-translate-y-0.5 hover:shadow-card-hover',
 }
 
 const sizeStyles: Record<ButtonSize, string> = {

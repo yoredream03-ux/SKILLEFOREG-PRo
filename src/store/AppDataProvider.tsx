@@ -1,0 +1,89 @@
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useReducer,
+  type ReactNode,
+} from 'react'
+import {
+  appDataReducer,
+  deletedSkillCount,
+  loadAppData,
+  resolveProfile,
+  resolveSkills,
+  saveAppData,
+  type AppData,
+  type SkillPatch,
+} from './appData'
+import { APP_DATA_KEY } from './keys'
+import type { Skill, UserProfile } from '@/types/domain'
+
+interface AppDataState {
+  readonly data: AppData
+  readonly skills: readonly Skill[]
+  readonly profile: UserProfile
+  readonly savedIds: ReadonlySet<string>
+  readonly deletedCount: number
+}
+
+interface AppDataActions {
+  readonly toggleLibrary: (skillId: string) => void
+  readonly saveSkill: (skillId: string, patch: SkillPatch) => void
+  readonly deleteSkill: (skillId: string) => void
+  readonly restoreSkill: (skillId: string) => void
+  readonly restoreAllSkills: () => void
+}
+
+const StateContext = createContext<AppDataState | null>(null)
+const ActionsContext = createContext<AppDataActions | null>(null)
+
+export { APP_DATA_KEY }
+
+export function AppDataProvider({ children }: { children: ReactNode }) {
+  const [data, dispatch] = useReducer(appDataReducer, undefined, () => loadAppData(window.localStorage))
+
+  useEffect(() => {
+    saveAppData(window.localStorage, data)
+  }, [data])
+
+  const state = useMemo<AppDataState>(() => {
+    const savedIds = new Set(data.library.saved)
+    return {
+      data,
+      skills: resolveSkills(data),
+      profile: resolveProfile(data),
+      savedIds,
+      deletedCount: deletedSkillCount(data),
+    }
+  }, [data])
+
+  const actions = useMemo<AppDataActions>(
+    () => ({
+      toggleLibrary: (skillId) => dispatch({ type: 'library/toggle', skillId }),
+      saveSkill: (skillId, patch) => dispatch({ type: 'skill/save', skillId, patch }),
+      deleteSkill: (skillId) => dispatch({ type: 'skill/delete', skillId }),
+      restoreSkill: (skillId) => dispatch({ type: 'skill/restore', skillId }),
+      restoreAllSkills: () => dispatch({ type: 'skills/restoreAll' }),
+    }),
+    [],
+  )
+
+  return (
+    <StateContext value={state}>
+      <ActionsContext value={actions}>{children}</ActionsContext>
+    </StateContext>
+  )
+}
+
+export function useAppData(): AppDataState {
+  const context = useContext(StateContext)
+  if (!context) throw new Error('useAppData must be used inside <AppDataProvider>')
+  return context
+}
+
+export function useAppActions(): AppDataActions {
+  const context = useContext(ActionsContext)
+  if (!context) throw new Error('useAppActions must be used inside <AppDataProvider>')
+  return context
+}

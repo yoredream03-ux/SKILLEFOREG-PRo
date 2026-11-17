@@ -50,6 +50,8 @@ export const shellAr: Record<ShellKey, string> = {
 
   'common.demo': 'تجريبي',
   'common.localOnly': 'محلي',
+  'common.dismiss': 'إغلاق',
+  'common.close': 'إغلاق',
   'common.phase': 'المرحلة {phase}',
   'common.of': 'من',
 }

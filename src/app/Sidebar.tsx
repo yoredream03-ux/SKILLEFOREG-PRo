@@ -121,7 +121,7 @@ export function Sidebar({
         {indicator ? (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-inline-2 z-0 rounded-xl border border-border-subtle bg-surface-muted shadow-card transition-[top,height] duration-300 ease-out"
+            className="pointer-events-none absolute inset-x-2 z-0 rounded-xl border border-border-subtle bg-surface-muted shadow-card transition-[top,height] duration-300 ease-out"
             style={{ top: indicator.top, height: indicator.height }}
           />
         ) : null}

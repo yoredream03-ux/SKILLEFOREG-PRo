@@ -3,7 +3,6 @@ import {
   Bell,
   CircleHelp,
   Code2,
-  LayoutDashboard,
   Library,
   Settings,
   Store,
@@ -13,6 +12,7 @@ import {
 import { Navigate, type RouteObject } from 'react-router-dom'
 import { AppShell } from '@/app/AppShell'
 import { RouteErrorFallback } from '@/components/feedback/ErrorBoundary'
+import { OverviewPage } from '@/features/overview/OverviewPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { PlaceholderPage } from '@/pages/PlaceholderPage'
 
@@ -25,14 +25,7 @@ export const routes: RouteObject[] = [
     children: [
       {
         index: true,
-        element: (
-          <PlaceholderPage
-            titleKey="nav.overview"
-            bodyKey="section.overview.body"
-            icon={LayoutDashboard}
-            phase={2}
-          />
-        ),
+        element: <OverviewPage />,
       },
       {
         path: 'marketplace',

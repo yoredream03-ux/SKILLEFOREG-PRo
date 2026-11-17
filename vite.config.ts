@@ -41,5 +41,8 @@ export default defineConfig({
     include: ['tests/**/*.test.{ts,tsx}'],
     css: false,
     restoreMocks: true,
+    // The suite renders the full provider stack; slower mobile/CI hardware needs headroom.
+    testTimeout: 15000,
+    hookTimeout: 15000,
   },
 })

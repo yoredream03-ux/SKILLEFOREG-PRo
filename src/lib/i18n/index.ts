@@ -1,10 +1,12 @@
 import { ar as legacyAr } from './ar'
 import { en as legacyEn } from './en'
+import { overviewAr } from './overview/ar'
+import { overviewEn } from './overview/en'
 import { shellAr } from './shell/ar'
 import { shellEn } from './shell/en'
 
-/** English dictionary = legacy site copy merged with the V5 shell copy. */
-export const en = { ...legacyEn, ...shellEn } as const
+/** English dictionary = legacy site copy merged with the V5 shell and overview copy. */
+export const en = { ...legacyEn, ...shellEn, ...overviewEn } as const
 
 export type TranslationKey = keyof typeof en
 export type Dictionary = Record<TranslationKey, string>
@@ -13,7 +15,7 @@ export type Dictionary = Record<TranslationKey, string>
  * Arabic must cover every key. The annotation below fails the build if a shell
  * or legacy key is missing, so the two dictionaries cannot drift.
  */
-const ar: Dictionary = { ...legacyAr, ...shellAr }
+const ar: Dictionary = { ...legacyAr, ...shellAr, ...overviewAr }
 
 export type Locale = 'en' | 'ar'
 
@@ -77,6 +79,22 @@ export function formatPercent(locale: Locale, ratio: number, fractionDigits = 1)
     minimumFractionDigits: fractionDigits,
     maximumFractionDigits: fractionDigits,
   }).format(ratio)
+}
+
+/** 18,400 → "18.4K" (localized compact notation). */
+export function formatCompactNumber(locale: Locale, value: number): string {
+  return new Intl.NumberFormat(LOCALES[locale].intlLocale, {
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  }).format(value)
+}
+
+export function formatDateShort(locale: Locale, isoDate: string): string {
+  return new Intl.DateTimeFormat(LOCALES[locale].intlLocale, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date(`${isoDate}T00:00:00`))
 }
 
 export function formatTime(locale: Locale, date: Date): string {

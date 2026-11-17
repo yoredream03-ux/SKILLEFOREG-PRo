@@ -1,0 +1,284 @@
+import { currentProfileId, demoProfiles, demoSkills } from '@/data/demo'
+import { categoryOrder, levelKeys } from '@/lib/taxonomy'
+import type { CategoryId, Skill, SkillLevel, UserProfile } from '@/types/domain'
+import { APP_DATA_KEY } from './keys'
+
+export { APP_DATA_KEY }
+export const SCHEMA_VERSION = 1 as const
+
+export interface SkillPatch {
+  readonly name?: Partial<Skill['name']>
+  readonly tagline?: Partial<Skill['tagline']>
+  readonly description?: Partial<Skill['description']>
+  readonly category?: CategoryId
+  readonly level?: SkillLevel
+}
+
+export interface SkillOverride {
+  readonly patch: SkillPatch
+  readonly deleted: boolean
+}
+
+export interface AppData {
+  readonly schemaVersion: typeof SCHEMA_VERSION
+  readonly profile: { readonly xp: number; readonly reputation: number }
+  readonly library: {
+    readonly saved: readonly string[]
+    readonly favorites: readonly string[]
+    readonly progress: Readonly<Record<string, number>>
+  }
+  readonly overrides: Readonly<Record<string, SkillOverride>>
+  /** Skills created in the Builder (Phase 4). Kept here so exports are complete. */
+  readonly localSkills: readonly Skill[]
+}
+
+export type AppDataAction =
+  | { readonly type: 'library/toggle'; readonly skillId: string }
+  | { readonly type: 'skill/save'; readonly skillId: string; readonly patch: SkillPatch }
+  | { readonly type: 'skill/delete'; readonly skillId: string }
+  | { readonly type: 'skill/restore'; readonly skillId: string }
+  | { readonly type: 'skills/restoreAll' }
+
+export function createDefaultData(): AppData {
+  const profile = demoProfiles.find((entry) => entry.id === currentProfileId) ?? demoProfiles[0]
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    profile: { xp: profile?.xp ?? 0, reputation: profile?.reputation ?? 0 },
+    library: {
+      saved: ['skill-agent-orchard', 'skill-retrieval-weaver'],
+      favorites: [],
+      progress: { 'skill-agent-orchard': 66, 'skill-retrieval-weaver': 45 },
+    },
+    overrides: {},
+    localSkills: [],
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function stringArray(value: unknown): string[] {
+  if (!Array.isArray(value)) return []
+  return Array.from(new Set(value.filter((entry): entry is string => typeof entry === 'string')))
+}
+
+function textPatch(value: unknown): Partial<Skill['name']> | undefined {
+  if (!isRecord(value)) return undefined
+  const patch: { en?: string; ar?: string } = {}
+  if (typeof value.en === 'string') patch.en = value.en
+  if (typeof value.ar === 'string') patch.ar = value.ar
+  return Object.keys(patch).length > 0 ? patch : undefined
+}
+
+function categoryValue(value: unknown): CategoryId | undefined {
+  return typeof value === 'string' && (categoryOrder as readonly string[]).includes(value)
+    ? (value as CategoryId)
+    : undefined
+}
+
+function levelValue(value: unknown): SkillLevel | undefined {
+  return typeof value === 'string' && Object.hasOwn(levelKeys, value)
+    ? (value as SkillLevel)
+    : undefined
+}
+
+function parsePatch(value: unknown): SkillPatch {
+  if (!isRecord(value)) return {}
+  return {
+    name: textPatch(value.name),
+    tagline: textPatch(value.tagline),
+    description: textPatch(value.description),
+    category: categoryValue(value.category),
+    level: levelValue(value.level),
+  }
+}
+
+function parseOverride(value: unknown): SkillOverride | null {
+  if (!isRecord(value)) return null
+  return { patch: parsePatch(value.patch), deleted: value.deleted === true }
+}
+
+function knownSkillIds(localSkills: readonly Skill[]): Set<string> {
+  return new Set([...demoSkills.map((skill) => skill.id), ...localSkills.map((skill) => skill.id)])
+}
+
+/**
+ * Parse persisted data defensively. Anything malformed is discarded rather
+ * than allowed to crash the workspace; unknown keys never reach the UI.
+ */
+export function parseAppData(raw: string | null): AppData {
+  if (!raw) return createDefaultData()
+
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(raw)
+  } catch {
+    return createDefaultData()
+  }
+
+  if (!isRecord(parsed) || parsed.schemaVersion !== SCHEMA_VERSION) {
+    return createDefaultData()
+  }
+
+  const defaults = createDefaultData()
+  const profile = isRecord(parsed.profile) ? parsed.profile : {}
+  const xp = Number(profile.xp)
+  const reputation = Number(profile.reputation)
+  const library = isRecord(parsed.library) ? parsed.library : {}
+  const localSkills = Array.isArray(parsed.localSkills)
+    ? parsed.localSkills.filter((entry): entry is Skill => isRecord(entry) && typeof entry.id === 'string')
+    : []
+  const ids = knownSkillIds(localSkills)
+
+  const saved = stringArray(library.saved).filter((id) => ids.has(id))
+  const favorites = stringArray(library.favorites).filter((id) => ids.has(id))
+  const progress: Record<string, number> = {}
+  if (isRecord(library.progress)) {
+    for (const [id, value] of Object.entries(library.progress)) {
+      const numeric = Number(value)
+      if (ids.has(id) && Number.isFinite(numeric)) {
+        progress[id] = Math.min(100, Math.max(0, numeric))
+      }
+    }
+  }
+
+  const overrides: Record<string, SkillOverride> = {}
+  if (isRecord(parsed.overrides)) {
+    for (const [id, value] of Object.entries(parsed.overrides)) {
+      const override = parseOverride(value)
+      if (ids.has(id) && override) overrides[id] = override
+    }
+  }
+
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    profile: {
+      xp: Number.isFinite(xp) ? Math.max(0, xp) : defaults.profile.xp,
+      reputation: Number.isFinite(reputation) ? Math.max(0, reputation) : defaults.profile.reputation,
+    },
+    library: { saved, favorites, progress },
+    overrides,
+    localSkills,
+  }
+}
+
+export function loadAppData(storage?: Pick<Storage, 'getItem'>): AppData {
+  if (!storage) return createDefaultData()
+  try {
+    return parseAppData(storage.getItem(APP_DATA_KEY))
+  } catch {
+    return createDefaultData()
+  }
+}
+
+export function saveAppData(storage: Pick<Storage, 'setItem'> | undefined, data: AppData): void {
+  if (!storage) return
+  try {
+    storage.setItem(APP_DATA_KEY, JSON.stringify(data))
+  } catch {
+    /* quota or private mode: the UI keeps working in memory */
+  }
+}
+
+function mergePatch(previous: SkillPatch, next: SkillPatch): SkillPatch {
+  return {
+    name: next.name ? { ...previous.name, ...next.name } : previous.name,
+    tagline: next.tagline ? { ...previous.tagline, ...next.tagline } : previous.tagline,
+    description: next.description ? { ...previous.description, ...next.description } : previous.description,
+    category: next.category ?? previous.category,
+    level: next.level ?? previous.level,
+  }
+}
+
+export function appDataReducer(state: AppData, action: AppDataAction): AppData {
+  switch (action.type) {
+    case 'library/toggle': {
+      const saved = state.library.saved.includes(action.skillId)
+        ? state.library.saved.filter((id) => id !== action.skillId)
+        : [...state.library.saved, action.skillId]
+      return { ...state, library: { ...state.library, saved } }
+    }
+
+    case 'skill/save': {
+      const previous = state.overrides[action.skillId]
+      const patch = mergePatch(previous?.patch ?? {}, action.patch)
+      return {
+        ...state,
+        overrides: {
+          ...state.overrides,
+          [action.skillId]: { patch, deleted: false },
+        },
+      }
+    }
+
+    case 'skill/delete': {
+      const previous = state.overrides[action.skillId]
+      return {
+        ...state,
+        overrides: {
+          ...state.overrides,
+          [action.skillId]: { patch: previous?.patch ?? {}, deleted: true },
+        },
+      }
+    }
+
+    case 'skill/restore': {
+      const previous = state.overrides[action.skillId]
+      if (!previous) return state
+      const overrides = { ...state.overrides }
+      if (previous.patch && Object.keys(previous.patch).length > 0) {
+        overrides[action.skillId] = { patch: previous.patch, deleted: false }
+      } else {
+        delete overrides[action.skillId]
+      }
+      return { ...state, overrides }
+    }
+
+    case 'skills/restoreAll': {
+      const overrides: Record<string, SkillOverride> = {}
+      for (const [id, override] of Object.entries(state.overrides)) {
+        if (override.deleted) continue
+        overrides[id] = override
+      }
+      return { ...state, overrides }
+    }
+
+    default:
+      return state
+  }
+}
+
+function applyPatch(skill: Skill, patch: SkillPatch): Skill {
+  return {
+    ...skill,
+    name: { ...skill.name, ...patch.name },
+    tagline: { ...skill.tagline, ...patch.tagline },
+    description: { ...skill.description, ...patch.description },
+    category: patch.category ?? skill.category,
+    level: patch.level ?? skill.level,
+  }
+}
+
+/** Resolve demo + local skills with local patches applied and deletions hidden. */
+export function resolveSkills(state: AppData): Skill[] {
+  const byId = new Map<string, Skill>()
+  for (const skill of [...demoSkills, ...state.localSkills]) {
+    byId.set(skill.id, skill)
+  }
+
+  return [...byId.values()].flatMap((skill) => {
+    const override = state.overrides[skill.id]
+    if (override?.deleted) return []
+    return [override ? applyPatch(skill, override.patch) : skill]
+  })
+}
+
+export function resolveProfile(state: AppData): UserProfile {
+  const base = demoProfiles.find((entry) => entry.id === currentProfileId) ?? demoProfiles[0]
+  return { ...base, xp: state.profile.xp, reputation: state.profile.reputation }
+}
+
+export function deletedSkillCount(state: AppData): number {
+  return Object.values(state.overrides).filter((override) => override.deleted).length
+}

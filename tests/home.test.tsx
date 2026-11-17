@@ -29,7 +29,7 @@ describe('HomePage', () => {
 
 describe('language switching', () => {
   it('updates the provider, document direction and translated copy', async () => {
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
     renderWithProviders(
       <>
         <LanguageToggle />

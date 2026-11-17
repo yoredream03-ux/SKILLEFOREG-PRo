@@ -10,7 +10,7 @@ describe('Button', () => {
   })
 
   it('calls the click handler', async () => {
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
     const onClick = vi.fn()
     render(<Button onClick={onClick}>Continue</Button>)
 
