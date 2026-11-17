@@ -63,6 +63,16 @@ describe('library and skill overrides', () => {
     expect(state.library.saved).not.toContain('skill-prompt-architect')
   })
 
+  it('toggles favorites independently from saved skills', () => {
+    let state = createDefaultData()
+    state = appDataReducer(state, { type: 'library/favorite', skillId: 'skill-citation-auditor' })
+    expect(state.library.favorites).toEqual(['skill-citation-auditor'])
+    expect(state.library.saved).not.toContain('skill-citation-auditor')
+
+    state = appDataReducer(state, { type: 'library/favorite', skillId: 'skill-citation-auditor' })
+    expect(state.library.favorites).toEqual([])
+  })
+
   it('keeps the untouched locale when a skill is edited', () => {
     let state = createDefaultData()
     state = appDataReducer(state, {
@@ -106,7 +116,7 @@ describe('library and skill overrides', () => {
     state = appDataReducer(state, { type: 'skills/restoreAll' })
 
     expect(deletedSkillCount(state)).toBe(0)
-    expect(resolveSkills(state)).toHaveLength(8)
+    expect(resolveSkills(state)).toHaveLength(24)
     expect(
       resolveSkills(state).find((skill) => skill.id === 'skill-prompt-architect')?.tagline.en,
     ).toBe('A sharper tagline for testing.')

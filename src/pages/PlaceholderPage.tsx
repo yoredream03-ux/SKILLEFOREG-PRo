@@ -15,7 +15,7 @@ export interface PlaceholderPageProps {
 }
 
 const TOTAL_PHASES = 8
-const COMPLETED_PHASES = 2
+const COMPLETED_PHASES = 3
 
 /**
  * Honest placeholder for sections scheduled in later phases.

@@ -3,15 +3,15 @@ import {
   Bell,
   CircleHelp,
   Code2,
-  Library,
   Settings,
-  Store,
   UserRound,
   Users,
 } from 'lucide-react'
 import { Navigate, type RouteObject } from 'react-router-dom'
 import { AppShell } from '@/app/AppShell'
 import { RouteErrorFallback } from '@/components/feedback/ErrorBoundary'
+import { MySkillsPage } from '@/features/library/MySkillsPage'
+import { MarketplacePage } from '@/features/marketplace/MarketplacePage'
 import { OverviewPage } from '@/features/overview/OverviewPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { PlaceholderPage } from '@/pages/PlaceholderPage'
@@ -29,25 +29,11 @@ export const routes: RouteObject[] = [
       },
       {
         path: 'marketplace',
-        element: (
-          <PlaceholderPage
-            titleKey="nav.marketplace"
-            bodyKey="section.marketplace.body"
-            icon={Store}
-            phase={3}
-          />
-        ),
+        element: <MarketplacePage />,
       },
       {
         path: 'my-skills',
-        element: (
-          <PlaceholderPage
-            titleKey="nav.mySkills"
-            bodyKey="section.mySkills.body"
-            icon={Library}
-            phase={3}
-          />
-        ),
+        element: <MySkillsPage />,
       },
       {
         path: 'builder',

@@ -34,6 +34,7 @@ export interface AppData {
 
 export type AppDataAction =
   | { readonly type: 'library/toggle'; readonly skillId: string }
+  | { readonly type: 'library/favorite'; readonly skillId: string }
   | { readonly type: 'skill/save'; readonly skillId: string; readonly patch: SkillPatch }
   | { readonly type: 'skill/delete'; readonly skillId: string }
   | { readonly type: 'skill/restore'; readonly skillId: string }
@@ -198,6 +199,13 @@ export function appDataReducer(state: AppData, action: AppDataAction): AppData {
         ? state.library.saved.filter((id) => id !== action.skillId)
         : [...state.library.saved, action.skillId]
       return { ...state, library: { ...state.library, saved } }
+    }
+
+    case 'library/favorite': {
+      const favorites = state.library.favorites.includes(action.skillId)
+        ? state.library.favorites.filter((id) => id !== action.skillId)
+        : [...state.library.favorites, action.skillId]
+      return { ...state, library: { ...state.library, favorites } }
     }
 
     case 'skill/save': {

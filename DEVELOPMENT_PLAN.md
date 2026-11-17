@@ -1,7 +1,7 @@
 # DEVELOPMENT_PLAN.md — SkillForge OS V5
 
 خطة تنفيذ مراحلية، كل مرحلة تُسلَّم وتُتحقَّق ثم تتوقف بانتظار موافقة.
-**آخر تحديث:** 2026-11-17 — Phase 2 مكتملة.
+**آخر تحديث:** 2026-11-17 — Phase 3 مكتملة.
 
 بوابة عامة لكل مرحلة (لا تُعتبر منجزة بدونها):
 
@@ -70,16 +70,25 @@ npm run typecheck && npm run lint && npm test && npm run build
 
 ---
 
-## Phase 3 — Marketplace ⏳
+## Phase 3 — Marketplace + My Skills ✅
 
-- [ ] 24 مهارة × 12 فئة، ثنائية اللغة، مع محتوى SKILL.md.
-- [ ] بحث + فلاتر فئة/تقييم + فرز (شعبية/أحدث/أعلى تقييم) + Featured/Trending.
-- [ ] صفحة/Modal تفاصيل: كل الحقول المطلوبة + preview + تحميل/تصدير عند التوفر.
-- [ ] مفضلة + My Vault + مؤشر محلي واضح.
-- [ ] Empty state + loading state + debounce للبحث.
-- [ ] اختبارات: filtering/sorting + persistence للمفضلة.
+- [x] 24 مهارة × 12 فئة (مهارتان لكل فئة)، ثنائية اللغة، مع محتوى SKILL.md.
+- [x] بحث debounced + فلاتر فئة/تقييم + فرز (شعبية/أحدث/أعلى تقييم) + Featured/Trending.
+- [x] صفحة/Modal تفاصيل: كل الحقول المطلوبة + معاينة SKILL.md + تنزيل Markdown حقيقي.
+- [x] مفضلة + My Vault + مؤشر محلي واضح (Demo/Local في كل صفحة).
+- [x] Empty state + loading state حقيقي أثناء debounce.
+- [x] صفحة My Skills بتبويبات Owned/Saved/Vault بعدّادات وEmpty states.
+- [x] اختبارات: 9 فلاتر/فرز نقي + 6 سوق + 3 مكتبة + 1 مفضلة في المخزن.
 
-**القبول:** كل تركيبة بحث/فلتر/فرز صحيحة، والمفضلة تبقى بعد إعادة التحميل.
+**القبول:** ✅ كل تركيبة بحث/فلتر/فرز/تبويب مُختبرة، والمفضلة تبقى بعد إعادة التحميل
+(اختبار unmount → render مع localStorage)، والحزمة تُبنى بلا اعتماديات جديدة.
+
+**المخرجات:** `data/skills.ts` (24)؛ `features/marketplace/{MarketplacePage,filterSkills}`;
+`features/library/MySkillsPage`؛ `hooks/useDebouncedValue`; `lib/download.ts`;
+`SkillCard`/`SkillDetailModal` بنجمة خزنة ومعاينة/تنزيل اختياريين؛ قاموسا `marketplace` و`library`.
+**الحزمة:** CSS 66.59KB (11.55 gzip) · app 173.38KB (50.42 gzip) · vendor 314.83KB (100.21 gzip).
+**ملاحظات للمرحلة 4:** استخدم `localSkills` و`SkillPatch` الموجودين، وأعد استخدام نفس البطاقة/التفاصيل؛
+معاينة Markdown الآمنة (Escape + allowlist) لم تُبنَ بعد — Phase 4 مسؤولة عنها، والمعاينة الحالية نص خام مُهرَّب.
 
 ---
 

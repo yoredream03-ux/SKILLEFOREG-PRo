@@ -24,11 +24,13 @@ interface AppDataState {
   readonly skills: readonly Skill[]
   readonly profile: UserProfile
   readonly savedIds: ReadonlySet<string>
+  readonly favoriteIds: ReadonlySet<string>
   readonly deletedCount: number
 }
 
 interface AppDataActions {
   readonly toggleLibrary: (skillId: string) => void
+  readonly toggleFavorite: (skillId: string) => void
   readonly saveSkill: (skillId: string, patch: SkillPatch) => void
   readonly deleteSkill: (skillId: string) => void
   readonly restoreSkill: (skillId: string) => void
@@ -49,11 +51,13 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
 
   const state = useMemo<AppDataState>(() => {
     const savedIds = new Set(data.library.saved)
+    const favoriteIds = new Set(data.library.favorites)
     return {
       data,
       skills: resolveSkills(data),
       profile: resolveProfile(data),
       savedIds,
+      favoriteIds,
       deletedCount: deletedSkillCount(data),
     }
   }, [data])
@@ -61,6 +65,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const actions = useMemo<AppDataActions>(
     () => ({
       toggleLibrary: (skillId) => dispatch({ type: 'library/toggle', skillId }),
+      toggleFavorite: (skillId) => dispatch({ type: 'library/favorite', skillId }),
       saveSkill: (skillId, patch) => dispatch({ type: 'skill/save', skillId, patch }),
       deleteSkill: (skillId) => dispatch({ type: 'skill/delete', skillId }),
       restoreSkill: (skillId) => dispatch({ type: 'skill/restore', skillId }),

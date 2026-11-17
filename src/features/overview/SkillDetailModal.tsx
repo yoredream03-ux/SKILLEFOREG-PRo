@@ -2,8 +2,10 @@ import {
   BadgeCheck,
   BookmarkCheck,
   BookmarkPlus,
+  Download,
   Info,
   Pencil,
+  Star,
   Trash2,
   Users,
 } from 'lucide-react'
@@ -22,18 +24,24 @@ export interface SkillDetailModalProps {
   readonly skill: Skill | null
   readonly author: UserProfile | null
   readonly saved: boolean
+  readonly favorited?: boolean
   readonly onClose: () => void
   readonly onToggleSaved: () => void
-  readonly onEdit: () => void
-  readonly onDelete: () => void
+  readonly onToggleFavorite?: () => void
+  readonly onExport?: () => void
+  readonly onEdit?: () => void
+  readonly onDelete?: () => void
 }
 
 export function SkillDetailModal({
   skill,
   author,
   saved,
+  favorited = false,
   onClose,
   onToggleSaved,
+  onToggleFavorite,
+  onExport,
   onEdit,
   onDelete,
 }: SkillDetailModalProps) {
@@ -58,6 +66,16 @@ export function SkillDetailModal({
           <Button variant="ghost" onClick={onClose}>
             {t('overview.detail.close')}
           </Button>
+          {onToggleFavorite ? (
+            <Button
+              variant="secondary"
+              onClick={onToggleFavorite}
+              aria-pressed={favorited}
+            >
+              <Star className={cn('size-4', favorited && 'fill-current')} aria-hidden="true" />
+              {favorited ? t('marketplace.card.favoriteOn') : t('marketplace.card.favoriteOff')}
+            </Button>
+          ) : null}
           <Button variant={saved ? 'secondary' : 'primary'} onClick={onToggleSaved}>
             {saved ? (
               <BookmarkCheck className="size-4" aria-hidden="true" />
@@ -66,7 +84,13 @@ export function SkillDetailModal({
             )}
             {saved ? t('overview.card.saved') : t('overview.card.add')}
           </Button>
-          {skill.ownedByUser ? (
+          {onExport ? (
+            <Button variant="secondary" onClick={onExport}>
+              <Download className="size-4" aria-hidden="true" />
+              {t('marketplace.detail.download')}
+            </Button>
+          ) : null}
+          {skill.ownedByUser && onEdit && onDelete ? (
             <>
               <Button variant="secondary" onClick={onEdit}>
                 <Pencil className="size-4" aria-hidden="true" />
@@ -187,6 +211,18 @@ export function SkillDetailModal({
             </ul>
           </div>
         </section>
+
+        {skill.content ? (
+          <section className="flex flex-col gap-2">
+            <h3 className="text-sm font-bold text-foreground">{t('marketplace.detail.preview')}</h3>
+            <pre
+              dir="ltr"
+              className="max-h-56 overflow-auto rounded-xl border border-border-subtle bg-surface-muted/50 p-3 text-[11px] leading-relaxed whitespace-pre-wrap text-foreground"
+            >
+              <code>{skill.content}</code>
+            </pre>
+          </section>
+        ) : null}
 
         <p className="flex items-start gap-2 rounded-xl border border-border-subtle bg-surface-muted/50 p-3 text-[11px] text-muted">
           <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />

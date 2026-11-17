@@ -1,21 +1,37 @@
 import { ar as legacyAr } from './ar'
 import { en as legacyEn } from './en'
+import { libraryAr } from './library/ar'
+import { libraryEn } from './library/en'
+import { marketplaceAr } from './marketplace/ar'
+import { marketplaceEn } from './marketplace/en'
 import { overviewAr } from './overview/ar'
 import { overviewEn } from './overview/en'
 import { shellAr } from './shell/ar'
 import { shellEn } from './shell/en'
 
-/** English dictionary = legacy site copy merged with the V5 shell and overview copy. */
-export const en = { ...legacyEn, ...shellEn, ...overviewEn } as const
+/** English dictionary = site copy merged with every V5 feature dictionary. */
+export const en = {
+  ...legacyEn,
+  ...shellEn,
+  ...overviewEn,
+  ...marketplaceEn,
+  ...libraryEn,
+} as const
 
 export type TranslationKey = keyof typeof en
 export type Dictionary = Record<TranslationKey, string>
 
 /**
  * Arabic must cover every key. The annotation below fails the build if a shell
- * or legacy key is missing, so the two dictionaries cannot drift.
+ * or feature key is missing, so the two dictionaries cannot drift.
  */
-const ar: Dictionary = { ...legacyAr, ...shellAr, ...overviewAr }
+const ar: Dictionary = {
+  ...legacyAr,
+  ...shellAr,
+  ...overviewAr,
+  ...marketplaceAr,
+  ...libraryAr,
+}
 
 export type Locale = 'en' | 'ar'
 

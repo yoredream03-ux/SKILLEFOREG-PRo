@@ -43,7 +43,7 @@ describe('application shell', () => {
     const marketplaceLink = screen.getByRole('link', { name: 'AI Marketplace' })
     await user.click(marketplaceLink)
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'AI Marketplace' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Discover your next skill' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'AI Marketplace' })).toHaveAttribute('aria-current', 'page')
   })
 

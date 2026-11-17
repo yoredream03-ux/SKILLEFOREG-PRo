@@ -5,6 +5,7 @@ import {
   BookmarkPlus,
   MoreHorizontal,
   Pencil,
+  Star,
   Trash2,
   Users,
 } from 'lucide-react'
@@ -24,20 +25,29 @@ export interface SkillCardProps {
   readonly skill: Skill
   readonly author: UserProfile
   readonly saved: boolean
+  /** Enables the vault star when provided. */
+  readonly favorited?: boolean
+  readonly onToggleFavorite?: () => void
   readonly onOpen: () => void
   readonly onToggleSaved: () => void
-  readonly onEdit: () => void
-  readonly onDelete: () => void
+  /** Owned-skill actions; omit them where edit/delete are unavailable. */
+  readonly onEdit?: () => void
+  readonly onDelete?: () => void
+  /** Hide the mastery bar on catalog cards that are not owned. */
+  readonly showProgress?: boolean
 }
 
 export function SkillCard({
   skill,
   author,
   saved,
+  favorited = false,
+  onToggleFavorite,
   onOpen,
   onToggleSaved,
   onEdit,
   onDelete,
+  showProgress = true,
 }: SkillCardProps) {
   const { t, locale } = useI18n()
   const category = categoryMeta[skill.category]
@@ -47,6 +57,9 @@ export function SkillCard({
   const saveLabel = saved
     ? t('overview.card.removeLabel', { name })
     : t('overview.card.addLabel', { name })
+  const favoriteLabel = favorited
+    ? t('marketplace.card.favoriteRemove', { name })
+    : t('marketplace.card.favoriteAdd', { name })
 
   return (
     <article
@@ -122,31 +135,55 @@ export function SkillCard({
         </span>
       </div>
 
-      <div className="relative mt-3 flex flex-col gap-1">
-        <div className="flex items-baseline justify-between gap-2 text-[10px]">
-          <span className="font-medium text-muted">{t('overview.card.progress')}</span>
-          <span className="font-bold tabular-nums text-foreground">{skill.progress}%</span>
-        </div>
-        <div
-          role="progressbar"
-          aria-label={t('overview.card.progress')}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={skill.progress}
-          className="h-1.5 w-full overflow-hidden rounded-pill bg-surface-muted"
-        >
+      {showProgress ? (
+        <div className="relative mt-3 flex flex-col gap-1">
+          <div className="flex items-baseline justify-between gap-2 text-[10px]">
+            <span className="font-medium text-muted">{t('overview.card.progress')}</span>
+            <span className="font-bold tabular-nums text-foreground">{skill.progress}%</span>
+          </div>
           <div
-            className={cn('h-full rounded-pill transition-[width] duration-700 ease-out', category.bar)}
-            style={{ width: `${skill.progress}%` }}
-          />
+            role="progressbar"
+            aria-label={t('overview.card.progress')}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={skill.progress}
+            className="h-1.5 w-full overflow-hidden rounded-pill bg-surface-muted"
+          >
+            <div
+              className={cn('h-full rounded-pill transition-[width] duration-700 ease-out', category.bar)}
+              style={{ width: `${skill.progress}%` }}
+            />
+          </div>
         </div>
-      </div>
+      ) : null}
 
       <div className="relative mt-auto flex items-center gap-1.5 pt-4">
         <Button variant="secondary" size="sm" onClick={onOpen} className="flex-1">
           {t('overview.card.open')}
           <ArrowUpRight className="size-3.5 rtl:-scale-x-100" aria-hidden="true" />
         </Button>
+
+        {onToggleFavorite ? (
+          <Tooltip content={favorited ? t('marketplace.card.favoriteOn') : t('marketplace.card.favoriteOff')}>
+            <button
+              type="button"
+              onClick={onToggleFavorite}
+              aria-label={favoriteLabel}
+              aria-pressed={favorited}
+              className={cn(
+                'grid size-9 place-items-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                favorited
+                  ? 'border-warning/40 bg-warning/12 text-warning'
+                  : 'border-border-subtle bg-surface text-muted hover:bg-surface-muted hover:text-foreground',
+              )}
+            >
+              <Star
+                className={cn('size-4', favorited && 'fill-current')}
+                aria-hidden="true"
+              />
+            </button>
+          </Tooltip>
+        ) : null}
 
         <Tooltip content={saved ? t('overview.card.saved') : t('overview.card.add')}>
           <button
@@ -169,7 +206,7 @@ export function SkillCard({
           </button>
         </Tooltip>
 
-        {skill.ownedByUser ? (
+        {skill.ownedByUser && onEdit && onDelete ? (
           <Dropdown
             label={t('overview.card.actions', { name })}
             trigger={<MoreHorizontal className="size-4" aria-hidden="true" />}
