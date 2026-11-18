@@ -1,8 +1,12 @@
 /** Download a text file in the browser. Returns false when Blob URLs are unavailable. */
-export function downloadTextFile(filename: string, text: string): boolean {
+export function downloadTextFile(
+  filename: string,
+  text: string,
+  mime = 'text/markdown;charset=utf-8',
+): boolean {
   if (typeof URL.createObjectURL !== 'function') return false
 
-  const blob = new Blob([text], { type: 'text/markdown;charset=utf-8' })
+  const blob = new Blob([text], { type: mime })
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
   anchor.href = url

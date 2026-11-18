@@ -35,6 +35,10 @@ interface AppDataActions {
   readonly deleteSkill: (skillId: string) => void
   readonly restoreSkill: (skillId: string) => void
   readonly restoreAllSkills: () => void
+  /** Upsert a builder-created skill into the local catalog. */
+  readonly publishLocalSkill: (skill: Skill) => void
+  /** Remove a builder-created skill and its library references. */
+  readonly removeLocalSkill: (skillId: string) => void
 }
 
 const StateContext = createContext<AppDataState | null>(null)
@@ -70,6 +74,8 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       deleteSkill: (skillId) => dispatch({ type: 'skill/delete', skillId }),
       restoreSkill: (skillId) => dispatch({ type: 'skill/restore', skillId }),
       restoreAllSkills: () => dispatch({ type: 'skills/restoreAll' }),
+      publishLocalSkill: (skill) => dispatch({ type: 'skill/localPublish', skill }),
+      removeLocalSkill: (skillId) => dispatch({ type: 'skill/localRemove', skillId }),
     }),
     [],
   )

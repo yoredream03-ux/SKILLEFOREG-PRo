@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
+import { MarkdownView } from '@/components/ui/MarkdownView'
 import { Modal } from '@/components/ui/Modal'
 import { StarRating } from '@/components/ui/StarRating'
 import { useI18n } from '@/hooks/useI18n'
@@ -215,12 +216,10 @@ export function SkillDetailModal({
         {skill.content ? (
           <section className="flex flex-col gap-2">
             <h3 className="text-sm font-bold text-foreground">{t('marketplace.detail.preview')}</h3>
-            <pre
-              dir="ltr"
-              className="max-h-56 overflow-auto rounded-xl border border-border-subtle bg-surface-muted/50 p-3 text-[11px] leading-relaxed whitespace-pre-wrap text-foreground"
-            >
-              <code>{skill.content}</code>
-            </pre>
+            <MarkdownView
+              content={skill.content}
+              className="max-h-56 overflow-y-auto rounded-xl border border-border-subtle bg-surface-muted/50 p-3"
+            />
           </section>
         ) : null}
 

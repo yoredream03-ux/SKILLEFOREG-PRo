@@ -1,7 +1,7 @@
 # DEVELOPMENT_PLAN.md — SkillForge OS V5
 
 خطة تنفيذ مراحلية، كل مرحلة تُسلَّم وتُتحقَّق ثم تتوقف بانتظار موافقة.
-**آخر تحديث:** 2026-11-17 — Phase 3 مكتملة.
+**آخر تحديث:** 2026-11-18 — Phase 4 مكتملة.
 
 بوابة عامة لكل مرحلة (لا تُعتبر منجزة بدونها):
 
@@ -87,21 +87,33 @@ npm run typecheck && npm run lint && npm test && npm run build
 `features/library/MySkillsPage`؛ `hooks/useDebouncedValue`; `lib/download.ts`;
 `SkillCard`/`SkillDetailModal` بنجمة خزنة ومعاينة/تنزيل اختياريين؛ قاموسا `marketplace` و`library`.
 **الحزمة:** CSS 66.59KB (11.55 gzip) · app 173.38KB (50.42 gzip) · vendor 314.83KB (100.21 gzip).
-**ملاحظات للمرحلة 4:** استخدم `localSkills` و`SkillPatch` الموجودين، وأعد استخدام نفس البطاقة/التفاصيل؛
-معاينة Markdown الآمنة (Escape + allowlist) لم تُبنَ بعد — Phase 4 مسؤولة عنها، والمعاينة الحالية نص خام مُهرَّب.
+**ملاحظات للمرحلة 4:** استخدم `localSkills` و`SkillPatch` الموجودين، وأعد استخدام نفس البطاقة/التفاصيل.
+(تم في Phase 4: بُني مُعرض Markdown آمن بـ allowlist واستُبدلت معاينة `<pre>` الخام في نافذة التفاصيل.)
 
 ---
 
-## Phase 4 — Skill Builder IDE ⏳
+## Phase 4 — Skill Builder IDE ✅
 
-- [ ] ثلاثة ألواح: Explorer (ملفات/مجلدات/إنشاء/تعديل/حذف/بحث) + Editor + Preview.
-- [ ] محرر Markdown بأرقام أسطر + مؤشر غير محفوظ + بحث داخل المستند + حفظ.
-- [ ] معاينة حية عبر مُعرض آمن (Escape + allowlist) + metadata.
-- [ ] New/Edit/Save/Duplicate/Delete/Export/Import/Preview.
-- [ ] تخزين `skillforge:v5:builder:*` + استعادة تلقائية.
-- [ ] اختبارات: عمليات الملفات + XSS payloads في Markdown + import غير صالح.
+- [x] ثلاثة ألواح: Explorer (مجلدات مهارات/ملفات/إنشاء/تعديل/حذف/بحث) + Editor + Preview.
+- [x] محرر Markdown بأرقام أسطر + مؤشر غير محفوظ + بحث داخل المستند + حفظ (`Ctrl/Cmd+S`).
+- [x] معاينة حية عبر مُعرض آمن (شجرة توكنات + allowlist، بلا HTML خام) + metadata.
+- [x] New/Edit/Save/Duplicate/Delete/Export/Import/Preview.
+- [x] تخزين `skillforge:v5:builder:workspace` + استعادة تلقائية عند كل تعديل.
+- [x] اختبارات: عمليات الملفات + XSS payloads في Markdown + import غير صالح.
 
-**القبول:** إنشاء مهارة → تعديل SKILL.md → معاينة → إعادة تحميل الصفحة → المحتوى محفوظ.
+**القبول:** ✅ إنشاء مهارة → تعديل SKILL.md → معاينة → إعادة تحميل الصفحة → المحتوى محفوظ
+(اختبار unmount → render مع localStorage)، والحفظ الصريح ينشر المهارة في My Skills.
+
+**المخرجات:** `lib/markdown.ts`; `components/ui/MarkdownView.tsx`;
+`features/builder/{BuilderPage,EditorPanel,PreviewPanel,builderStore,useBuilderWorkspace}`;
+`skill/localPublish` + `skill/localRemove` في المخزن والموفّر؛ قاموس `builder/{en,ar}`;
+`SkillDetailModal` بمُعرض آمن؛ `downloadTextFile(..., mime)`.
+
+**الحزمة:** CSS 69.14KB (11.88 gzip) · app 223.95KB (62.61 gzip) · vendor 314.83KB (100.21 gzip).
+**الاختبارات:** 75/75 (16 جديدة: 4 Markdown آمن + 8 مخزن المنشئ + 4 واجهة المنشئ).
+
+**ملاحظات للمرحلة 5:** أعد استخدام `MarkdownView` لأي نص مراجعة، و`publishLocalSkill` لإحصاء
+المهارات المنشورة. المنشئ محلي بالكامل والاستيراد JSON فقط، ولا تفاعل اجتماعي حقيقي بعد.
 
 ---
 

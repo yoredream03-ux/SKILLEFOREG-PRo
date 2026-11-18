@@ -2,7 +2,6 @@ import {
   BarChart3,
   Bell,
   CircleHelp,
-  Code2,
   Settings,
   UserRound,
   Users,
@@ -10,6 +9,7 @@ import {
 import { Navigate, type RouteObject } from 'react-router-dom'
 import { AppShell } from '@/app/AppShell'
 import { RouteErrorFallback } from '@/components/feedback/ErrorBoundary'
+import { BuilderPage } from '@/features/builder/BuilderPage'
 import { MySkillsPage } from '@/features/library/MySkillsPage'
 import { MarketplacePage } from '@/features/marketplace/MarketplacePage'
 import { OverviewPage } from '@/features/overview/OverviewPage'
@@ -37,14 +37,7 @@ export const routes: RouteObject[] = [
       },
       {
         path: 'builder',
-        element: (
-          <PlaceholderPage
-            titleKey="nav.builder"
-            bodyKey="section.builder.body"
-            icon={Code2}
-            phase={4}
-          />
-        ),
+        element: <BuilderPage />,
       },
       {
         path: 'community',

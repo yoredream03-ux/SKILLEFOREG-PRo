@@ -39,6 +39,8 @@ export type AppDataAction =
   | { readonly type: 'skill/delete'; readonly skillId: string }
   | { readonly type: 'skill/restore'; readonly skillId: string }
   | { readonly type: 'skills/restoreAll' }
+  | { readonly type: 'skill/localPublish'; readonly skill: Skill }
+  | { readonly type: 'skill/localRemove'; readonly skillId: string }
 
 export function createDefaultData(): AppData {
   const profile = demoProfiles.find((entry) => entry.id === currentProfileId) ?? demoProfiles[0]
@@ -250,6 +252,35 @@ export function appDataReducer(state: AppData, action: AppDataAction): AppData {
         overrides[id] = override
       }
       return { ...state, overrides }
+    }
+
+    case 'skill/localPublish': {
+      const exists = state.localSkills.some((skill) => skill.id === action.skill.id)
+      const localSkills = exists
+        ? state.localSkills.map((skill) => (skill.id === action.skill.id ? action.skill : skill))
+        : [action.skill, ...state.localSkills]
+      // A full local skill replaces any older patch-based override.
+      const overrides = { ...state.overrides }
+      delete overrides[action.skill.id]
+      return { ...state, localSkills, overrides }
+    }
+
+    case 'skill/localRemove': {
+      const overrides = { ...state.overrides }
+      delete overrides[action.skillId]
+      const progress = { ...state.library.progress }
+      delete progress[action.skillId]
+      return {
+        ...state,
+        localSkills: state.localSkills.filter((skill) => skill.id !== action.skillId),
+        overrides,
+        library: {
+          ...state.library,
+          saved: state.library.saved.filter((id) => id !== action.skillId),
+          favorites: state.library.favorites.filter((id) => id !== action.skillId),
+          progress,
+        },
+      }
     }
 
     default:

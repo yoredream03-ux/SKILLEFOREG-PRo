@@ -35,7 +35,9 @@ describe('overview dashboard', () => {
     await user.click(screen.getByRole('button', { name: 'Prompt Architect' }))
 
     const dialog = await screen.findByRole('dialog')
-    expect(within(dialog).getByRole('heading', { name: 'Prompt Architect' })).toBeInTheDocument()
+    expect(
+      within(dialog).getByRole('heading', { level: 2, name: 'Prompt Architect' }),
+    ).toBeInTheDocument()
     expect(within(dialog).getByText('About this skill')).toBeInTheDocument()
     expect(within(dialog).getByText('Prompt engineering')).toBeInTheDocument()
 
