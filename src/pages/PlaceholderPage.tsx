@@ -11,24 +11,23 @@ export interface PlaceholderPageProps {
   readonly titleKey: TranslationKey
   readonly bodyKey: TranslationKey
   readonly icon: LucideIcon
-  readonly phase: number
 }
 
 const TOTAL_PHASES = 8
-const COMPLETED_PHASES = 7
+const COMPLETED_PHASES = 8
 
 /**
- * Honest placeholder for sections scheduled in later phases.
- * Renders no interactive controls that pretend to work.
+ * Honest placeholder for sections that are not part of the eight delivery
+ * phases yet. Renders no interactive controls that pretend to work.
  */
-export function PlaceholderPage({ titleKey, bodyKey, icon, phase }: PlaceholderPageProps) {
+export function PlaceholderPage({ titleKey, bodyKey, icon }: PlaceholderPageProps) {
   const { t } = useI18n()
   useSEO({ title: `${t(titleKey)} — SkillForge OS`, description: t(bodyKey) })
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge tone="primary">{t('placeholder.badge', { phase })}</Badge>
+        <Badge tone="primary">{t('placeholder.badge')}</Badge>
         <Badge tone="neutral" withDot>
           {t('common.demo')}
         </Badge>

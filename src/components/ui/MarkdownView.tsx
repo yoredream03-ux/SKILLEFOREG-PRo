@@ -9,6 +9,8 @@ import {
 export interface MarkdownViewProps {
   readonly content: string
   readonly className?: string
+  /** Shift embedded document headings down so a page keeps a single h1. */
+  readonly headingOffset?: number
 }
 
 function renderInline(tokens: readonly InlineToken[]): ReactNode[] {
@@ -57,12 +59,13 @@ const headingClasses: Record<number, string> = {
   6: 'text-xs font-bold tracking-wide uppercase text-muted',
 }
 
-function renderBlock(block: MarkdownBlock, index: number): ReactNode {
+function renderBlock(block: MarkdownBlock, index: number, headingOffset: number): ReactNode {
   switch (block.kind) {
     case 'heading': {
-      const Tag = `h${block.level}` as 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
+      const level = Math.min(6, Math.max(1, block.level + headingOffset))
+      const Tag = `h${level}` as 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
       return (
-        <Tag key={index} className={cn('text-foreground', headingClasses[block.level])}>
+        <Tag key={index} className={cn('text-foreground', headingClasses[level])}>
           {renderInline(block.children)}
         </Tag>
       )
@@ -118,7 +121,7 @@ function renderBlock(block: MarkdownBlock, index: number): ReactNode {
  * Render Markdown as React nodes. There is no raw HTML path at all, so
  * `<script>` and event-handler attributes are always shown as inert text.
  */
-export function MarkdownView({ content, className }: MarkdownViewProps) {
+export function MarkdownView({ content, className, headingOffset = 0 }: MarkdownViewProps) {
   const blocks = useMemo(() => parseMarkdown(content), [content])
 
   return (
@@ -127,7 +130,7 @@ export function MarkdownView({ content, className }: MarkdownViewProps) {
       data-testid="markdown-view"
       className={cn('flex flex-col gap-3 text-foreground', className)}
     >
-      {blocks.map(renderBlock)}
+      {blocks.map((block, index) => renderBlock(block, index, headingOffset))}
     </div>
   )
 }

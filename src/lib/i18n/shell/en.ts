@@ -12,6 +12,7 @@ export const shellEn = {
   'nav.profile': 'Profile',
   'nav.notifications': 'Notifications',
   'nav.help': 'Help Center',
+  'nav.planned': 'Planned',
   'nav.sidebarLabel': 'Primary sidebar',
   'nav.expandSidebar': 'Expand sidebar',
   'nav.collapseSidebar': 'Collapse sidebar',
@@ -24,9 +25,9 @@ export const shellEn = {
 
   'sidebar.localOnly': 'Local-first preview',
 
-  'placeholder.badge': 'Roadmap · Phase {phase}',
+  'placeholder.badge': 'Roadmap · Planned',
   'placeholder.note':
-    'This section is an intentional placeholder for a later roadmap slot. The phase marker is a plan, not a promise — nothing here pretends to be a finished feature.',
+    'This section is an intentional placeholder outside the eight delivery phases. It is not scheduled yet — nothing here pretends to be a finished feature.',
   'placeholder.demoNote': 'All data stays in your browser. No backend is connected in this build.',
   'placeholder.roadmap': 'Build roadmap',
   'placeholder.progress': '{done} of {total} phases complete',

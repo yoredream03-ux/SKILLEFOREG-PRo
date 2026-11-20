@@ -22,14 +22,15 @@ export function Tabs({ items, value, onChange, label, children, className }: Tab
 
   function handleKeyDown(event: KeyboardEvent<HTMLElement>, index: number) {
     const lastIndex = items.length - 1
+    const rtl = window.getComputedStyle(event.currentTarget).direction === 'rtl'
     let nextIndex = index
 
     switch (event.key) {
       case 'ArrowRight':
-        nextIndex = index === lastIndex ? 0 : index + 1
+        nextIndex = rtl ? (index === 0 ? lastIndex : index - 1) : index === lastIndex ? 0 : index + 1
         break
       case 'ArrowLeft':
-        nextIndex = index === 0 ? lastIndex : index - 1
+        nextIndex = rtl ? (index === lastIndex ? 0 : index + 1) : index === 0 ? lastIndex : index - 1
         break
       case 'Home':
         nextIndex = 0

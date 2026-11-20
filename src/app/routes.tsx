@@ -66,7 +66,6 @@ export const routes: RouteObject[] = [
             titleKey="nav.notifications"
             bodyKey="section.notifications.body"
             icon={Bell}
-            phase={8}
           />
         ),
       },
@@ -77,7 +76,6 @@ export const routes: RouteObject[] = [
             titleKey="nav.help"
             bodyKey="section.help.body"
             icon={CircleHelp}
-            phase={8}
           />
         ),
       },

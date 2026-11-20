@@ -7,7 +7,7 @@ const toneStyles: Record<BadgeTone, string> = {
   neutral: 'bg-surface-muted text-muted',
   primary: 'bg-primary/12 text-primary',
   success: 'bg-success/12 text-success',
-  warning: 'bg-amber-500/12 text-amber-600 dark:text-amber-400',
+  warning: 'bg-amber-500/12 text-amber-700 dark:text-amber-400',
   danger: 'bg-danger/12 text-danger',
 }
 

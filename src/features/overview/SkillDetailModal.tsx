@@ -224,6 +224,7 @@ export function SkillDetailModal({
             <h3 className="text-sm font-bold text-foreground">{t('marketplace.detail.preview')}</h3>
             <MarkdownView
               content={skill.content}
+              headingOffset={2}
               className="max-h-56 overflow-y-auto rounded-xl border border-border-subtle bg-surface-muted/50 p-3"
             />
           </section>

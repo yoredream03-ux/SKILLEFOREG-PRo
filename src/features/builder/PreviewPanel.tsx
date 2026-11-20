@@ -46,7 +46,7 @@ export function PreviewPanel({ skill, file }: PreviewPanelProps) {
       </div>
 
       <div className="max-h-[32rem] overflow-y-auto rounded-xl border border-border-subtle bg-surface-muted/25 p-4">
-        <MarkdownView content={file.content} />
+        <MarkdownView content={file.content} headingOffset={1} />
       </div>
 
       <section className="flex flex-col gap-2 rounded-xl border border-border-subtle bg-surface-muted/40 p-3">

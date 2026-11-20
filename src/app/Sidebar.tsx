@@ -169,15 +169,24 @@ export function Sidebar({
                         />
                         <span className={cn('truncate', collapsed && 'sr-only')}>{t(item.labelKey)}</span>
                         {!collapsed ? (
-                          <span
-                            aria-hidden="true"
-                            className={cn(
-                              'ms-auto rounded-md px-1.5 py-0.5 text-[10px] font-bold tabular-nums',
-                              active ? 'bg-primary/15 text-primary' : 'bg-surface-muted text-muted',
-                            )}
-                          >
-                            {item.phase}
-                          </span>
+                          item.phase !== undefined ? (
+                            <span
+                              aria-hidden="true"
+                              className={cn(
+                                'ms-auto rounded-md px-1.5 py-0.5 text-[10px] font-bold tabular-nums',
+                                active ? 'bg-primary/15 text-primary' : 'bg-surface-muted text-muted',
+                              )}
+                            >
+                              {item.phase}
+                            </span>
+                          ) : (
+                            <span
+                              aria-hidden="true"
+                              className="ms-auto rounded-md bg-surface-muted px-1.5 py-0.5 text-[9px] font-bold text-muted"
+                            >
+                              {t('nav.planned')}
+                            </span>
+                          )
                         ) : null}
                       </NavLink>
                     </li>

@@ -1,7 +1,8 @@
 # PROJECT_CONTEXT.md
 
 > **المرجع المركزي للمشروع.** اقرأه أولاً في كل جلسة OpenCode جديدة قبل أي تعديل.
-> **آخر تحديث:** 2026-11-20 — المرحلة 7 (Animation & Responsiveness) مكتملة على فرع `feat/skillforge-os-v5`.
+> **آخر تحديث:** 2026-11-20 — المرحلة 8 (Final QA & Report) مكتملة على فرع `feat/skillforge-os-v5`.
+> التقرير النهائي: [`docs/final-report.md`](./docs/final-report.md).
 
 ---
 
@@ -15,14 +16,15 @@
 
 - **البداية:** المشروع كان `Nova` (starter ثنائي اللغة) في commit `b57a83f`.
 - **القرار:** V5 يُبنى فوق أسس Nova (Stack، i18n، Theme، التوكنز، المكوّنات، الاختبارات).
-- **الآن:** المرحلة 7 مكتملة — صقل الحركة والاستجابة: stagger، header blur عند التمرير، drawer منزلق RTL/LTR، ripple، توهج مؤشر rAF، وانتقال سمة، مع احترام كامل لتقليل الحركة.
-- **المرجع التفصيلي:** [`docs/phase-0-audit.md`](./docs/phase-0-audit.md).
+- **الآن:** المراحل الثماني مكتملة. V5 local-first بالكامل: شل، Bento، سوق، مكتبة، Builder، مجتمع،
+  تحليلات، إعدادات — مع RTL/LTR وحركة تحترم تقليل الحركة. لا backend/auth/payments.
+- **المرجع التفصيلي:** [`docs/phase-0-audit.md`](./docs/phase-0-audit.md) · [`docs/final-report.md`](./docs/final-report.md).
 
 الصفحات الحقيقية الآن: **Overview**، **Marketplace**، **My Skills**، **Builder**، **Community**،
-**Analytics**، **Settings**، **Profile**، وملفات المنشئين `/community/:profileId`. بقية مسارات الشل
-تعمل كصفحات نائبة **معلّمة كخطة** (Notifications/Help، خانة Phase 8)؛ الصفحات التسويقية القديمة
-(`HomePage`, `PricingPage`, `DashboardPage`) ما زالت في الكود لكنها **خارج التوجيه** وتبقى اختباراتها
-خضراء حتى إزالتها.
+**Analytics**، **Settings**، **Profile**، وملفات المنشئين `/community/:profileId`. مسارا
+Notifications/Help صفحتان نائبتان **خارج مراحل التسليم الثماني** ومعلّمتان بـ `Roadmap · Planned`؛
+الصفحات التسويقية القديمة (`HomePage`, `PricingPage`, `DashboardPage`) ما زالت في الكود لكنها
+**خارج التوجيه** وتبقى اختباراتها خضراء حتى إزالتها.
 
 ---
 
@@ -49,21 +51,38 @@ Vitest 3.2 + Testing Library + jsdom · ESLint 9 (flat) + jsx-a11y + react-hooks
 
 ---
 
-## 3. الحالة الحالية (V5 — Phase 7)
+## 3. الحالة الحالية (V5 — Phase 8)
 
 | البند | القيمة |
 | --- | --- |
 | الفرع | `feat/skillforge-os-v5` |
-| الأساس | `7a21ea5` (Phase 6) فوق `5412d6b` (Phase 5) فوق `5bde7ab` (Phase 4) فوق `1facb7c` (Phase 3) فوق `75fe221` (Phase 2) فوق `2b03c5b` (Phase 1) فوق `e604a66` (Phase 0) |
-| شجرة العمل | Phase 7 كاملة (بانتظار commit المرحلة) |
+| الأساس | `f599102` (Phase 7) فوق `7a21ea5` (Phase 6) فوق `5412d6b` (Phase 5) فوق `5bde7ab` (Phase 4) فوق `1facb7c` (Phase 3) فوق `75fe221` (Phase 2) فوق `2b03c5b` (Phase 1) فوق `e604a66` (Phase 0) |
+| شجرة العمل | Phase 8 كاملة (هذا الـ commit) |
 | اعتماديات | 4 runtime / 18 dev — **بلا إضافات** |
 | typecheck | ✅ 0 أخطاء |
 | lint | ✅ 0 تحذيرات |
-| tests | ✅ 101/101 (99 سابقة + 2 جديدة: scroll blur للترويسة + احترام reduced-motion) |
-| build | ✅ CSS 74.95KB (12.85KB gzip) · app JS 310.07KB (82.64KB gzip) · vendor 314.91KB (100.23KB gzip) |
-| dev smoke | ✅ 11 مساراً ترجع 200: `/`, `/marketplace`, `/my-skills`, `/builder`, `/community`, `/community/layla`, `/profile`, `/analytics`, `/settings`, `/notifications`, `/help` |
+| tests | ✅ 116/116 في 19 ملفاً (101 سابقة + 15 QA جديدة) |
+| build | ✅ CSS 74.98KB (12.85KB gzip) · app JS 310.43KB (82.75KB gzip) · vendor 314.91KB (100.23KB gzip) |
+| prod preview | ✅ 12 مساراً ترجع 200 (بما فيها 404 داخل التطبيق) |
 
-### ما أُنجز في Phase 7
+### ما أُنجز في Phase 8
+
+- **`tests/qa.test.tsx` (15 اختباراً)**: فحص كل مسار (12) لوجود `h1` واحد وأسماء وصولية لكل زر/رابط،
+  حبس التركيز داخل Modal واستعادته، بقاء التفضيلات/اللغة/المكتبة بعد إعادة تركيب كامل، وصدق
+  الصفحات النائبة.
+- **عناوين Markdown**: `headingOffset` في `MarkdownView` يمنع `h1` ثانياً في معاينة Builder وتفاصيل
+  المهارة (‎+1 و‎+2).
+- **Modal focus trap**: استُبعد زر الخلفية `tabIndex={-1}` من العناصر القابلة للتركيز، فأصبح أول
+  تركيز على زر إغلاق مرئي.
+- **Tabs في RTL**: ArrowRight/ArrowLeft يتبعان اتجاه المستند.
+- **تباين الوضع الفاتح**: خُفّضت إضاءة توكنز الفئات (L=0.50)، و`success` (0.52)، و`warning` (0.62)،
+  وألوان الهوية النصية (0.52/0.46)، وشارة التحذير إلى `amber-700` — لتحقيق AA على النص الصغير.
+- **تسمية صادقة**: Notifications/Help بلا رقم مرحلة (`Roadmap · Planned` + شارة `Planned` في
+  الشريط الجانبي)، وعدّاد الخطة 8/8 — لأنهما خارج مراحل التسليم فعلاً.
+- **التقرير النهائي**: `docs/final-report.md` يوثّق ما يعمل / ما هو Demo / ما يحتاج backend / ما لم
+  يُختبر.
+
+### ما أُنجز في Phase 7 (ملخص)
 
 - **Stagger منضبط**: 80ms لبطاقات Overview، 50ms للسوق/مكتبتي، 60ms لملفات المجتمع، و100/200ms
   لبطاقات التحليلات — بقيم منطقية بلا انتظار طويل.
@@ -196,7 +215,7 @@ src/
   store/    appData.ts · AppDataProvider.tsx · keys.ts
   styles/   index.css (توكنز V5 + motion utilities + reduced-motion يدوي)
   types/    domain.ts
-tests/      101 اختباراً: shell · overview · marketplace · library · builder · builder-store · markdown · reviews · community · analytics · workspace-import · analytics-settings · rank · appData · i18n + legacy suites
+tests/      116 اختباراً: qa · shell · overview · marketplace · library · builder · builder-store · markdown · reviews · community · analytics · workspace-import · analytics-settings · rank · appData · i18n + legacy suites
 ```
 
 **البنية المستهدفة لـ V5** (app/features/data/store/types) موثّقة في `docs/phase-0-audit.md §7`.
@@ -332,8 +351,18 @@ tests/      101 اختباراً: shell · overview · marketplace · library ·
 - [x] تقليل blur/ظلال الجوال + إزالة blur من overlays الصغيرة + حماية `overflow-x: clip`.
 - [x] RTL/LTR على الحركات والأيقونات/الـ dropdown، واحترام reduced-motion في كل حركة جديدة.
 - [x] قياس الأداء: CSS 74.95KB (12.85 gzip) · app 310.07KB (82.64 gzip) · vendor 314.91KB (100.23 gzip).
-- [x] إعادة تصنيف Notifications/Help إلى خانة Phase 8 مع نص نائب صادق لا يوعد بمرحلة.
+- [x] إعادة تصنيف Notifications/Help كصفحتين نائبتين مع نص صادق لا يوعد بمرحلة.
 - [x] typecheck + lint + 101/101 tests + build + dev smoke (11 مساراً) — كلها خضراء.
+
+**V5 — Phase 8 (Final QA & Report):**
+- [x] `git diff --check` + typecheck + lint + **116/116 tests** + build — كلها خضراء.
+- [x] معاينة إنتاجية: 12 مساراً → 200، بما فيها مسار 404 داخل التطبيق.
+- [x] فحص كل مسار: `h1` واحد + اسم وصولي لكل زر/رابط (12/12).
+- [x] تدقيق الأزرار: لا معالجات فارغة ولا `href="#"` ولا `alert/confirm`؛ الحذف والتصفير بتأكيد.
+- [x] الاختبارات الجديدة تغطي إعادة التركيب الكامل + حبس تركيز Modal + RTL/LTR + صدق النوائب.
+- [x] إصلاح 4 مشكلات a11y: عناوين Markdown المكررة، تركيز خلفية Modal، أسهم Tabs في RTL، وتباين
+  الوضع الفاتح (فئات/نجاح/تحذير/هوية).
+- [x] توثيق صادق: `docs/final-report.md` + تحديث هذا الملف وخطة التطوير.
 
 ---
 
@@ -349,7 +378,7 @@ tests/      101 اختباراً: shell · overview · marketplace · library ·
 | 5 | Community + Profiles + Reviews + Leaderboard + Achievements | ✅ مكتملة |
 | 6 | Analytics + Settings + Data management | ✅ مكتملة |
 | 7 | صقل الحركة + الجوال + RTL + الأداء | ✅ مكتملة |
-| 8 | QA نهائي + تقرير | ⏳ التالية |
+| 8 | QA نهائي + تقرير | ✅ مكتملة |
 
 التفاصيل ومعايير القبول لكل مرحلة في [`DEVELOPMENT_PLAN.md`](./DEVELOPMENT_PLAN.md).
 
@@ -360,13 +389,13 @@ tests/      101 اختباراً: shell · overview · marketplace · library ·
 1. **Termux (Google Play) مهجور** — يعمل الآن؛ الانتقال إلى F-Droid قرار مستخدم.
 2. **تحذير npm `allow-scripts` لـ esbuild** — غير مؤثر (تم التحقق يدوياً). عند الخطأ: `npm approve-scripts esbuild`.
 3. **تحذير إهمال eslint@9** — ترقية ESLint 10 مؤجلة.
-4. **SPA routing** — يحتاج host rewrites إلى `index.html` عند النشر.
+4. **SPA routing** — يحتاج host rewrites إلى `index.html` عند النشر؛ معاينة Vite تعيد HTTP 200 لمسار غير موجود وتعرض صفحة 404 داخل التطبيق.
 5. **لا تحقق بصري بالمتصفح** — التحقق عبر jsdom + HTTP + تحليل الحِزم؛ المعاينة المرئية مسؤولية المستخدم.
 6. **Tailwind يفحص ملفات Markdown** — يضيف ~1.5KB CSS من أمثلة التوثيق (مقبول؛ `@source` غير موثوق في 4.3.5).
 7. **بيانات V5 ستكون تجريبية بالكامل** حتى يُوصَل backend حقيقي؛ تُعلَّم بوضوح.
 8. **صفحات Nova القديمة ما زالت في الكود** (`HomePage`/`PricingPage`/`DashboardPage`/`RootLayout`) لكنها خارج التوجيه؛ تبقى اختباراتها خضراء حتى إزالتها في مرحلة لاحقة.
 9. **الاختبارات لا تستخدم Data Router** — قيد jsdom/Node 24 موثّق أعلاه؛ أي اختبار جديد يستخدم `renderApp` من `tests/test-utils.tsx`. تُشغَّل التفاعلات بـ `userEvent.setup({ delay: null })` و`testTimeout: 30000` و`maxWorkers: 2` لأن بيئة الهاتف بطيئة.
-10. **إحصاء Phase في الشل = 7** في `PlaceholderPage`؛ يُحدَّث مع كل مرحلة مكتملة.
+10. **إحصاء الخطة في `PlaceholderPage` = 8/8**؛ Notifications/Help خارج المراحل الثماني ولا تحمل رقم مرحلة (شارة `Planned`).
 11. **مؤلف المهارة**: يُبحث عنه عبر `findProfile(authorId)`؛ مهارات المنشئ المنشورة محلياً تستخدم ملف المستخدم الحالي (`hakim`) لذا لا تظهر كـ «مؤلف مجهول».
 12. **حذف المهارات تجريبي محلي** — override في `localStorage` وليس حذفاً من مصدر البيانات؛ مناسب الآن، ويُستبدل عند وجود backend.
 13. **الكتالوج ثابت في `data/skills.ts`** (24 عنصراً) وتُدمج معه مهارات `localSkills` المنشورة من المنشئ؛ تظهر المحلية فقط بعد الضغط على Save.
@@ -375,7 +404,7 @@ tests/      101 اختباراً: shell · overview · marketplace · library ·
 16. **المراجعات والتصويتات محلية فقط** — لا تُنشر لأحد ولا تظهر لملفات أخرى؛ المشاركة العامة تحتاج backend/moderations. تُعلَّم الحالة بوضوح في الواجهة.
 17. **ملفات المنشئين ولوحة الصدارة والشارات بيانات تجريبية** — الأسماء/XP/السمعة/الشارات مثبتة في `data/demo.ts` و`lib/achievements.ts`. ملف `/profile` وحده حي من المخزن.
 18. **متوسط التقييم** يُحسب من مراجعات المساحة فقط؛ عند غيابها يُعرض تقييم الكتالوج التجريبي مع ملاحظة صريحة، ولا يُدمج الاثنان في رقم واحد.
-19. **الإشعارات والمساعدة ما زالتا صفحتين نائبتين** بخانة Phase 8، وليستا ميزتين مكتملتين؛ النص يوضّح أن الخانة خطة لا وعد.
+19. **الإشعارات والمساعدة صفحتان نائبتان خارج المراحل الثماني** (Roadmap · Planned) وليستا ميزتين مكتملتين؛ لا أزرار وهمية فيهما.
 20. **تصدير المساحة يغطي بيانات التطبيق فقط** (المكتبة/XP/المهارات المحلية/المراجعات/التصويتات). مسودات المنشئ تُصدَّر من Builder، ولا يوجد ملف موحّد للاثنين بعد.
 21. **رسم الـ12 أسبوعاً يعرض المراجعات المحلية فقط** — لا يوجد سجل أحداث تاريخي للحفظ/المفضلة، لذا لا نختلق تاريخاً. الرسوم الأخرى تعكس الحالة الحالية.
 22. **تفضيل الحركة يقلّل فقط** — «اتّباع النظام» قد يبقي التقليل مفعّلاً إن كان الجهاز يطلبه؛ لا يمكن فرض حركة كاملة ضد إعداد النظام (قرار وصولي).
@@ -385,6 +414,9 @@ tests/      101 اختباراً: shell · overview · marketplace · library ·
 26. **Pointer glow للشاشات الدقيقة فقط** — لا يُركّب listener على `pointer: coarse` ولا مع تقليل الحركة، ولا يظهر في الاختبارات (بيئة reduced-motion).
 27. **Theme transition قد يُتخطى** مع reduced motion أو عند أول تحميل؛ التغيير فوري حينها بدل التلاشي.
 28. **حركات hover/active تُصفَّر** عبر فئات `motion-*` عند تقليل الحركة، لكن `active:scale` على بعض العناصر يبقى فورياً بلا انتقال.
+29. **عناوين Markdown داخل المعاينات مُزاحة** (`headingOffset`): +1 في Builder و+2 في Modal، حتى يبقى `h1` واحد للصفحة؛ هذا يغيّر مستوى العنوان الدلالي لا شكله البصري.
+30. **الوضع الفاتح عُدّلت توكنز فئاته وهويته** لتحقيق تباين AA على النص الصغير؛ الوضع الداكن (الافتراضي) لم يتغيّر. التباين حُسب رياضياً من OKLCH، لا بأداة DevTools.
+31. **لا فحص axe ولا قارئ شاشة آلي** — مراجعة الوصول يدوية/بنيوية + اختبارات jsdom؛ الفحص بقارئ شاشة حقيقي يبقى على المستخدم.
 
 ---
 
