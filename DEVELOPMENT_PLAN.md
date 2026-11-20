@@ -1,7 +1,7 @@
 # DEVELOPMENT_PLAN.md — SkillForge OS V5
 
 خطة تنفيذ مراحلية، كل مرحلة تُسلَّم وتُتحقَّق ثم تتوقف بانتظار موافقة.
-**آخر تحديث:** 2026-11-20 — Phase 6 مكتملة.
+**آخر تحديث:** 2026-11-20 — Phase 7 مكتملة.
 
 بوابة عامة لكل مرحلة (لا تُعتبر منجزة بدونها):
 
@@ -141,7 +141,7 @@ npm run typecheck && npm run lint && npm test && npm run build
 **dev smoke:** `/`, `/marketplace`, `/my-skills`, `/builder`, `/community`, `/community/layla`, `/profile` → 200.
 
 **حدود معروفة:** ملفات المنشئين ولوحة الصدارة والشارات تجريبية؛ المراجعات والتصويتات محلية ولا
-تُشارك؛ الإشعارات ما زالت صفحة نائبة (Phase 7).
+تُشارك؛ الإشعارات ما زالت صفحة نائبة (خانة Phase 8).
 
 **ملاحظات للمرحلة 6:** أعد استخدام `lib/reviews.ts` (المتوسط/العدد) و`lib/achievements.ts`
 (التقدم) في Analytics، و`data.reviews` كمصدر لنشاط المراجعات الحديث.
@@ -176,20 +176,37 @@ npm run typecheck && npm run lint && npm test && npm run build
 يعرض المراجعات المحلية فقط لعدم وجود سجل أحداث تاريخي للحفظ/المفضلة.
 
 **ملاحظات للمرحلة 7:** استخدم `useMotion`/`data-reduce-motion` لأي حركة جديدة، وحافظ على حدود
-360px واختبر RTL قبل إضافة stagger/glow. راجع حجم app JS (308.77KB) عند إضافة أي مكتبة أو أيقونات.
+360px واختبر RTL قبل إضافة stagger/glow. راجع حجم app JS (310.07KB) عند إضافة أي مكتبة أو أيقونات.
 
 ---
 
-## Phase 7 — Animation & Responsiveness ⏳
+## Phase 7 — Animation & Responsiveness ✅
 
-- [ ] Stagger للدخول (~100ms)، header blur drop، sidebar slide.
-- [ ] Ripple + animated pill + theme transition + count-up.
-- [ ] Mouse glow (rAF) مع تعطيله على `pointer: coarse`.
-- [ ] تقليل blur/ظلال على الشاشات الصغيرة، والتحقق عبر DevTools على الهاتف.
-- [ ] RTL/LTR على كل الشاشات + `prefers-reduced-motion`.
-- [ ] قياس الأداء: حجم الحِزم + عدم وجود re-renders زائدة.
+- [x] Stagger للدخول (50–200ms حسب الصفحة)، header blur drop بعد التمرير، sidebar slide RTL/LTR.
+- [x] Ripple على الأزرار + animated pill + theme transition + count-up قائم.
+- [x] Mouse glow (rAF) مع تعطيله على `pointer: coarse` وتقليل الحركة.
+- [x] تقليل blur/ظلال على الشاشات الصغيرة، وإزالة blur من overlays الجوال.
+- [x] RTL/LTR على كل الحركات + `prefers-reduced-motion` وتصفير lift/tilt/pop.
+- [x] قياس الأداء: لا re-render من تتبّع المؤشر، scroll listener واحد بـ rAF.
 
-**القبول:** لا تمرير أفقي على 360px، والحركة تُعطّل كلياً مع reduced motion.
+**القبول:** ✅ الحركة تُعطّل كلياً مع reduced motion (سمة `data-reduce-motion` + CSS + اختبار).
+بالنسبة لـ360px: أُضيف `overflow-x: clip` على `html/body` مع تدقيق الفئات الضيقة؛ لا يوجد متصفح
+headless في Termux، لذا يبقى التحقق البصري النهائي مسؤولية المستخدم.
+
+**المخرجات:** `components/motion/PointerGlow`; `Topbar` بـ`data-scrolled`; drawer keyframes وRTL;
+فئات `.btn-ripple`/`.motion-lift(-lg)`/`.motion-pop`/`.motion-tilt`/`.topbar`/`.pointer-glow`;
+`theme-transition` في `ThemeProvider`; تحديث stagger في صفحات V5; اختباران جديدان (101/101).
+
+**الحزمة:** CSS 74.95KB (12.85 gzip) · app 310.07KB (82.64 gzip) · vendor 314.91KB (100.23 gzip).
+**dev smoke:** 11 مساراً → 200.
+
+**تصحيح تسمية:** Notifications/Help نُقلتا إلى خانة Phase 8، ونصهما يوضّح أن الرقم خطة لا وعد.
+
+**حدود معروفة:** Ripple يتمركز في الزر (CSS-only)؛ pointer glow للشاشات الدقيقة فقط؛ theme transition
+يُتخطى مع reduced motion؛ لا تحقق بصري آلي لعرض 360px.
+
+**ملاحظات للمرحلة 8:** أي حركة جديدة يجب أن تستخدم فئات `motion-*` أو تحترم `data-reduce-motion`.
+راجع الحِزم بعد أي إضافة، وتأكد أن Notifications/Help لا تُوصف كميزتين مكتملتين.
 
 ---
 

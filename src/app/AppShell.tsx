@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { Sidebar } from '@/app/Sidebar'
 import { Topbar } from '@/app/Topbar'
+import { PointerGlow } from '@/components/motion/PointerGlow'
 import { useLocalStorage } from '@/hooks/useLocalStorage'
 import { useI18n } from '@/hooks/useI18n'
 import { STORAGE_PREFIX } from '@/lib/env'
@@ -50,6 +51,7 @@ export function AppShell() {
     <div className="relative min-h-dvh">
       <div className="ambient-canvas pointer-events-none fixed inset-0 -z-10" aria-hidden="true" />
       <div className="grid-lines pointer-events-none fixed inset-0 -z-10 opacity-40" aria-hidden="true" />
+      <PointerGlow />
 
       <a
         href="#main-content"
@@ -82,14 +84,14 @@ export function AppShell() {
             type="button"
             aria-label={t('nav.closeMenu')}
             onClick={() => setMobileOpen(false)}
-            className="absolute inset-0 animate-fade-in bg-background/70 backdrop-blur-sm"
+            className="absolute inset-0 animate-fade-in bg-background/70 backdrop-blur-none sm:backdrop-blur-sm"
           />
           <div
             ref={drawerRef}
             role="dialog"
             aria-modal="true"
             aria-label={t('nav.sidebarLabel')}
-            className="absolute inset-y-0 start-0 w-72 animate-scale-in shadow-card-hover"
+            className="drawer-panel absolute inset-y-0 start-0 w-72 shadow-card-hover"
           >
             <Sidebar
               mobile

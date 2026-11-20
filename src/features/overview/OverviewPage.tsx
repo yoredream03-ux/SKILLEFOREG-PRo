@@ -146,7 +146,7 @@ export function OverviewPage() {
               const author = findProfile(skill.authorId)
               if (!author) return null
               return (
-                <div key={skill.id} className="animate-fade-up" style={{ animationDelay: `${index * 40}ms` }}>
+                <div key={skill.id} className="animate-fade-up" style={{ animationDelay: `${index * 80}ms` }}>
                   <SkillCard
                     skill={skill}
                     author={author}

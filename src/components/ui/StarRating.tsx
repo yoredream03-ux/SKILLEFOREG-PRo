@@ -62,7 +62,7 @@ export function StarRating({ value, onChange, label, size = 'sm', className }: S
                 onChange(Math.max(star - 1, 1))
               }
             }}
-            className="rounded-md p-0.5 transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="motion-pop rounded-md p-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <Star
               aria-hidden="true"

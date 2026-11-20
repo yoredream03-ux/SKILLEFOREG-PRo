@@ -162,7 +162,7 @@ export function Sidebar({
                       >
                         <Icon
                           className={cn(
-                            'size-5 shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6',
+                            'motion-tilt size-5 shrink-0',
                             active && 'text-primary',
                           )}
                           aria-hidden="true"

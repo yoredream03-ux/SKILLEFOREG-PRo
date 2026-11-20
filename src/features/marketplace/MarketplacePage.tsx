@@ -275,7 +275,7 @@ export function MarketplacePage() {
                     <div
                       key={skill.id}
                       className="animate-fade-up"
-                      style={{ animationDelay: `${Math.min(index, 12) * 30}ms` }}
+                      style={{ animationDelay: `${Math.min(index, 10) * 50}ms` }}
                     >
                       <SkillCard
                         skill={skill}

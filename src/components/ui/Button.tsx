@@ -7,19 +7,19 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
 const baseStyles =
-  'inline-flex items-center justify-center gap-2 rounded-pill font-semibold whitespace-nowrap ' +
+  'btn-ripple inline-flex items-center justify-center gap-2 rounded-pill font-semibold whitespace-nowrap ' +
   'transition-[background-color,color,box-shadow,transform] duration-200 ' +
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ' +
   'disabled:pointer-events-none disabled:opacity-60 active:scale-[0.98]'
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    'bg-primary text-primary-foreground shadow-card hover:bg-primary-hover hover:-translate-y-0.5 hover:shadow-card-hover',
+    'motion-lift bg-primary text-primary-foreground shadow-card hover:bg-primary-hover hover:shadow-card-hover',
   secondary:
-    'border border-border-subtle bg-surface text-foreground hover:bg-surface-muted hover:-translate-y-0.5',
+    'motion-lift border border-border-subtle bg-surface text-foreground hover:bg-surface-muted',
   ghost: 'text-muted hover:bg-surface-muted hover:text-foreground',
   danger:
-    'bg-danger text-white shadow-card hover:brightness-110 hover:-translate-y-0.5 hover:shadow-card-hover',
+    'motion-lift bg-danger text-white shadow-card hover:brightness-110 hover:shadow-card-hover',
 }
 
 const sizeStyles: Record<ButtonSize, string> = {

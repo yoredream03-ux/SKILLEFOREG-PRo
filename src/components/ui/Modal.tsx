@@ -104,7 +104,7 @@ export function Modal({
         tabIndex={-1}
         aria-label={closeLabel}
         onClick={onClose}
-        className="absolute inset-0 animate-fade-in bg-background/70 backdrop-blur-sm"
+        className="absolute inset-0 animate-fade-in bg-background/70 backdrop-blur-none sm:backdrop-blur-sm"
       />
       <div
         ref={panelRef}

@@ -358,7 +358,7 @@ export function CommunityPage() {
                 <div
                   key={profile.id}
                   className="animate-fade-up"
-                  style={{ animationDelay: `${Math.min(index, 8) * 30}ms` }}
+                  style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}
                 >
                   <ProfileCard profile={profile} />
                 </div>

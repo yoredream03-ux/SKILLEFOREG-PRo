@@ -1,7 +1,7 @@
 # PROJECT_CONTEXT.md
 
 > **المرجع المركزي للمشروع.** اقرأه أولاً في كل جلسة OpenCode جديدة قبل أي تعديل.
-> **آخر تحديث:** 2026-11-20 — المرحلة 6 (Analytics & Settings) مكتملة على فرع `feat/skillforge-os-v5`.
+> **آخر تحديث:** 2026-11-20 — المرحلة 7 (Animation & Responsiveness) مكتملة على فرع `feat/skillforge-os-v5`.
 
 ---
 
@@ -15,12 +15,12 @@
 
 - **البداية:** المشروع كان `Nova` (starter ثنائي اللغة) في commit `b57a83f`.
 - **القرار:** V5 يُبنى فوق أسس Nova (Stack، i18n، Theme، التوكنز، المكوّنات، الاختبارات).
-- **الآن:** المرحلة 6 مكتملة — تحليلات محلية برسوم CSS/SVG، إعدادات المظهر واللغة والحركة، وتصدير/استيراد/تصفير بيانات المساحة بتحقق صارم.
+- **الآن:** المرحلة 7 مكتملة — صقل الحركة والاستجابة: stagger، header blur عند التمرير، drawer منزلق RTL/LTR، ripple، توهج مؤشر rAF، وانتقال سمة، مع احترام كامل لتقليل الحركة.
 - **المرجع التفصيلي:** [`docs/phase-0-audit.md`](./docs/phase-0-audit.md).
 
 الصفحات الحقيقية الآن: **Overview**، **Marketplace**، **My Skills**، **Builder**، **Community**،
 **Analytics**، **Settings**، **Profile**، وملفات المنشئين `/community/:profileId`. بقية مسارات الشل
-تعمل كصفحات نائبة **معلّمة بمرحلتها** (Notifications/Help)؛ الصفحات التسويقية القديمة
+تعمل كصفحات نائبة **معلّمة كخطة** (Notifications/Help، خانة Phase 8)؛ الصفحات التسويقية القديمة
 (`HomePage`, `PricingPage`, `DashboardPage`) ما زالت في الكود لكنها **خارج التوجيه** وتبقى اختباراتها
 خضراء حتى إزالتها.
 
@@ -49,21 +49,43 @@ Vitest 3.2 + Testing Library + jsdom · ESLint 9 (flat) + jsx-a11y + react-hooks
 
 ---
 
-## 3. الحالة الحالية (V5 — Phase 6)
+## 3. الحالة الحالية (V5 — Phase 7)
 
 | البند | القيمة |
 | --- | --- |
 | الفرع | `feat/skillforge-os-v5` |
-| الأساس | `5412d6b` (Phase 5) فوق `5bde7ab` (Phase 4) فوق `1facb7c` (Phase 3) فوق `75fe221` (Phase 2) فوق `2b03c5b` (Phase 1) فوق `e604a66` (Phase 0) |
-| شجرة العمل | Phase 6 كاملة (بانتظار commit المرحلة) |
+| الأساس | `7a21ea5` (Phase 6) فوق `5412d6b` (Phase 5) فوق `5bde7ab` (Phase 4) فوق `1facb7c` (Phase 3) فوق `75fe221` (Phase 2) فوق `2b03c5b` (Phase 1) فوق `e604a66` (Phase 0) |
+| شجرة العمل | Phase 7 كاملة (بانتظار commit المرحلة) |
 | اعتماديات | 4 runtime / 18 dev — **بلا إضافات** |
 | typecheck | ✅ 0 أخطاء |
 | lint | ✅ 0 تحذيرات |
-| tests | ✅ 99/99 (88 سابقة + 11 جديدة: 3 حسابات تحليلات + 4 تحقق استيراد + 4 واجهة تحليلات/إعدادات) |
-| build | ✅ CSS 72.11KB (12.24KB gzip) · app JS 308.77KB (82.18KB gzip) · vendor 314.91KB (100.23KB gzip) |
+| tests | ✅ 101/101 (99 سابقة + 2 جديدة: scroll blur للترويسة + احترام reduced-motion) |
+| build | ✅ CSS 74.95KB (12.85KB gzip) · app JS 310.07KB (82.64KB gzip) · vendor 314.91KB (100.23KB gzip) |
 | dev smoke | ✅ 11 مساراً ترجع 200: `/`, `/marketplace`, `/my-skills`, `/builder`, `/community`, `/community/layla`, `/profile`, `/analytics`, `/settings`, `/notifications`, `/help` |
 
-### ما أُنجز في Phase 6
+### ما أُنجز في Phase 7
+
+- **Stagger منضبط**: 80ms لبطاقات Overview، 50ms للسوق/مكتبتي، 60ms لملفات المجتمع، و100/200ms
+  لبطاقات التحليلات — بقيم منطقية بلا انتظار طويل.
+- **Header blur drop**: الترويسة اللاصقة تنتقل من شفافية خفيفة إلى `glass` كامل + ظل بعد تمرير 6px،
+  عبر `data-scrolled` وتحديث rAF؛ على الجوال تبقى سطحاً صلباً بلا blur.
+- **Sidebar slide**: drawer الجوال ينزلق من الحافة المنطقية (`start`) مع keyframes مستقلة لـ LTR وRTL،
+  بينما يستمر مؤشر القائمة الزجاجي في الانزلاق بين العناصر.
+- **Ripple**: موجة CSS خفيفة على كل `Button`/`ButtonLink` عند الضغط، تُعطّل كلياً مع reduced motion.
+- **Theme transition**: تبديل المظهر يضيف `theme-transition` لـ `<html>` لمدة 360ms ويتلاشى
+  الألوان/الأسطح بسلاسة، مع تجاهل ذلك إن كان تقليل الحركة مفعّلاً.
+- **Pointer glow (rAF)**: توهج شعاعي يتبع المؤشر على الشاشات الدقيقة فقط، يحدّث CSS variables مباشرة
+  بلا أي re-render، ولا يُركّب listener أصلاً على `pointer: coarse` أو مع تقليل الحركة.
+- **Reduced motion أعمق**: فئات `motion-lift`/`motion-lift-lg`/`motion-pop`/`motion-tilt` تُصفّر
+  التحويلات عند التمرير/الضغط، وتُلغى الموجة، مع بقاء قاعدة CSS العامة للمدة.
+- **جوال أخف**: ظلال أصغر تحت 768px، وإزالة blur من الترويسة/الـ modal overlay على الشاشات الصغيرة،
+  و`overflow-x: clip` على `html/body` كحماية من التمرير الأفقي دون كسر sticky.
+- **RTL**: drawer وحركات الأيقونات والـ dropdown لا تعتمد على يسار/يمين، و`dir` يتبدّل فورياً.
+- **الأداء**: لا state في تتبّع المؤشر، وscroll listener واحد بـ rAF، وزيادة الحزمة محدودة
+  (+1.30KB JS / +2.84KB CSS قبل gzip).
+- **2 اختبار جديد (101/101)**: `data-scrolled` بعد التمرير، واحترام بيئة reduced-motion وغياب glow.
+
+### ما أُنجز في Phase 6 (ملخص)
 
 - **AnalyticsPage** محلية بالكامل: 6 مؤشرات (الخبرة، السمعة، المنشور، المحفوظ، الخزنة، متوسط التقييم)،
   ونشاط حديث من المراجعات والمهارات المنشورة بطوابع زمنية حقيقية.
@@ -141,6 +163,7 @@ Vitest 3.2 + Testing Library + jsdom · ESLint 9 (flat) + jsx-a11y + react-hooks
 - `lib/reviews.ts` (دمج/متوسط/تحقق/إنشاء/helpful) و`lib/achievements.ts` (شارات + تقدم محلي) — دوال نقية قابلة لإعادة الاستخدام.
 - `lib/analytics.ts` (أسابيع/هيستوغرام/فئات) — حسابات نقية قابلة لإعادة الاستخدام في أي تقرير.
 - `useMotion` / `MotionProvider` — تفضيل حركة موحّد يحترمه CSS و`useCountUp`.
+- `components/motion/PointerGlow.tsx` + فئات `.topbar`/`.drawer-panel`/`.btn-ripple`/`.motion-*` في CSS — طبقة حركة موحّدة وقابلة لإعادة الاستخدام.
 - `ReviewList` / `ReviewComposer` لإعادة استخدام المراجعات في أي صفحة، و`ProfilePage` كنمط لملفات المنشئين.
 - `routes.tsx` كمصدر واحد للمسارات (يستخدمه التطبيق والاختبارات) و`tests/test-utils.tsx`.
 
@@ -154,7 +177,7 @@ docs/    design-system.md · phase-0-audit.md
 public/  favicon · manifest · robots · og-cover
 src/
   app/      AppShell · Sidebar · Topbar · Brand · navigation.ts · routes.tsx · providers.tsx
-  components/{ui,layout,sections,dashboard,feedback}
+  components/{ui,layout,sections,dashboard,feedback,motion}
   data/     demo.ts (6 ملفات) · skills.ts (24 مهارة × 12 فئة) · reviews.ts (8 مراجعات تجريبية)
   features/overview/  OverviewPage · SkillCard · RankCard · XpBar · LeaderboardCard · LibraryCard
                       · SkillDetailModal (يشمل المراجعات) · EditSkillModal · DeleteSkillModal
@@ -171,9 +194,9 @@ src/
   pages/    PlaceholderPage · NotFoundPage · HomePage/PricingPage/DashboardPage (legacy, unrouted)
   services/ http.ts · dashboard.ts
   store/    appData.ts · AppDataProvider.tsx · keys.ts
-  styles/   index.css (توكنز V5 + reduced-motion يدوي)
+  styles/   index.css (توكنز V5 + motion utilities + reduced-motion يدوي)
   types/    domain.ts
-tests/      99 اختباراً: shell · overview · marketplace · library · builder · builder-store · markdown · reviews · community · analytics · workspace-import · analytics-settings · rank · appData · i18n + legacy suites
+tests/      101 اختباراً: shell · overview · marketplace · library · builder · builder-store · markdown · reviews · community · analytics · workspace-import · analytics-settings · rank · appData · i18n + legacy suites
 ```
 
 **البنية المستهدفة لـ V5** (app/features/data/store/types) موثّقة في `docs/phase-0-audit.md §7`.
@@ -301,6 +324,17 @@ tests/      99 اختباراً: shell · overview · marketplace · library · 
 - [x] قاموسا analytics/settings EN/AR + 11 اختباراً جديداً (99/99).
 - [x] typecheck + lint + 99/99 tests + build + dev smoke (11 مساراً) — كلها خضراء.
 
+**V5 — Phase 7 (Animation & Responsiveness):**
+- [x] Stagger مضبوط للدخول (50–200ms حسب الصفحة) + header blur drop عند التمرير.
+- [x] Sidebar drawer ينزلق من الحافة المنطقية مع keyframes LTR/RTL منفصلة.
+- [x] Ripple على الأزرار + مؤشر قائمة زجاجي + theme transition + count-up قائم.
+- [x] Pointer glow بـ rAF وتحديث CSS variables بلا re-renders، معطّل على `pointer: coarse`.
+- [x] تقليل blur/ظلال الجوال + إزالة blur من overlays الصغيرة + حماية `overflow-x: clip`.
+- [x] RTL/LTR على الحركات والأيقونات/الـ dropdown، واحترام reduced-motion في كل حركة جديدة.
+- [x] قياس الأداء: CSS 74.95KB (12.85 gzip) · app 310.07KB (82.64 gzip) · vendor 314.91KB (100.23 gzip).
+- [x] إعادة تصنيف Notifications/Help إلى خانة Phase 8 مع نص نائب صادق لا يوعد بمرحلة.
+- [x] typecheck + lint + 101/101 tests + build + dev smoke (11 مساراً) — كلها خضراء.
+
 ---
 
 ## 7. خريطة المراحل (V5)
@@ -314,8 +348,8 @@ tests/      99 اختباراً: shell · overview · marketplace · library · 
 | 4 | Skill Builder IDE (Explorer/Editor/Preview/Import/Export) | ✅ مكتملة |
 | 5 | Community + Profiles + Reviews + Leaderboard + Achievements | ✅ مكتملة |
 | 6 | Analytics + Settings + Data management | ✅ مكتملة |
-| 7 | صقل الحركة + الجوال + RTL + الأداء | ⏳ التالية |
-| 8 | QA نهائي + تقرير | ⏳ |
+| 7 | صقل الحركة + الجوال + RTL + الأداء | ✅ مكتملة |
+| 8 | QA نهائي + تقرير | ⏳ التالية |
 
 التفاصيل ومعايير القبول لكل مرحلة في [`DEVELOPMENT_PLAN.md`](./DEVELOPMENT_PLAN.md).
 
@@ -332,7 +366,7 @@ tests/      99 اختباراً: shell · overview · marketplace · library · 
 7. **بيانات V5 ستكون تجريبية بالكامل** حتى يُوصَل backend حقيقي؛ تُعلَّم بوضوح.
 8. **صفحات Nova القديمة ما زالت في الكود** (`HomePage`/`PricingPage`/`DashboardPage`/`RootLayout`) لكنها خارج التوجيه؛ تبقى اختباراتها خضراء حتى إزالتها في مرحلة لاحقة.
 9. **الاختبارات لا تستخدم Data Router** — قيد jsdom/Node 24 موثّق أعلاه؛ أي اختبار جديد يستخدم `renderApp` من `tests/test-utils.tsx`. تُشغَّل التفاعلات بـ `userEvent.setup({ delay: null })` و`testTimeout: 30000` و`maxWorkers: 2` لأن بيئة الهاتف بطيئة.
-10. **إحصاء Phase في الشل = 6** في `PlaceholderPage`؛ يُحدَّث مع كل مرحلة مكتملة.
+10. **إحصاء Phase في الشل = 7** في `PlaceholderPage`؛ يُحدَّث مع كل مرحلة مكتملة.
 11. **مؤلف المهارة**: يُبحث عنه عبر `findProfile(authorId)`؛ مهارات المنشئ المنشورة محلياً تستخدم ملف المستخدم الحالي (`hakim`) لذا لا تظهر كـ «مؤلف مجهول».
 12. **حذف المهارات تجريبي محلي** — override في `localStorage` وليس حذفاً من مصدر البيانات؛ مناسب الآن، ويُستبدل عند وجود backend.
 13. **الكتالوج ثابت في `data/skills.ts`** (24 عنصراً) وتُدمج معه مهارات `localSkills` المنشورة من المنشئ؛ تظهر المحلية فقط بعد الضغط على Save.
@@ -341,11 +375,16 @@ tests/      99 اختباراً: shell · overview · marketplace · library · 
 16. **المراجعات والتصويتات محلية فقط** — لا تُنشر لأحد ولا تظهر لملفات أخرى؛ المشاركة العامة تحتاج backend/moderations. تُعلَّم الحالة بوضوح في الواجهة.
 17. **ملفات المنشئين ولوحة الصدارة والشارات بيانات تجريبية** — الأسماء/XP/السمعة/الشارات مثبتة في `data/demo.ts` و`lib/achievements.ts`. ملف `/profile` وحده حي من المخزن.
 18. **متوسط التقييم** يُحسب من مراجعات المساحة فقط؛ عند غيابها يُعرض تقييم الكتالوج التجريبي مع ملاحظة صريحة، ولا يُدمج الاثنان في رقم واحد.
-19. **الإشعارات ما زالت صفحة نائبة** (Phase 7) وليست جزءاً من Phase 5/6.
+19. **الإشعارات والمساعدة ما زالتا صفحتين نائبتين** بخانة Phase 8، وليستا ميزتين مكتملتين؛ النص يوضّح أن الخانة خطة لا وعد.
 20. **تصدير المساحة يغطي بيانات التطبيق فقط** (المكتبة/XP/المهارات المحلية/المراجعات/التصويتات). مسودات المنشئ تُصدَّر من Builder، ولا يوجد ملف موحّد للاثنين بعد.
 21. **رسم الـ12 أسبوعاً يعرض المراجعات المحلية فقط** — لا يوجد سجل أحداث تاريخي للحفظ/المفضلة، لذا لا نختلق تاريخاً. الرسوم الأخرى تعكس الحالة الحالية.
 22. **تفضيل الحركة يقلّل فقط** — «اتّباع النظام» قد يبقي التقليل مفعّلاً إن كان الجهاز يطلبه؛ لا يمكن فرض حركة كاملة ضد إعداد النظام (قرار وصولي).
 23. **مؤشر «المنشور» يشمل مهارات Hakim التجريبية** الأربع في الكتالوج + المهارات المحلية، ويُعلَّم المصدر التجريبي في ترويسة الصفحة.
+24. **لا تحقق بصري آلي على 360px** — لا يوجد متصفح headless في Termux؛ الحماية `overflow-x: clip` + مراجعة الأدلة البنيوية، والمعاينة المرئية على المستخدم.
+25. **Ripple يتمركز في الزر** وليس من نقطة المؤشر، لأنه CSS-only بلا listener لكل ضغطة (قرار أداء).
+26. **Pointer glow للشاشات الدقيقة فقط** — لا يُركّب listener على `pointer: coarse` ولا مع تقليل الحركة، ولا يظهر في الاختبارات (بيئة reduced-motion).
+27. **Theme transition قد يُتخطى** مع reduced motion أو عند أول تحميل؛ التغيير فوري حينها بدل التلاشي.
+28. **حركات hover/active تُصفَّر** عبر فئات `motion-*` عند تقليل الحركة، لكن `active:scale` على بعض العناصر يبقى فورياً بلا انتقال.
 
 ---
 

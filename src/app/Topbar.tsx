@@ -1,4 +1,5 @@
 import { Bell, ChevronDown, CircleHelp, Menu, Settings, UserRound } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { findNavItem } from '@/app/navigation'
 import { Badge } from '@/components/ui/Badge'
@@ -17,12 +18,36 @@ export function Topbar({ onOpenMobile }: TopbarProps) {
   const { pathname } = useLocation()
   const current = findNavItem(pathname)
   const title = current ? t(current.labelKey) : appEnv.name
+  const [scrolled, setScrolled] = useState(false)
+
+  // The header gains its stronger blur/shadow after a short scroll. rAF keeps
+  // the listener cheap and state only changes when the threshold is crossed.
+  useEffect(() => {
+    let frame = 0
+    const update = () => {
+      frame = 0
+      setScrolled(window.scrollY > 6)
+    }
+    const onScroll = () => {
+      if (frame === 0) frame = window.requestAnimationFrame(update)
+    }
+
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      if (frame !== 0) window.cancelAnimationFrame(frame)
+    }
+  }, [])
 
   const iconButton =
     'grid size-9 shrink-0 place-items-center rounded-full border border-border-subtle bg-surface text-foreground transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:size-10'
 
   return (
-    <header className="glass-panel sticky top-0 z-30 border-b border-border-subtle">
+    <header
+      data-scrolled={scrolled ? 'true' : 'false'}
+      className="topbar sticky top-0 z-30 border-b border-border-subtle"
+    >
       <div className="flex h-16 items-center gap-1.5 px-3 sm:gap-3 sm:px-6">
         <button
           type="button"

@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { renderApp } from './test-utils'
@@ -65,12 +65,36 @@ describe('application shell', () => {
 
     await user.click(screen.getByRole('button', { name: 'Open navigation menu' }))
     const dialog = screen.getByRole('dialog', { name: 'Primary sidebar' })
+    expect(dialog).toHaveClass('drawer-panel')
     expect(within(dialog).getByRole('link', { name: 'My Skills' })).toBeInTheDocument()
 
     await user.keyboard('{Escape}')
     await waitFor(() => {
       expect(screen.queryByRole('dialog', { name: 'Primary sidebar' })).not.toBeInTheDocument()
     })
+  })
+
+  it('strengthens the sticky header only after the page scrolls', async () => {
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 240 })
+    const { container } = renderApp('/')
+
+    const header = container.querySelector('.topbar')
+    expect(header).not.toBeNull()
+    await waitFor(() => expect(header).toHaveAttribute('data-scrolled', 'true'))
+
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 })
+    fireEvent.scroll(window)
+    await waitFor(() => expect(header).toHaveAttribute('data-scrolled', 'false'))
+  })
+
+  it('honours the reduced-motion environment and skips the pointer glow', async () => {
+    renderApp('/')
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Welcome back, Hakim' }),
+    ).toBeInTheDocument()
+    expect(document.documentElement).toHaveAttribute('data-reduce-motion', 'true')
+    expect(document.querySelector('.pointer-glow')).toBeNull()
   })
 
   it('switches to Arabic and mirrors the layout to RTL', async () => {

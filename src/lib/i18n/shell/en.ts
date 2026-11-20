@@ -24,9 +24,9 @@ export const shellEn = {
 
   'sidebar.localOnly': 'Local-first preview',
 
-  'placeholder.badge': 'Phase {phase}',
+  'placeholder.badge': 'Roadmap · Phase {phase}',
   'placeholder.note':
-    'This section is an intentional placeholder. It will be built in the phase shown above — nothing here pretends to be a finished feature.',
+    'This section is an intentional placeholder for a later roadmap slot. The phase marker is a plan, not a promise — nothing here pretends to be a finished feature.',
   'placeholder.demoNote': 'All data stays in your browser. No backend is connected in this build.',
   'placeholder.roadmap': 'Build roadmap',
   'placeholder.progress': '{done} of {total} phases complete',

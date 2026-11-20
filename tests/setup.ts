@@ -27,5 +27,5 @@ afterEach(() => {
   window.localStorage.clear()
   document.documentElement.removeAttribute('dir')
   document.documentElement.removeAttribute('data-reduce-motion')
-  document.documentElement.classList.remove('dark')
+  document.documentElement.classList.remove('dark', 'theme-transition')
 })

@@ -25,9 +25,9 @@ export const shellAr: Record<ShellKey, string> = {
 
   'sidebar.localOnly': 'معاينة محلية أولاً',
 
-  'placeholder.badge': 'المرحلة {phase}',
+  'placeholder.badge': 'خطة · المرحلة {phase}',
   'placeholder.note':
-    'هذا القسم عنصر نائب مقصود، وسيُبنى في المرحلة المذكورة أعلاه — لا شيء هنا يدّعي أنه ميزة مكتملة.',
+    'هذا القسم عنصر نائب مقصود لخانة لاحقة في خطة البناء. رقم المرحلة خطط لا وعد — لا شيء هنا يدّعي أنه ميزة مكتملة.',
   'placeholder.demoNote': 'كل البيانات تبقى في متصفحك. لا يوجد خادم خلفي متصل في هذا الإصدار.',
   'placeholder.roadmap': 'خطة البناء',
   'placeholder.progress': 'اكتملت {done} من {total} مراحل',

@@ -6,7 +6,9 @@ import { Button } from '@/components/ui/Button'
 describe('Button', () => {
   it('renders its label as an accessible button', () => {
     render(<Button>Save changes</Button>)
-    expect(screen.getByRole('button', { name: 'Save changes' })).toBeInTheDocument()
+    const button = screen.getByRole('button', { name: 'Save changes' })
+    expect(button).toBeInTheDocument()
+    expect(button).toHaveClass('btn-ripple')
   })
 
   it('calls the click handler', async () => {

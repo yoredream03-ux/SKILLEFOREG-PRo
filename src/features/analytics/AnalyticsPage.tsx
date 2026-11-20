@@ -264,7 +264,7 @@ export function AnalyticsPage() {
           ) : null}
         </Card>
 
-        <Card className="flex animate-fade-up flex-col gap-4 p-4" style={{ animationDelay: '40ms' }}>
+        <Card className="flex animate-fade-up flex-col gap-4 p-4" style={{ animationDelay: '100ms' }}>
           <ChartHeader
             title={t('analytics.charts.ratings.title')}
             subtitle={t('analytics.charts.ratings.subtitle')}
@@ -274,7 +274,7 @@ export function AnalyticsPage() {
           <p className="text-[10px] text-muted">{t('analytics.charts.ratings.demoNote')}</p>
         </Card>
 
-        <Card className="flex animate-fade-up flex-col gap-4 p-4 lg:col-span-3" style={{ animationDelay: '80ms' }}>
+        <Card className="flex animate-fade-up flex-col gap-4 p-4 lg:col-span-3" style={{ animationDelay: '200ms' }}>
           <ChartHeader
             title={t('analytics.charts.categories.title')}
             subtitle={t('analytics.charts.categories.subtitle')}

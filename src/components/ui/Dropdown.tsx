@@ -65,7 +65,7 @@ export function Dropdown({ label, trigger, items, align = 'end', className }: Dr
           id={panelId}
           className={cn(
             'absolute top-[calc(100%+0.5rem)] z-50 w-56 animate-scale-in rounded-xl border border-border-subtle bg-surface-raised p-1.5 shadow-card-hover',
-            align === 'end' ? 'end-0 origin-top-right' : 'start-0 origin-top-left',
+            align === 'end' ? 'end-0 origin-top' : 'start-0 origin-top',
           )}
         >
           <ul className="flex flex-col">

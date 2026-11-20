@@ -20,7 +20,7 @@ export function Brand({ collapsed = false, onNavigate }: BrandProps) {
     >
       <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary via-secondary to-accent shadow-card">
         <Sparkles
-          className="size-5 text-white transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110"
+          className="motion-tilt-brand size-5 text-white"
           aria-hidden="true"
         />
       </span>
