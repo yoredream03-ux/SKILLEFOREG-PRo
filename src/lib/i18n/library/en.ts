@@ -15,7 +15,7 @@ export const libraryEn = {
   'library.hint': 'Skills disappear from here only when you remove them.',
 
   'library.empty.owned.title': 'No owned skills yet',
-  'library.empty.owned.body': 'Skills you create in the Builder will appear here in Phase 4.',
+  'library.empty.owned.body': 'Skills you create in the Builder appear here as soon as you save them.',
   'library.empty.saved.title': 'Nothing saved yet',
   'library.empty.saved.body': 'Use the bookmark on any skill card to save it to your library.',
   'library.empty.vault.title': 'Your vault is empty',

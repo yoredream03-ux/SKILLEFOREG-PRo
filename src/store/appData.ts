@@ -1,6 +1,8 @@
 import { currentProfileId, demoProfiles, demoSkills } from '@/data/demo'
+import { demoReviews } from '@/data/reviews'
 import { categoryOrder, levelKeys } from '@/lib/taxonomy'
-import type { CategoryId, Skill, SkillLevel, UserProfile } from '@/types/domain'
+import { isValidReview, MAX_LOCAL_REVIEWS } from '@/lib/reviews'
+import type { CategoryId, LocalizedText, Review, Skill, SkillLevel, UserProfile } from '@/types/domain'
 import { APP_DATA_KEY } from './keys'
 
 export { APP_DATA_KEY }
@@ -30,6 +32,10 @@ export interface AppData {
   readonly overrides: Readonly<Record<string, SkillOverride>>
   /** Skills created in the Builder (Phase 4). Kept here so exports are complete. */
   readonly localSkills: readonly Skill[]
+  /** Reviews written in this browser (Community, Phase 5). */
+  readonly reviews: readonly Review[]
+  /** Review ids the current user marked as helpful. */
+  readonly reviewHelpfulIds: readonly string[]
 }
 
 export type AppDataAction =
@@ -41,6 +47,8 @@ export type AppDataAction =
   | { readonly type: 'skills/restoreAll' }
   | { readonly type: 'skill/localPublish'; readonly skill: Skill }
   | { readonly type: 'skill/localRemove'; readonly skillId: string }
+  | { readonly type: 'review/add'; readonly review: Review }
+  | { readonly type: 'review/helpful'; readonly reviewId: string }
 
 export function createDefaultData(): AppData {
   const profile = demoProfiles.find((entry) => entry.id === currentProfileId) ?? demoProfiles[0]
@@ -54,6 +62,8 @@ export function createDefaultData(): AppData {
     },
     overrides: {},
     localSkills: [],
+    reviews: [],
+    reviewHelpfulIds: [],
   }
 }
 
@@ -100,6 +110,36 @@ function parsePatch(value: unknown): SkillPatch {
 function parseOverride(value: unknown): SkillOverride | null {
   if (!isRecord(value)) return null
   return { patch: parsePatch(value.patch), deleted: value.deleted === true }
+}
+
+function localizedText(value: unknown): LocalizedText | null {
+  if (!isRecord(value)) return null
+  if (typeof value.en !== 'string' || typeof value.ar !== 'string') return null
+  return { en: value.en, ar: value.ar }
+}
+
+function parseReview(value: unknown): Review | null {
+  if (!isRecord(value)) return null
+  const id = typeof value.id === 'string' ? value.id : null
+  const skillId = typeof value.skillId === 'string' ? value.skillId : null
+  const authorId = typeof value.authorId === 'string' ? value.authorId : null
+  const body = localizedText(value.body)
+  const createdAt = typeof value.createdAt === 'string' ? value.createdAt : null
+  const rating = Number(value.rating)
+  const helpfulCount = Number(value.helpfulCount)
+  if (!id || !skillId || !authorId || !body || !createdAt) return null
+  if (!Number.isFinite(rating) || !Number.isFinite(helpfulCount)) return null
+
+  const review: Review = {
+    id,
+    skillId,
+    authorId,
+    rating: Math.trunc(rating),
+    body,
+    createdAt,
+    helpfulCount: Math.max(0, Math.trunc(helpfulCount)),
+  }
+  return isValidReview(review) ? review : null
 }
 
 function knownSkillIds(localSkills: readonly Skill[]): Set<string> {
@@ -154,6 +194,22 @@ export function parseAppData(raw: string | null): AppData {
     }
   }
 
+  const profileIds = new Set(demoProfiles.map((profile) => profile.id))
+  const reviews: Review[] = []
+  if (Array.isArray(parsed.reviews)) {
+    for (const value of parsed.reviews) {
+      if (reviews.length >= MAX_LOCAL_REVIEWS) break
+      const review = parseReview(value)
+      if (!review) continue
+      if (!ids.has(review.skillId) || !profileIds.has(review.authorId)) continue
+      if (reviews.some((entry) => entry.id === review.id)) continue
+      reviews.push(review)
+    }
+  }
+
+  const reviewIds = new Set([...demoReviews.map((review) => review.id), ...reviews.map((review) => review.id)])
+  const reviewHelpfulIds = stringArray(parsed.reviewHelpfulIds).filter((id) => reviewIds.has(id))
+
   return {
     schemaVersion: SCHEMA_VERSION,
     profile: {
@@ -163,6 +219,8 @@ export function parseAppData(raw: string | null): AppData {
     library: { saved, favorites, progress },
     overrides,
     localSkills,
+    reviews,
+    reviewHelpfulIds,
   }
 }
 
@@ -270,16 +328,54 @@ export function appDataReducer(state: AppData, action: AppDataAction): AppData {
       delete overrides[action.skillId]
       const progress = { ...state.library.progress }
       delete progress[action.skillId]
+      const reviews = state.reviews.filter((review) => review.skillId !== action.skillId)
+      const remainingReviewIds = new Set([
+        ...demoReviews.map((review) => review.id),
+        ...reviews.map((review) => review.id),
+      ])
+      const reviewHelpfulIds = state.reviewHelpfulIds.filter((id) => remainingReviewIds.has(id))
       return {
         ...state,
         localSkills: state.localSkills.filter((skill) => skill.id !== action.skillId),
         overrides,
+        reviews,
+        reviewHelpfulIds,
         library: {
           ...state.library,
           saved: state.library.saved.filter((id) => id !== action.skillId),
           favorites: state.library.favorites.filter((id) => id !== action.skillId),
           progress,
         },
+      }
+    }
+
+    case 'review/add': {
+      const review = action.review
+      if (!isValidReview(review)) return state
+      if (!knownSkillIds(state.localSkills).has(review.skillId)) return state
+      if (!demoProfiles.some((profile) => profile.id === review.authorId)) return state
+      // One review per author per skill: submitting again updates that review.
+      const reviews = [
+        review,
+        ...state.reviews.filter(
+          (entry) => !(entry.skillId === review.skillId && entry.authorId === review.authorId),
+        ),
+      ].slice(0, MAX_LOCAL_REVIEWS)
+      return { ...state, reviews }
+    }
+
+    case 'review/helpful': {
+      const validIds = new Set([
+        ...demoReviews.map((review) => review.id),
+        ...state.reviews.map((review) => review.id),
+      ])
+      if (!validIds.has(action.reviewId)) return state
+      const voted = state.reviewHelpfulIds.includes(action.reviewId)
+      return {
+        ...state,
+        reviewHelpfulIds: voted
+          ? state.reviewHelpfulIds.filter((id) => id !== action.reviewId)
+          : [...state.reviewHelpfulIds, action.reviewId],
       }
     }
 

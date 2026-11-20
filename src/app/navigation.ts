@@ -47,7 +47,7 @@ export const navGroups: readonly NavGroup[] = [
     items: [
       { id: 'settings', href: '/settings', labelKey: 'nav.settings', icon: Settings, phase: 6 },
       { id: 'profile', href: '/profile', labelKey: 'nav.profile', icon: UserRound, phase: 5 },
-      { id: 'notifications', href: '/notifications', labelKey: 'nav.notifications', icon: Bell, phase: 5 },
+      { id: 'notifications', href: '/notifications', labelKey: 'nav.notifications', icon: Bell, phase: 7 },
       { id: 'help', href: '/help', labelKey: 'nav.help', icon: CircleHelp, phase: 7 },
     ],
   },

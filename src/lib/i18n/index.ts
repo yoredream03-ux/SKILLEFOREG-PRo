@@ -1,6 +1,8 @@
 import { ar as legacyAr } from './ar'
 import { builderAr } from './builder/ar'
 import { builderEn } from './builder/en'
+import { communityAr } from './community/ar'
+import { communityEn } from './community/en'
 import { en as legacyEn } from './en'
 import { libraryAr } from './library/ar'
 import { libraryEn } from './library/en'
@@ -19,6 +21,7 @@ export const en = {
   ...marketplaceEn,
   ...libraryEn,
   ...builderEn,
+  ...communityEn,
 } as const
 
 export type TranslationKey = keyof typeof en
@@ -35,6 +38,7 @@ const ar: Dictionary = {
   ...marketplaceAr,
   ...libraryAr,
   ...builderAr,
+  ...communityAr,
 }
 
 export type Locale = 'en' | 'ar'

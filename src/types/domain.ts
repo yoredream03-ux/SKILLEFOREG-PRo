@@ -54,6 +54,19 @@ export interface Skill {
   readonly progress: number
 }
 
+export interface Review {
+  readonly id: string
+  readonly skillId: string
+  readonly authorId: string
+  /** 1–5 stars, always an integer. */
+  readonly rating: number
+  /** Bilingual review body; local reviews store the same text in both fields. */
+  readonly body: LocalizedText
+  /** Full ISO timestamp. */
+  readonly createdAt: string
+  readonly helpfulCount: number
+}
+
 export interface UserProfile {
   readonly id: string
   readonly handle: string

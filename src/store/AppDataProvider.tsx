@@ -17,7 +17,7 @@ import {
   type SkillPatch,
 } from './appData'
 import { APP_DATA_KEY } from './keys'
-import type { Skill, UserProfile } from '@/types/domain'
+import type { Review, Skill, UserProfile } from '@/types/domain'
 
 interface AppDataState {
   readonly data: AppData
@@ -25,6 +25,7 @@ interface AppDataState {
   readonly profile: UserProfile
   readonly savedIds: ReadonlySet<string>
   readonly favoriteIds: ReadonlySet<string>
+  readonly helpfulReviewIds: ReadonlySet<string>
   readonly deletedCount: number
 }
 
@@ -39,6 +40,10 @@ interface AppDataActions {
   readonly publishLocalSkill: (skill: Skill) => void
   /** Remove a builder-created skill and its library references. */
   readonly removeLocalSkill: (skillId: string) => void
+  /** Add or replace the current profile's review for a skill. */
+  readonly addReview: (review: Review) => void
+  /** Toggle the current profile's helpful vote on a review. */
+  readonly toggleReviewHelpful: (reviewId: string) => void
 }
 
 const StateContext = createContext<AppDataState | null>(null)
@@ -62,6 +67,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       profile: resolveProfile(data),
       savedIds,
       favoriteIds,
+      helpfulReviewIds: new Set(data.reviewHelpfulIds),
       deletedCount: deletedSkillCount(data),
     }
   }, [data])
@@ -76,6 +82,8 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       restoreAllSkills: () => dispatch({ type: 'skills/restoreAll' }),
       publishLocalSkill: (skill) => dispatch({ type: 'skill/localPublish', skill }),
       removeLocalSkill: (skillId) => dispatch({ type: 'skill/localRemove', skillId }),
+      addReview: (review) => dispatch({ type: 'review/add', review }),
+      toggleReviewHelpful: (reviewId) => dispatch({ type: 'review/helpful', reviewId }),
     }),
     [],
   )

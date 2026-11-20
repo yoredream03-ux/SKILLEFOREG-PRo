@@ -14,11 +14,14 @@ import { Button } from '@/components/ui/Button'
 import { MarkdownView } from '@/components/ui/MarkdownView'
 import { Modal } from '@/components/ui/Modal'
 import { StarRating } from '@/components/ui/StarRating'
+import { ReviewComposer, ReviewList } from '@/features/community/ReviewList'
 import { useI18n } from '@/hooks/useI18n'
 import { formatCompactNumber, formatDateShort, formatNumber } from '@/lib/i18n'
 import { rankForXp, rankInfo } from '@/lib/rank'
+import { reviewSummary, reviewsForSkill } from '@/lib/reviews'
 import { categoryMeta, identityMeta, levelKeys } from '@/lib/taxonomy'
 import { cn } from '@/lib/utils'
+import { useAppData } from '@/store/AppDataProvider'
 import type { Skill, UserProfile } from '@/types/domain'
 
 export interface SkillDetailModalProps {
@@ -47,12 +50,15 @@ export function SkillDetailModal({
   onDelete,
 }: SkillDetailModalProps) {
   const { t, locale } = useI18n()
+  const { data } = useAppData()
 
   if (!skill) return null
 
   const category = categoryMeta[skill.category]
   const rank = author ? rankInfo(rankForXp(author.xp)) : null
   const identity = author ? identityMeta[author.identityColor] : null
+  const summary = reviewSummary(skill, data.reviews)
+  const localReviews = reviewsForSkill(skill.id, data.reviews)
 
   return (
     <Modal
@@ -222,6 +228,43 @@ export function SkillDetailModal({
             />
           </section>
         ) : null}
+
+        <section className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="text-sm font-bold text-foreground">{t('community.reviews.title')}</h3>
+            <Badge tone="neutral">
+              {summary.usingCatalog
+                ? t('community.reviews.catalogCount', {
+                    count: formatNumber(locale, summary.count),
+                  })
+                : t('community.reviews.workspaceCount', { count: summary.count })}
+            </Badge>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <StarRating value={summary.average} label={t('community.reviewForm.rating')} />
+            <span className="text-base font-black tabular-nums text-foreground">
+              {formatNumber(locale, summary.average, {
+                minimumFractionDigits: 1,
+                maximumFractionDigits: 1,
+              })}
+            </span>
+          </div>
+
+          {summary.usingCatalog ? (
+            <p className="text-[11px] leading-relaxed text-muted">
+              {t('community.reviews.catalogNote')}
+            </p>
+          ) : null}
+
+          <ReviewComposer key={skill.id} skillId={skill.id} />
+
+          <ReviewList
+            reviews={localReviews}
+            emptyTitle={t('community.reviews.emptyTitle')}
+            emptyBody={t('community.reviews.emptyBody')}
+          />
+        </section>
 
         <p className="flex items-start gap-2 rounded-xl border border-border-subtle bg-surface-muted/50 p-3 text-[11px] text-muted">
           <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />

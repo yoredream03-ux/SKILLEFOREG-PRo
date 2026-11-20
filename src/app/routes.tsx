@@ -3,13 +3,13 @@ import {
   Bell,
   CircleHelp,
   Settings,
-  UserRound,
-  Users,
 } from 'lucide-react'
 import { Navigate, type RouteObject } from 'react-router-dom'
 import { AppShell } from '@/app/AppShell'
 import { RouteErrorFallback } from '@/components/feedback/ErrorBoundary'
 import { BuilderPage } from '@/features/builder/BuilderPage'
+import { CommunityPage } from '@/features/community/CommunityPage'
+import { ProfilePage } from '@/features/community/ProfilePage'
 import { MySkillsPage } from '@/features/library/MySkillsPage'
 import { MarketplacePage } from '@/features/marketplace/MarketplacePage'
 import { OverviewPage } from '@/features/overview/OverviewPage'
@@ -41,14 +41,11 @@ export const routes: RouteObject[] = [
       },
       {
         path: 'community',
-        element: (
-          <PlaceholderPage
-            titleKey="nav.community"
-            bodyKey="section.community.body"
-            icon={Users}
-            phase={5}
-          />
-        ),
+        element: <CommunityPage />,
+      },
+      {
+        path: 'community/:profileId',
+        element: <ProfilePage />,
       },
       {
         path: 'analytics',
@@ -74,14 +71,7 @@ export const routes: RouteObject[] = [
       },
       {
         path: 'profile',
-        element: (
-          <PlaceholderPage
-            titleKey="nav.profile"
-            bodyKey="section.profile.body"
-            icon={UserRound}
-            phase={5}
-          />
-        ),
+        element: <ProfilePage />,
       },
       {
         path: 'notifications',

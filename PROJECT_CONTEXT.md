@@ -1,7 +1,7 @@
 # PROJECT_CONTEXT.md
 
 > **المرجع المركزي للمشروع.** اقرأه أولاً في كل جلسة OpenCode جديدة قبل أي تعديل.
-> **آخر تحديث:** 2026-11-18 — المرحلة 4 (Skill Builder IDE) مكتملة على فرع `feat/skillforge-os-v5`.
+> **آخر تحديث:** 2026-11-20 — المرحلة 5 (Community & Profiles) مكتملة على فرع `feat/skillforge-os-v5`.
 
 ---
 
@@ -15,11 +15,12 @@
 
 - **البداية:** المشروع كان `Nova` (starter ثنائي اللغة) في commit `b57a83f`.
 - **القرار:** V5 يُبنى فوق أسس Nova (Stack، i18n، Theme، التوكنز، المكوّنات، الاختبارات).
-- **الآن:** المرحلة 4 مكتملة — إضافة Skill Builder IDE كامل: Explorer بمجلدات مهارات وملفات، محرر بأرقام أسطر، معاينة Markdown آمنة، حفظ/نشر محلي، واستيراد/تصدير JSON.
+- **الآن:** المرحلة 5 مكتملة — ملفات منشئين، لوحة ترتيب XP، مراجعات محلية بنجوم، إنجازات مبنية على النشاط، وصفحة ملف حقيقي للمستخدم.
 - **المرجع التفصيلي:** [`docs/phase-0-audit.md`](./docs/phase-0-audit.md).
 
-الصفحات الحقيقية الآن: **Overview**، **Marketplace**، **My Skills**، و**Builder**. بقية مسارات الشل تعمل
-كصفحات نائبة **معلّمة بمرحلتها**؛ الصفحات التسويقية القديمة (`HomePage`, `PricingPage`, `DashboardPage`)
+الصفحات الحقيقية الآن: **Overview**، **Marketplace**، **My Skills**، **Builder**، **Community**،
+**Profile**، وملفات المنشئين `/community/:profileId`. بقية مسارات الشل تعمل كصفحات نائبة
+**معلّمة بمرحلتها**؛ الصفحات التسويقية القديمة (`HomePage`, `PricingPage`, `DashboardPage`)
 ما زالت في الكود لكنها **خارج التوجيه** وتبقى اختباراتها خضراء حتى إزالتها.
 
 ---
@@ -47,39 +48,50 @@ Vitest 3.2 + Testing Library + jsdom · ESLint 9 (flat) + jsx-a11y + react-hooks
 
 ---
 
-## 3. الحالة الحالية (V5 — Phase 4)
+## 3. الحالة الحالية (V5 — Phase 5)
 
 | البند | القيمة |
 | --- | --- |
 | الفرع | `feat/skillforge-os-v5` |
-| الأساس | `1facb7c` (Phase 3) فوق `75fe221` (Phase 2) فوق `2b03c5b` (Phase 1) فوق `e604a66` (Phase 0) |
-| شجرة العمل | Phase 4 كاملة (بانتظار commit المرحلة) |
+| الأساس | `5bde7ab` (Phase 4) فوق `1facb7c` (Phase 3) فوق `75fe221` (Phase 2) فوق `2b03c5b` (Phase 1) فوق `e604a66` (Phase 0) |
+| شجرة العمل | Phase 5 كاملة (بانتظار commit المرحلة) |
 | اعتماديات | 4 runtime / 18 dev — **بلا إضافات** |
 | typecheck | ✅ 0 أخطاء |
 | lint | ✅ 0 تحذيرات |
-| tests | ✅ 75/75 (59 سابقة + 16 جديدة: Markdown آمن، مخزن المنشئ، واجهة المنشئ) |
-| build | ✅ CSS 69.14KB (11.88KB gzip) · app JS 223.95KB (62.61KB gzip) · vendor 314.83KB (100.21KB gzip) |
-| dev smoke | ✅ `/`, `/marketplace`, `/my-skills`, `/builder` ترجع 200 |
+| tests | ✅ 88/88 (75 سابقة + 13 جديدة: 8 منطق مراجعات/مخزن + 5 واجهة مجتمع/ملفات) |
+| build | ✅ CSS 70.44KB (12.07KB gzip) · app JS 274.12KB (73.85KB gzip) · vendor 314.91KB (100.23KB gzip) |
+| dev smoke | ✅ `/`, `/marketplace`, `/my-skills`, `/builder`, `/community`, `/community/layla`, `/profile` ترجع 200 |
 
-### ما أُنجز في Phase 4
+### ما أُنجز في Phase 5
 
-- **Skill Builder IDE** بثلاثة ألواح متجاوبة: **Explorer** (مجلدات مهارات + ملفات، إنشاء/تعديل/نسخ/حذف/بحث)،
-  **Editor** (أرقام أسطر، شريط حالة، بحث داخل المستند، اختصار `Ctrl/Cmd+S`)، و**Preview** حي.
-- **مجلد المهارة** يحتوي ملف `SKILL.md` محمياً (عقد النشر) + ملفات Markdown إضافية قابلة للإنشاء/إعادة التسمية/
-  النسخ/الحذف، مع حماية آخر ملف ومنع حذف `SKILL.md`.
-- **نموذج تفاصيل** ثنائي اللغة: الاسم/الوصف المختصر/الوصف/الفئة/المستوى/الإصدار/الرابط المختصر/الوسوم/التوافق،
-  مع تطبيع slug وتحقق من الاسم قبل الحفظ.
-- **حفظ صريح = نشر محلي**: `Save` يرفع المسودة إلى `localSkills` بمُعرّف `local-<builderId>` فتظهر فوراً في
-  Marketplace وMy Skills، وتُعلَّم `isDemo`/`ownedByUser` بمؤلف الملف الحالي. المسودة تُحفظ تلقائياً في
-  `skillforge:v5:builder:workspace` عند كل تعديل.
-- **معاينة Markdown آمنة** عبر مُحلل توكنات مستقل بلا اعتماديات: لا `dangerouslySetInnerHTML`، HTML الخام
-  يظهر كنص خامل، وروابط مقيّدة بقائمة سماح (`http(s)`/`mailto`/المسارات المطلقة/المرساة) مع رفض `//`.
-- **استيراد/تصدير فعليان**: تصدير مساحة العمل JSON + تصدير أي ملف Markdown، واستيراد JSON بتحقق صارم —
-  الملف غير الصالح لا يغيّر الحالة إطلاقاً.
-- **المخزن**: إجراءا `skill/localPublish` و`skill/localRemove` (إزالة النشر مع تنظيف المكتبة/المفضلة/التقدم).
-- **تفاصيل المهارة** في Market/Overview تستخدم الآن `MarkdownView` الآمن بدل `<pre>` الخام.
-- **i18n**: قاموسا `builder/{en,ar}.ts` كاملان مع RTL، و16 اختباراً جديداً (75/75) تشمل XSS واستيراداً غير صالح.
+- **مراجعات محلية كاملة**: نموذج بنجوم 1–5 + نص إلزامي (4–600 حرف)، تحقق مستقل للحقلين، رسائل خطأ
+  `role="alert"`، ورفض الحفظ عند أي إدخال غير صالح.
+- **مراجعة واحدة لكل مؤلف لكل مهارة**: إعادة الإرسال تحدّث المراجعة نفسها بدل التكرار، مع Toast
+  «تم الحفظ/التحديث».
+- **ثبات بعد إعادة التحميل**: المراجعات في مخزن `skillforge:v5:data` نفسه (بلا رفع `schemaVersion`)،
+  بقراءة دفاعية ترفض التقييم خارج 1–5 أو النص الفارغ أو المهارة/الملف المجهول.
+- **8 مراجعات تجريبية ثنائية اللغة** تُدمج وقت العرض مع مراجعات المستخدم؛ متوسط المساحة يُحسب من
+  مراجعات المساحة، وإلا يُعرض تقييم الكتالوج **معلّماً كتجريبي**.
+- **Helpful محلي**: تصويت قابل للتبديل (`aria-pressed`) يُحفظ كمجموعة معرّفات ويُضاف إلى العدد الأصلي.
+- **CommunityPage** بأربعة تبويبات: Creators (6 ملفات)، Leaderboard (مرتّب حسب XP مع تمييز «أنت»)،
+  Reviews (تغذية موحّدة)، وAchievements (تقدم محلي + شارات منشئين تجريبية).
+- **ProfilePage**: `/profile` يعرض الملف المحلي الحقيقي، و`/community/:profileId` يعرض منشئاً تجريبياً؛
+  كلاهما يشمل الإحصاءات، تقدم الرتبة، المهارات المنشورة، المراجعات المكتوبة، والشارات، مع 404 صادق.
+- **إنجازات مبنية على أفعال حقيقية**: نشر مهارات محلية، حفظ، خزنة، ومراجعات — كل شريط محسوب من المخزن.
+- **i18n**: قاموس `community/{en,ar}.ts` كامل (94 مفتاحاً) مع RTL، وتحديث عدّاد المراحل إلى 5.
+- **13 اختباراً جديداً (88/88)** تشمل رفض المراجعة الفارغة، حساب المتوسط، الحفظ والاستعادة، ترتيب
+  لوحة الصدارة، ملف المنشئ، حالة 404، وتقدم الإنجازات.
 
+
+
+### ما أُنجز في Phase 4 (ملخص)
+
+- **Skill Builder IDE** بثلاثة ألواح: Explorer (مجلدات/ملفات مع حماية `SKILL.md`)، Editor (أرقام أسطر،
+  بحث داخلي، `Ctrl/Cmd+S`، نموذج تفاصيل ثنائي اللغة)، وPreview حي.
+- **حفظ = نشر محلي** عبر `skill/localPublish` بمُعرّف `local-<builderId>`، وإزالة نشر مع تنظيف المكتبة.
+- **Markdown آمن** بمحلل توكنات بلا اعتماديات، بلا `dangerouslySetInnerHTML`، وقائمة سماح للروابط.
+- **استيراد/تصدير فعليان** (JSON للمساحة + Markdown للملفات) بتحقق صارم لا يغيّر الحالة عند الفشل.
+- 16 اختباراً جديداً (75/75) تشمل XSS واستيراداً غير صالح.
 
 ### ما أُنجز في Phase 2 (ملخص)
 
@@ -120,6 +132,8 @@ Vitest 3.2 + Testing Library + jsdom · ESLint 9 (flat) + jsx-a11y + react-hooks
 - `features/builder/builderStore.ts` — دوال نقية لمجلدات/ملفات المهارة، تحقق JSON صارم، وتحويل المسودة إلى `Skill`.
 - `components/ui/MarkdownView.tsx` + `lib/markdown.ts` — مُعرض Markdown آمن قابل لإعادة الاستخدام في Community/Reviews.
 - `publishLocalSkill` / `removeLocalSkill` من `useAppActions` — إدارة مهارات المنشئ المنشورة محلياً.
+- `lib/reviews.ts` (دمج/متوسط/تحقق/إنشاء/helpful) و`lib/achievements.ts` (شارات + تقدم محلي) — دوال نقية قابلة لإعادة الاستخدام.
+- `ReviewList` / `ReviewComposer` لإعادة استخدام المراجعات في أي صفحة، و`ProfilePage` كنمط لملفات المنشئين.
 - `routes.tsx` كمصدر واحد للمسارات (يستخدمه التطبيق والاختبارات) و`tests/test-utils.tsx`.
 
 ---
@@ -133,22 +147,23 @@ public/  favicon · manifest · robots · og-cover
 src/
   app/      AppShell · Sidebar · Topbar · Brand · navigation.ts · routes.tsx · providers.tsx
   components/{ui,layout,sections,dashboard,feedback}
-  data/     demo.ts (6 ملفات) · skills.ts (24 مهارة × 12 فئة)
+  data/     demo.ts (6 ملفات) · skills.ts (24 مهارة × 12 فئة) · reviews.ts (8 مراجعات تجريبية)
   features/overview/  OverviewPage · SkillCard · RankCard · XpBar · LeaderboardCard · LibraryCard
-                      · SkillDetailModal · EditSkillModal · DeleteSkillModal
+                      · SkillDetailModal (يشمل المراجعات) · EditSkillModal · DeleteSkillModal
   features/marketplace/  MarketplacePage · filterSkills.ts (تصفية/فرز نقي)
   features/library/      MySkillsPage (Owned/Saved/Vault)
   features/builder/      BuilderPage · EditorPanel · PreviewPanel · builderStore.ts (دوال نقية + تحقق) · useBuilderWorkspace.ts
+  features/community/    CommunityPage · ProfilePage · ReviewList (ReviewList + ReviewComposer) · achievementIcons.ts
   hooks/    useI18n · useTheme · useLocalStorage · useMediaQuery · useSEO · useDashboard · useCountUp · useDebouncedValue
   layouts/  RootLayout (legacy, unrouted)
-  lib/      i18n · markdown.ts (محلل آمن) · theme · rank.ts · taxonomy.ts · download.ts · content.ts · env.ts · utils.ts
-  lib/i18n/ shell/{en,ar}.ts · overview/{en,ar}.ts · marketplace/{en,ar}.ts · library/{en,ar}.ts · builder/{en,ar}.ts
+  lib/      i18n · markdown.ts (محلل آمن) · reviews.ts · achievements.ts · theme · rank.ts · taxonomy.ts · download.ts · content.ts · env.ts · utils.ts
+  lib/i18n/ shell/{en,ar}.ts · overview/{en,ar}.ts · marketplace/{en,ar}.ts · library/{en,ar}.ts · builder/{en,ar}.ts · community/{en,ar}.ts
   pages/    PlaceholderPage · NotFoundPage · HomePage/PricingPage/DashboardPage (legacy, unrouted)
   services/ http.ts · dashboard.ts
   store/    appData.ts · AppDataProvider.tsx · keys.ts
   styles/   index.css (توكنز V5: 12 فئة + 6 هويات + 4 رتب)
   types/    domain.ts
-tests/      75 اختباراً: shell · overview · marketplace · library · builder · builder-store · markdown · rank · appData · i18n + legacy suites
+tests/      88 اختباراً: shell · overview · marketplace · library · builder · builder-store · markdown · reviews · community · rank · appData · i18n + legacy suites
 ```
 
 **البنية المستهدفة لـ V5** (app/features/data/store/types) موثّقة في `docs/phase-0-audit.md §7`.
@@ -253,6 +268,18 @@ tests/      75 اختباراً: shell · overview · marketplace · library · 
 - [x] قاموس builder EN/AR + RTL + 16 اختباراً جديداً (75/75) تشمل XSS واستيراداً غير صالح.
 - [x] typecheck + lint + 75/75 tests + build + dev smoke — كلها خضراء.
 
+**V5 — Phase 5 (Community, Profiles & Reviews):**
+- [x] نموذج `Review` + 8 مراجعات تجريبية ثنائية اللغة تُدمج مع المراجعات المحلية.
+- [x] نموذج مراجعة بنجوم 1–5 ونص إلزامي (4–600 حرف) يرفض الإدخال الفارغ ويعرض رسالتي خطأ.
+- [x] مراجعة واحدة لكل مؤلف/مهارة؛ إعادة الإرسال تحدّث نفس المراجعة.
+- [x] حفظ/استعادة المراجعات وتصويتات Helpful في `skillforge:v5:data` بلا رفع schema، مع قراءة دفاعية.
+- [x] متوسط تقييم المساحة + fallback معلّم لتقييم الكتالوج التجريبي.
+- [x] CommunityPage: Creators / Leaderboard (XP) / Reviews / Achievements.
+- [x] ProfilePage للملف المحلي `/profile` ولملفات المنشئين `/community/:profileId` + 404 صادق.
+- [x] إنجازات محلية مبنية على النشر/الحفظ/الخزنة/المراجعات، وشارات منشئين تجريبية معلّمة.
+- [x] قاموس community EN/AR (94 مفتاحاً) + RTL + 13 اختباراً جديداً (88/88).
+- [x] typecheck + lint + 88/88 tests + build + dev smoke (7 مسارات) — كلها خضراء.
+
 ---
 
 ## 7. خريطة المراحل (V5)
@@ -264,8 +291,8 @@ tests/      75 اختباراً: shell · overview · marketplace · library · 
 | 2 | Overview Bento (8 بطاقات) + Modal + XP/Rank | ✅ مكتملة |
 | 3 | Marketplace (بحث/فلاتر/فرز/تفاصيل/مفضلة) | ✅ مكتملة |
 | 4 | Skill Builder IDE (Explorer/Editor/Preview/Import/Export) | ✅ مكتملة |
-| 5 | Community + Profiles + Reviews + Leaderboard | ⏳ التالية |
-| 6 | Analytics + Settings + Data management | ⏳ |
+| 5 | Community + Profiles + Reviews + Leaderboard + Achievements | ✅ مكتملة |
+| 6 | Analytics + Settings + Data management | ⏳ التالية |
 | 7 | صقل الحركة + الجوال + RTL + الأداء | ⏳ |
 | 8 | QA نهائي + تقرير | ⏳ |
 
@@ -284,13 +311,16 @@ tests/      75 اختباراً: shell · overview · marketplace · library · 
 7. **بيانات V5 ستكون تجريبية بالكامل** حتى يُوصَل backend حقيقي؛ تُعلَّم بوضوح.
 8. **صفحات Nova القديمة ما زالت في الكود** (`HomePage`/`PricingPage`/`DashboardPage`/`RootLayout`) لكنها خارج التوجيه؛ تبقى اختباراتها خضراء حتى إزالتها في مرحلة لاحقة.
 9. **الاختبارات لا تستخدم Data Router** — قيد jsdom/Node 24 موثّق أعلاه؛ أي اختبار جديد يستخدم `renderApp` من `tests/test-utils.tsx`. تُشغَّل التفاعلات بـ `userEvent.setup({ delay: null })` و`testTimeout: 30000` و`maxWorkers: 2` لأن بيئة الهاتف بطيئة.
-10. **إحصاء Phase في الشل = 4** في `PlaceholderPage`؛ يُحدَّث مع كل مرحلة مكتملة.
+10. **إحصاء Phase في الشل = 5** في `PlaceholderPage`؛ يُحدَّث مع كل مرحلة مكتملة.
 11. **مؤلف المهارة**: يُبحث عنه عبر `findProfile(authorId)`؛ مهارات المنشئ المنشورة محلياً تستخدم ملف المستخدم الحالي (`hakim`) لذا لا تظهر كـ «مؤلف مجهول».
 12. **حذف المهارات تجريبي محلي** — override في `localStorage` وليس حذفاً من مصدر البيانات؛ مناسب الآن، ويُستبدل عند وجود backend.
 13. **الكتالوج ثابت في `data/skills.ts`** (24 عنصراً) وتُدمج معه مهارات `localSkills` المنشورة من المنشئ؛ تظهر المحلية فقط بعد الضغط على Save.
 14. **التنزيل يعتمد على Blob URLs** — يعمل في المتصفحات الحديثة، ورسالة فشل صادقة إن غاب الدعم (لا تنزيل وهمي).
 15. **مساحة عمل المنشئ محلية بالكامل** — الاستيراد JSON فقط (لا ZIP/مجلدات نظام)، ومجلدات المهارات مستوى واحد (ملفات داخل مجلد المهارة فقط). لا مزامنة بين أجهزة.
-16. **المهارات المنشورة محلياً بدون تفاعل اجتماعي حقيقي** — تقييم 0 واستخدام 0 حتى تُبنى Community/Reviews (Phase 5) أو backend.
+16. **المراجعات والتصويتات محلية فقط** — لا تُنشر لأحد ولا تظهر لملفات أخرى؛ المشاركة العامة تحتاج backend/moderations. تُعلَّم الحالة بوضوح في الواجهة.
+17. **ملفات المنشئين ولوحة الصدارة والشارات بيانات تجريبية** — الأسماء/XP/السمعة/الشارات مثبتة في `data/demo.ts` و`lib/achievements.ts`. ملف `/profile` وحده حي من المخزن.
+18. **متوسط التقييم** يُحسب من مراجعات المساحة فقط؛ عند غيابها يُعرض تقييم الكتالوج التجريبي مع ملاحظة صريحة، ولا يُدمج الاثنان في رقم واحد.
+19. **الإشعارات ما زالت صفحة نائبة** (Phase 7) وليست جزءاً من Phase 5.
 
 ---
 

@@ -16,7 +16,7 @@ export const libraryAr: Record<LibraryKey, string> = {
   'library.hint': 'لا تختفي المهارات من هنا إلا عند إزالتها.',
 
   'library.empty.owned.title': 'لا مهارات مملوكة بعد',
-  'library.empty.owned.body': 'ستظهر المهارات التي تنشئها في Builder هنا في المرحلة 4.',
+  'library.empty.owned.body': 'تظهر المهارات التي تنشئها في المنشئ هنا بمجرد حفظها.',
   'library.empty.saved.title': 'لا شيء محفوظ بعد',
   'library.empty.saved.body': 'استخدم علامة الحفظ على أي بطاقة لإضافتها إلى مكتبتك.',
   'library.empty.vault.title': 'خزنتك فارغة',
