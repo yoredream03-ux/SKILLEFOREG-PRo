@@ -44,6 +44,10 @@ interface AppDataActions {
   readonly addReview: (review: Review) => void
   /** Toggle the current profile's helpful vote on a review. */
   readonly toggleReviewHelpful: (reviewId: string) => void
+  /** Replace the entire workspace after a validated import. */
+  readonly replaceData: (data: AppData) => void
+  /** Reset the workspace to the shipped defaults. */
+  readonly resetData: () => void
 }
 
 const StateContext = createContext<AppDataState | null>(null)
@@ -84,6 +88,8 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       removeLocalSkill: (skillId) => dispatch({ type: 'skill/localRemove', skillId }),
       addReview: (review) => dispatch({ type: 'review/add', review }),
       toggleReviewHelpful: (reviewId) => dispatch({ type: 'review/helpful', reviewId }),
+      replaceData: (next) => dispatch({ type: 'data/replace', data: next }),
+      resetData: () => dispatch({ type: 'data/reset' }),
     }),
     [],
   )

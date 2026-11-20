@@ -1,4 +1,6 @@
 import { ar as legacyAr } from './ar'
+import { analyticsAr } from './analytics/ar'
+import { analyticsEn } from './analytics/en'
 import { builderAr } from './builder/ar'
 import { builderEn } from './builder/en'
 import { communityAr } from './community/ar'
@@ -10,6 +12,8 @@ import { marketplaceAr } from './marketplace/ar'
 import { marketplaceEn } from './marketplace/en'
 import { overviewAr } from './overview/ar'
 import { overviewEn } from './overview/en'
+import { settingsAr } from './settings/ar'
+import { settingsEn } from './settings/en'
 import { shellAr } from './shell/ar'
 import { shellEn } from './shell/en'
 
@@ -22,6 +26,8 @@ export const en = {
   ...libraryEn,
   ...builderEn,
   ...communityEn,
+  ...analyticsEn,
+  ...settingsEn,
 } as const
 
 export type TranslationKey = keyof typeof en
@@ -39,6 +45,8 @@ const ar: Dictionary = {
   ...libraryAr,
   ...builderAr,
   ...communityAr,
+  ...analyticsAr,
+  ...settingsAr,
 }
 
 export type Locale = 'en' | 'ar'
@@ -118,6 +126,14 @@ export function formatDateShort(locale: Locale, isoDate: string): string {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
+  }).format(new Date(`${isoDate}T00:00:00`))
+}
+
+/** Compact label for chart axes: "12 Nov". */
+export function formatMonthDay(locale: Locale, isoDate: string): string {
+  return new Intl.DateTimeFormat(LOCALES[locale].intlLocale, {
+    day: 'numeric',
+    month: 'short',
   }).format(new Date(`${isoDate}T00:00:00`))
 }
 

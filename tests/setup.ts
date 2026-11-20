@@ -26,5 +26,6 @@ afterEach(() => {
   cleanup()
   window.localStorage.clear()
   document.documentElement.removeAttribute('dir')
+  document.documentElement.removeAttribute('data-reduce-motion')
   document.documentElement.classList.remove('dark')
 })

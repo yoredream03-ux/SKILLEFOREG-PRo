@@ -1,18 +1,18 @@
 import {
-  BarChart3,
   Bell,
   CircleHelp,
-  Settings,
 } from 'lucide-react'
 import { Navigate, type RouteObject } from 'react-router-dom'
 import { AppShell } from '@/app/AppShell'
 import { RouteErrorFallback } from '@/components/feedback/ErrorBoundary'
+import { AnalyticsPage } from '@/features/analytics/AnalyticsPage'
 import { BuilderPage } from '@/features/builder/BuilderPage'
 import { CommunityPage } from '@/features/community/CommunityPage'
 import { ProfilePage } from '@/features/community/ProfilePage'
 import { MySkillsPage } from '@/features/library/MySkillsPage'
 import { MarketplacePage } from '@/features/marketplace/MarketplacePage'
 import { OverviewPage } from '@/features/overview/OverviewPage'
+import { SettingsPage } from '@/features/settings/SettingsPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { PlaceholderPage } from '@/pages/PlaceholderPage'
 
@@ -49,25 +49,11 @@ export const routes: RouteObject[] = [
       },
       {
         path: 'analytics',
-        element: (
-          <PlaceholderPage
-            titleKey="nav.analytics"
-            bodyKey="section.analytics.body"
-            icon={BarChart3}
-            phase={6}
-          />
-        ),
+        element: <AnalyticsPage />,
       },
       {
         path: 'settings',
-        element: (
-          <PlaceholderPage
-            titleKey="nav.settings"
-            bodyKey="section.settings.body"
-            icon={Settings}
-            phase={6}
-          />
-        ),
+        element: <SettingsPage />,
       },
       {
         path: 'profile',
@@ -80,7 +66,7 @@ export const routes: RouteObject[] = [
             titleKey="nav.notifications"
             bodyKey="section.notifications.body"
             icon={Bell}
-            phase={5}
+            phase={7}
           />
         ),
       },

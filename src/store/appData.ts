@@ -49,6 +49,8 @@ export type AppDataAction =
   | { readonly type: 'skill/localRemove'; readonly skillId: string }
   | { readonly type: 'review/add'; readonly review: Review }
   | { readonly type: 'review/helpful'; readonly reviewId: string }
+  | { readonly type: 'data/replace'; readonly data: AppData }
+  | { readonly type: 'data/reset' }
 
 export function createDefaultData(): AppData {
   const profile = demoProfiles.find((entry) => entry.id === currentProfileId) ?? demoProfiles[0]
@@ -233,6 +235,104 @@ export function loadAppData(storage?: Pick<Storage, 'getItem'>): AppData {
   }
 }
 
+/** Pretty-printed JSON for a portable, human-readable workspace export. */
+export function exportAppData(data: AppData): string {
+  return JSON.stringify(data, null, 2)
+}
+
+export type AppDataImportError = 'empty' | 'json' | 'version' | 'shape'
+
+export type AppDataImportResult =
+  | { readonly ok: true; readonly data: AppData }
+  | { readonly ok: false; readonly reason: AppDataImportError }
+
+function isStringList(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((entry) => typeof entry === 'string')
+}
+
+/**
+ * Strict shape check for builder-created skills. Persisted data is already
+ * parsed defensively, but an imported skill must be complete enough to render
+ * without falling back to placeholders.
+ */
+function isImportableLocalSkill(value: unknown): value is Skill {
+  if (!isRecord(value)) return false
+  const strings = ['id', 'slug', 'version', 'authorId', 'install', 'content', 'updatedAt'] as const
+  if (!strings.every((key) => typeof value[key] === 'string' && value[key].length > 0)) return false
+  if (!localizedText(value.name) || !localizedText(value.tagline) || !localizedText(value.description)) {
+    return false
+  }
+  if (!categoryValue(value.category) || !levelValue(value.level)) return false
+  if (!isStringList(value.tags) || !isStringList(value.compatibility)) return false
+  if (!Array.isArray(value.requirements) || !value.requirements.every((entry) => localizedText(entry))) {
+    return false
+  }
+  const numbers = ['rating', 'reviewCount', 'usageCount', 'progress'] as const
+  if (!numbers.every((key) => Number.isFinite(Number(value[key])))) return false
+  const booleans = ['verified', 'featured', 'trending', 'isDemo'] as const
+  return booleans.every((key) => typeof value[key] === 'boolean')
+}
+
+/**
+ * Validate an imported workspace file before it replaces live state.
+ * Unlike the forgiving localStorage restore path, import fails loudly on a
+ * corrupt file and never partially applies it.
+ */
+export function validateAppDataImport(raw: string | null): AppDataImportResult {
+  if (!raw || raw.trim().length === 0) return { ok: false, reason: 'empty' }
+
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(raw)
+  } catch {
+    return { ok: false, reason: 'json' }
+  }
+
+  if (!isRecord(parsed)) return { ok: false, reason: 'shape' }
+  if (parsed.schemaVersion !== SCHEMA_VERSION) return { ok: false, reason: 'version' }
+
+  const profile = parsed.profile
+  const library = parsed.library
+  if (!isRecord(profile) || !isRecord(library)) return { ok: false, reason: 'shape' }
+  if (!Number.isFinite(Number(profile.xp)) || !Number.isFinite(Number(profile.reputation))) {
+    return { ok: false, reason: 'shape' }
+  }
+  if (!isStringList(library.saved) || !isStringList(library.favorites)) {
+    return { ok: false, reason: 'shape' }
+  }
+  if (!isRecord(library.progress)) return { ok: false, reason: 'shape' }
+  if (parsed.overrides !== undefined && !isRecord(parsed.overrides)) {
+    return { ok: false, reason: 'shape' }
+  }
+
+  const localSkills = parsed.localSkills ?? []
+  if (!Array.isArray(localSkills) || !localSkills.every(isImportableLocalSkill)) {
+    return { ok: false, reason: 'shape' }
+  }
+
+  const ids = knownSkillIds(localSkills)
+  if (library.saved.some((id) => !ids.has(id)) || library.favorites.some((id) => !ids.has(id))) {
+    return { ok: false, reason: 'shape' }
+  }
+
+  const profileIds = new Set(demoProfiles.map((entry) => entry.id))
+  const reviews = parsed.reviews ?? []
+  if (!Array.isArray(reviews)) return { ok: false, reason: 'shape' }
+  for (const value of reviews) {
+    const review = parseReview(value)
+    if (!review) return { ok: false, reason: 'shape' }
+    if (!ids.has(review.skillId) || !profileIds.has(review.authorId)) {
+      return { ok: false, reason: 'shape' }
+    }
+  }
+
+  if (parsed.reviewHelpfulIds !== undefined && !isStringList(parsed.reviewHelpfulIds)) {
+    return { ok: false, reason: 'shape' }
+  }
+
+  return { ok: true, data: parseAppData(raw) }
+}
+
 export function saveAppData(storage: Pick<Storage, 'setItem'> | undefined, data: AppData): void {
   if (!storage) return
   try {
@@ -378,6 +478,14 @@ export function appDataReducer(state: AppData, action: AppDataAction): AppData {
           : [...state.reviewHelpfulIds, action.reviewId],
       }
     }
+
+    case 'data/replace': {
+      if (action.data.schemaVersion !== SCHEMA_VERSION) return state
+      return action.data
+    }
+
+    case 'data/reset':
+      return createDefaultData()
 
     default:
       return state

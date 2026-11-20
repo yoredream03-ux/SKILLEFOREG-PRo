@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
-import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { useMotion } from '@/hooks/useMotion'
 
 /**
  * Animate a number from 0 to `target` with an ease-out curve.
- * Honours `prefers-reduced-motion` and degrades gracefully without rAF.
+ * Honours the system/user reduced-motion preference and degrades gracefully
+ * without rAF.
  */
 export function useCountUp(target: number, duration = 900): number {
-  const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const { reduceMotion } = useMotion()
   const [value, setValue] = useState(0)
 
   useEffect(() => {
