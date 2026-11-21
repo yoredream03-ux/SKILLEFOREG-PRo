@@ -3,6 +3,7 @@
 > **المرجع المركزي للمشروع.** اقرأه أولاً في كل جلسة OpenCode جديدة قبل أي تعديل.
 > **آخر تحديث:** 2026-11-20 — المرحلة 8 (Final QA & Report) مكتملة على فرع `feat/skillforge-os-v5`.
 > التقرير النهائي: [`docs/final-report.md`](./docs/final-report.md).
+> فحص الجهاز اليدوي: [`docs/device-qa-checklist.md`](./docs/device-qa-checklist.md).
 
 ---
 
