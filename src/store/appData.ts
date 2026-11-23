@@ -172,7 +172,7 @@ export function parseAppData(raw: string | null): AppData {
   const reputation = Number(profile.reputation)
   const library = isRecord(parsed.library) ? parsed.library : {}
   const localSkills = Array.isArray(parsed.localSkills)
-    ? parsed.localSkills.filter((entry): entry is Skill => isRecord(entry) && typeof entry.id === 'string')
+    ? parsed.localSkills.filter(isImportableLocalSkill)
     : []
   const ids = knownSkillIds(localSkills)
 
@@ -257,8 +257,10 @@ function isStringList(value: unknown): value is string[] {
  */
 function isImportableLocalSkill(value: unknown): value is Skill {
   if (!isRecord(value)) return false
-  const strings = ['id', 'slug', 'version', 'authorId', 'install', 'content', 'updatedAt'] as const
+  const strings = ['id', 'slug', 'version', 'authorId', 'install', 'updatedAt'] as const
   if (!strings.every((key) => typeof value[key] === 'string' && value[key].length > 0)) return false
+  // Empty SKILL.md files are valid in the Builder, so its exports must round-trip.
+  if (typeof value.content !== 'string') return false
   if (!localizedText(value.name) || !localizedText(value.tagline) || !localizedText(value.description)) {
     return false
   }

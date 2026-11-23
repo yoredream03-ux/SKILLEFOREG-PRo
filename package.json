@@ -14,7 +14,8 @@
     "typecheck": "tsc -b",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "audit:contrast": "node scripts/audit-contrast.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.73.0",

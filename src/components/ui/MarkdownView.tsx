@@ -128,7 +128,7 @@ export function MarkdownView({ content, className, headingOffset = 0 }: Markdown
     <div
       dir="auto"
       data-testid="markdown-view"
-      className={cn('flex flex-col gap-3 text-foreground', className)}
+      className={cn('flex flex-col gap-3 break-words text-foreground', className)}
     >
       {blocks.map((block, index) => renderBlock(block, index, headingOffset))}
     </div>

@@ -51,7 +51,7 @@ export function ProfilePage() {
           to="/community"
           className="inline-flex w-fit items-center gap-1.5 rounded text-xs font-bold text-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
-          <ArrowLeft className="size-4" aria-hidden="true" />
+          <ArrowLeft className="size-4 rtl:-scale-x-100" aria-hidden="true" />
           {t('community.profile.back')}
         </Link>
         <EmptyState
@@ -59,6 +59,7 @@ export function ProfilePage() {
           title={t('community.profile.notFoundTitle')}
           description={t('community.profile.notFoundBody')}
           action={<ButtonLink to="/community">{t('community.profile.back')}</ButtonLink>}
+          headingLevel={1}
         />
       </div>
     )
@@ -113,7 +114,7 @@ export function ProfilePage() {
         to="/community"
         className="inline-flex w-fit items-center gap-1.5 rounded text-xs font-bold text-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
-        <ArrowLeft className="size-4" aria-hidden="true" />
+        <ArrowLeft className="size-4 rtl:-scale-x-100" aria-hidden="true" />
         {t('community.profile.back')}
       </Link>
 
@@ -161,7 +162,7 @@ export function ProfilePage() {
               </>
             ) : (
               <ButtonLink to="/community" size="sm" variant="secondary">
-                <ArrowLeft className="size-4" aria-hidden="true" />
+                <ArrowLeft className="size-4 rtl:-scale-x-100" aria-hidden="true" />
                 {t('community.profile.back')}
               </ButtonLink>
             )}

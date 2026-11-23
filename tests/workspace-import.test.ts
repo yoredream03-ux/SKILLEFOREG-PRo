@@ -41,6 +41,21 @@ describe('workspace import validation', () => {
     expect(result.data.library.favorites).toContain('skill-prompt-architect')
   })
 
+  it('accepts an empty SKILL.md body produced by the Builder', () => {
+    const localSkill = builderSkillToSkill(createDefaultWorkspace().skills[0], currentProfileId)
+    let data = createDefaultData()
+    data = appDataReducer(data, {
+      type: 'skill/localPublish',
+      skill: { ...localSkill, content: '' },
+    })
+
+    const result = validateAppDataImport(exportAppData(data))
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.data.localSkills).toHaveLength(1)
+    expect(result.data.localSkills[0].content).toBe('')
+  })
+
   it('rejects empty files and malformed JSON', () => {
     expect(validateAppDataImport('')).toEqual({ ok: false, reason: 'empty' })
     expect(validateAppDataImport('   ')).toEqual({ ok: false, reason: 'empty' })

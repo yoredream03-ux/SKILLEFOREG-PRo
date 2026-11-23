@@ -4,6 +4,7 @@
 > **آخر تحديث:** 2026-11-20 — المرحلة 8 (Final QA & Report) مكتملة على فرع `feat/skillforge-os-v5`.
 > التقرير النهائي: [`docs/final-report.md`](./docs/final-report.md).
 > فحص الجهاز اليدوي: [`docs/device-qa-checklist.md`](./docs/device-qa-checklist.md).
+> نتائج تدقيق QA: [`docs/qa-audit-results.md`](./docs/qa-audit-results.md).
 
 ---
 
@@ -62,8 +63,8 @@ Vitest 3.2 + Testing Library + jsdom · ESLint 9 (flat) + jsx-a11y + react-hooks
 | اعتماديات | 4 runtime / 18 dev — **بلا إضافات** |
 | typecheck | ✅ 0 أخطاء |
 | lint | ✅ 0 تحذيرات |
-| tests | ✅ 116/116 في 19 ملفاً (101 سابقة + 15 QA جديدة) |
-| build | ✅ CSS 74.98KB (12.85KB gzip) · app JS 310.43KB (82.75KB gzip) · vendor 314.91KB (100.23KB gzip) |
+| tests | ✅ 141/141 في 21 ملفاً (116 أساسية + 25 اختبار تدقيق جديد) |
+| build | ✅ CSS 75.48KB (12.99KB gzip) · app JS 312.11KB (83.41KB gzip) · vendor 314.91KB (100.23KB gzip) |
 | prod preview | ✅ 12 مساراً ترجع 200 (بما فيها 404 داخل التطبيق) |
 
 ### ما أُنجز في Phase 8
@@ -80,8 +81,8 @@ Vitest 3.2 + Testing Library + jsdom · ESLint 9 (flat) + jsx-a11y + react-hooks
   وألوان الهوية النصية (0.52/0.46)، وشارة التحذير إلى `amber-700` — لتحقيق AA على النص الصغير.
 - **تسمية صادقة**: Notifications/Help بلا رقم مرحلة (`Roadmap · Planned` + شارة `Planned` في
   الشريط الجانبي)، وعدّاد الخطة 8/8 — لأنهما خارج مراحل التسليم فعلاً.
-- **التقرير النهائي**: `docs/final-report.md` يوثّق ما يعمل / ما هو Demo / ما يحتاج backend / ما لم
-  يُختبر.
+- **التقرير النهائي**: `docs/final-report.md` يوثّق ما يعمل / ما هو Demo / ما يحتاج backend / ما لم يُختبر.
+- **تدقيق QA**: `docs/qa-audit-results.md` يسجّل جدول PASS/FAIL والأدلة والإصلاحات وما يحتاج جهازاً.
 
 ### ما أُنجز في Phase 7 (ملخص)
 
@@ -216,7 +217,7 @@ src/
   store/    appData.ts · AppDataProvider.tsx · keys.ts
   styles/   index.css (توكنز V5 + motion utilities + reduced-motion يدوي)
   types/    domain.ts
-tests/      116 اختباراً: qa · shell · overview · marketplace · library · builder · builder-store · markdown · reviews · community · analytics · workspace-import · analytics-settings · rank · appData · i18n + legacy suites
+tests/      141 اختباراً: qa · shell · overview · marketplace · library · builder · builder-store · markdown · reviews · community · analytics · workspace-import · analytics-settings · rank · appData · i18n · tabs · star-rating + legacy suites
 ```
 
 **البنية المستهدفة لـ V5** (app/features/data/store/types) موثّقة في `docs/phase-0-audit.md §7`.
@@ -356,7 +357,7 @@ tests/      116 اختباراً: qa · shell · overview · marketplace · libr
 - [x] typecheck + lint + 101/101 tests + build + dev smoke (11 مساراً) — كلها خضراء.
 
 **V5 — Phase 8 (Final QA & Report):**
-- [x] `git diff --check` + typecheck + lint + **116/116 tests** + build — كلها خضراء.
+- [x] `git diff --check` + typecheck + lint + **141/141 tests** + build — كلها خضراء.
 - [x] معاينة إنتاجية: 12 مساراً → 200، بما فيها مسار 404 داخل التطبيق.
 - [x] فحص كل مسار: `h1` واحد + اسم وصولي لكل زر/رابط (12/12).
 - [x] تدقيق الأزرار: لا معالجات فارغة ولا `href="#"` ولا `alert/confirm`؛ الحذف والتصفير بتأكيد.

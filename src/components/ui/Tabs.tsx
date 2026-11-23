@@ -22,7 +22,10 @@ export function Tabs({ items, value, onChange, label, children, className }: Tab
 
   function handleKeyDown(event: KeyboardEvent<HTMLElement>, index: number) {
     const lastIndex = items.length - 1
-    const rtl = window.getComputedStyle(event.currentTarget).direction === 'rtl'
+    const direction =
+      event.currentTarget.closest<HTMLElement>('[dir]')?.getAttribute('dir') ??
+      window.getComputedStyle(event.currentTarget).direction
+    const rtl = direction === 'rtl'
     let nextIndex = index
 
     switch (event.key) {

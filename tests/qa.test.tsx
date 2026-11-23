@@ -11,6 +11,7 @@ const ROUTES = [
   { path: '/builder', heading: 'Build skills in the browser' },
   { path: '/community', heading: 'Meet the builders behind the skills' },
   { path: '/community/layla', heading: 'Layla' },
+  { path: '/community/this-profile-does-not-exist', heading: 'Profile not found' },
   { path: '/profile', heading: 'Hakim' },
   { path: '/analytics', heading: 'Your workspace in numbers' },
   { path: '/settings', heading: 'Make the workspace yours' },
@@ -50,6 +51,24 @@ describe.each(ROUTES)('route $path', ({ path, heading }) => {
       .filter((control) => accessibleName(control) === '')
       .map((control) => control.outerHTML.slice(0, 120))
 
+    expect(unnamed).toEqual([])
+  })
+})
+
+describe.each(ROUTES)('arabic route $path', ({ path }) => {
+  it('renders RTL with one h1 and only named controls', async () => {
+    window.localStorage.setItem('skillforge:v5:locale', JSON.stringify('ar'))
+    const { container } = renderApp(path)
+
+    expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
+    await waitFor(() => expect(document.documentElement).toHaveAttribute('dir', 'rtl'))
+    expect(document.documentElement).toHaveAttribute('lang', 'ar')
+    expect(container.querySelectorAll('h1')).toHaveLength(1)
+
+    const controls = Array.from(container.querySelectorAll('button, a[href]'))
+    const unnamed = controls
+      .filter((control) => accessibleName(control) === '')
+      .map((control) => control.outerHTML.slice(0, 120))
     expect(unnamed).toEqual([])
   })
 })

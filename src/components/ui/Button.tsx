@@ -19,7 +19,7 @@ const variantStyles: Record<ButtonVariant, string> = {
     'motion-lift border border-border-subtle bg-surface text-foreground hover:bg-surface-muted',
   ghost: 'text-muted hover:bg-surface-muted hover:text-foreground',
   danger:
-    'motion-lift bg-danger text-white shadow-card hover:brightness-110 hover:shadow-card-hover',
+    'motion-lift bg-danger text-danger-foreground shadow-card hover:brightness-110 hover:shadow-card-hover',
 }
 
 const sizeStyles: Record<ButtonSize, string> = {

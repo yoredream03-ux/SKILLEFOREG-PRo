@@ -10,16 +10,29 @@ import { cn } from '@/lib/utils'
 
 const COLLAPSE_KEY = `${STORAGE_PREFIX}sidebar-collapsed`
 
+const FOCUSABLE =
+  'a[href]:not([tabindex="-1"]), button:not([disabled]):not([tabindex="-1"]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
 export function AppShell() {
   const { t } = useI18n()
   const { pathname } = useLocation()
   const [collapsed, setCollapsed] = useLocalStorage<boolean>(COLLAPSE_KEY, false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const drawerRef = useRef<HTMLDivElement>(null)
+  const mainRef = useRef<HTMLElement>(null)
+  const previousPathname = useRef(pathname)
 
-  // Close the drawer whenever the route changes.
+  // Close the drawer and reset scroll/focus on client-side navigation.
   useEffect(() => {
     setMobileOpen(false)
+    if (previousPathname.current === pathname) return
+    previousPathname.current = pathname
+
+    if (document.scrollingElement) document.scrollingElement.scrollTop = 0
+    const frame = window.requestAnimationFrame(() => {
+      mainRef.current?.focus({ preventScroll: true })
+    })
+    return () => window.cancelAnimationFrame(frame)
   }, [pathname])
 
   // Scroll lock, Escape handling and initial focus for the mobile drawer.
@@ -30,8 +43,34 @@ export function AppShell() {
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
+    const focusables = () =>
+      Array.from(drawerRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])
+
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') setMobileOpen(false)
+      if (event.key === 'Escape') {
+        setMobileOpen(false)
+        return
+      }
+
+      if (event.key !== 'Tab') return
+      const nodes = focusables()
+      if (nodes.length === 0) {
+        event.preventDefault()
+        return
+      }
+
+      const first = nodes[0]
+      const last = nodes[nodes.length - 1]
+      const active = document.activeElement
+      const insideDrawer = active instanceof Node && drawerRef.current?.contains(active)
+
+      if (event.shiftKey && (active === first || !insideDrawer)) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && (active === last || !insideDrawer)) {
+        event.preventDefault()
+        first.focus()
+      }
     }
 
     document.addEventListener('keydown', handleKeyDown)
@@ -66,6 +105,7 @@ export function AppShell() {
       />
 
       <div
+        inert={mobileOpen || undefined}
         className={cn(
           'flex min-h-dvh flex-col transition-[padding] duration-300',
           collapsed ? 'lg:ps-20' : 'lg:ps-72',
@@ -73,7 +113,7 @@ export function AppShell() {
       >
         <Topbar onOpenMobile={() => setMobileOpen(true)} />
 
-        <main id="main-content" className="flex-1">
+        <main ref={mainRef} id="main-content" tabIndex={-1} className="flex-1">
           <Outlet />
         </main>
       </div>
@@ -82,6 +122,7 @@ export function AppShell() {
         <div className="fixed inset-0 z-50 lg:hidden">
           <button
             type="button"
+            tabIndex={-1}
             aria-label={t('nav.closeMenu')}
             onClick={() => setMobileOpen(false)}
             className="absolute inset-0 animate-fade-in bg-background/70 backdrop-blur-none sm:backdrop-blur-sm"

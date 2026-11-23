@@ -8,9 +8,20 @@ export interface EmptyStateProps {
   readonly description: string
   readonly action?: ReactNode
   readonly className?: string
+  /** Use 1 when the empty state is the page's primary heading. */
+  readonly headingLevel?: 1 | 2 | 3
 }
 
-export function EmptyState({ icon: Icon, title, description, action, className }: EmptyStateProps) {
+export function EmptyState({
+  icon: Icon,
+  title,
+  description,
+  action,
+  className,
+  headingLevel = 2,
+}: EmptyStateProps) {
+  const Heading = `h${headingLevel}` as 'h1' | 'h2' | 'h3'
+
   return (
     <div
       className={cn(
@@ -21,7 +32,7 @@ export function EmptyState({ icon: Icon, title, description, action, className }
       <span className="grid size-12 place-items-center rounded-2xl bg-surface text-muted">
         <Icon className="size-6" aria-hidden="true" />
       </span>
-      <h2 className="text-base font-bold text-foreground">{title}</h2>
+      <Heading className="text-base font-bold text-foreground">{title}</Heading>
       <p className="max-w-md text-sm text-muted">{description}</p>
       {action ? <div className="mt-2">{action}</div> : null}
     </div>

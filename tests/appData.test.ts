@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { currentProfileId } from '@/data/demo'
+import { builderSkillToSkill, createDefaultWorkspace } from '@/features/builder/builderStore'
 import {
   appDataReducer,
   createDefaultData,
@@ -32,6 +34,30 @@ describe('app data defaults and parsing', () => {
     expect(parsed.profile).toEqual({ xp: 999, reputation: 12 })
     expect(parsed.library.saved).toEqual(['skill-prompt-architect'])
     expect(parsed.overrides).toEqual({})
+  })
+
+  it('drops malformed local skills instead of letting them reach the UI', () => {
+    const valid = builderSkillToSkill(createDefaultWorkspace().skills[0], currentProfileId)
+    const raw = JSON.stringify({
+      ...createDefaultData(),
+      localSkills: [{ id: 'local-broken' }, { ...valid, name: null }, valid],
+    })
+
+    const parsed = parseAppData(raw)
+    expect(parsed.localSkills).toEqual([valid])
+    expect(resolveSkills(parsed).some((skill) => skill.id === valid.id)).toBe(true)
+  })
+
+  it('restores a valid local skill with an empty SKILL.md body', () => {
+    const valid = builderSkillToSkill(createDefaultWorkspace().skills[0], currentProfileId)
+    const raw = JSON.stringify({
+      ...createDefaultData(),
+      localSkills: [{ ...valid, content: '' }],
+    })
+
+    const parsed = parseAppData(raw)
+    expect(parsed.localSkills).toHaveLength(1)
+    expect(parsed.localSkills[0].content).toBe('')
   })
 
   it('sanitizes numeric patches and progress bounds', () => {

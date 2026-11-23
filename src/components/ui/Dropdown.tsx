@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -26,7 +26,14 @@ export interface DropdownProps {
 export function Dropdown({ label, trigger, items, align = 'end', className }: DropdownProps) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
   const panelId = useId()
+  const { pathname } = useLocation()
+
+  // A navigation triggered outside the menu must not leave it open.
+  useEffect(() => {
+    setOpen(false)
+  }, [pathname])
 
   useEffect(() => {
     if (!open) return
@@ -36,7 +43,10 @@ export function Dropdown({ label, trigger, items, align = 'end', className }: Dr
     }
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') setOpen(false)
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      setOpen(false)
+      triggerRef.current?.focus()
     }
 
     document.addEventListener('pointerdown', handlePointerDown)
@@ -50,6 +60,7 @@ export function Dropdown({ label, trigger, items, align = 'end', className }: Dr
   return (
     <div ref={rootRef} className={cn('relative', className)}>
       <button
+        ref={triggerRef}
         type="button"
         aria-label={label}
         aria-expanded={open}

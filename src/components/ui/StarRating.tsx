@@ -1,5 +1,5 @@
 import { Star } from 'lucide-react'
-import { useId, type KeyboardEvent } from 'react'
+import { useId, useRef, type KeyboardEvent } from 'react'
 import { cn } from '@/lib/utils'
 
 export interface StarRatingProps {
@@ -15,6 +15,7 @@ export interface StarRatingProps {
 /** 1–5 star rating. Interactive mode exposes a keyboard-operable radiogroup. */
 export function StarRating({ value, onChange, label, size = 'sm', className }: StarRatingProps) {
   const id = useId()
+  const refs = useRef<Array<HTMLButtonElement | null>>([])
   const starSize = size === 'sm' ? 'size-4' : 'size-5'
   const rounded = Math.round(value)
 
@@ -45,6 +46,9 @@ export function StarRating({ value, onChange, label, size = 'sm', className }: S
         return (
           <button
             key={star}
+            ref={(node) => {
+              refs.current[star - 1] = node
+            }}
             type="button"
             role="radio"
             id={`${id}-${star}`}
@@ -53,16 +57,40 @@ export function StarRating({ value, onChange, label, size = 'sm', className }: S
             tabIndex={star === (rounded === 0 ? 1 : rounded) ? 0 : -1}
             onClick={() => onChange(star)}
             onKeyDown={(event: KeyboardEvent<HTMLButtonElement>) => {
-              if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
-                event.preventDefault()
-                onChange(Math.min(star + 1, 5))
+              const direction =
+                event.currentTarget.closest<HTMLElement>('[dir]')?.getAttribute('dir') ??
+                window.getComputedStyle(event.currentTarget).direction
+              const rtl = direction === 'rtl'
+              let next = star
+
+              switch (event.key) {
+                case 'ArrowRight':
+                  next = rtl ? Math.max(star - 1, 1) : Math.min(star + 1, 5)
+                  break
+                case 'ArrowLeft':
+                  next = rtl ? Math.min(star + 1, 5) : Math.max(star - 1, 1)
+                  break
+                case 'ArrowUp':
+                  next = Math.min(star + 1, 5)
+                  break
+                case 'ArrowDown':
+                  next = Math.max(star - 1, 1)
+                  break
+                case 'Home':
+                  next = 1
+                  break
+                case 'End':
+                  next = 5
+                  break
+                default:
+                  return
               }
-              if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
-                event.preventDefault()
-                onChange(Math.max(star - 1, 1))
-              }
+
+              event.preventDefault()
+              onChange(next)
+              refs.current[next - 1]?.focus()
             }}
-            className="motion-pop rounded-md p-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="motion-pop rounded-md p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <Star
               aria-hidden="true"

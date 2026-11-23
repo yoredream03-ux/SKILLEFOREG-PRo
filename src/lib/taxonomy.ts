@@ -124,14 +124,14 @@ export interface IdentityMeta {
 export const identityMeta: Record<IdentityColor, IdentityMeta> = {
   violet: {
     id: 'violet',
-    avatar: 'bg-identity-violet text-white',
+    avatar: 'bg-identity-violet text-white dark:text-neutral-900',
     dot: 'bg-identity-violet',
     soft: 'border-identity-violet/30 bg-identity-violet/15 text-identity-violet',
     orb: 'bg-identity-violet/20',
   },
   crimson: {
     id: 'crimson',
-    avatar: 'bg-identity-crimson text-white',
+    avatar: 'bg-identity-crimson text-white dark:text-neutral-900',
     dot: 'bg-identity-crimson',
     soft: 'border-identity-crimson/30 bg-identity-crimson/15 text-identity-crimson',
     orb: 'bg-identity-crimson/20',
@@ -145,21 +145,21 @@ export const identityMeta: Record<IdentityColor, IdentityMeta> = {
   },
   teal: {
     id: 'teal',
-    avatar: 'bg-identity-teal text-white',
+    avatar: 'bg-identity-teal text-white dark:text-neutral-900',
     dot: 'bg-identity-teal',
     soft: 'border-identity-teal/30 bg-identity-teal/15 text-identity-teal',
     orb: 'bg-identity-teal/20',
   },
   amber: {
     id: 'amber',
-    avatar: 'bg-identity-amber text-neutral-900',
+    avatar: 'bg-identity-amber text-white dark:text-neutral-900',
     dot: 'bg-identity-amber',
     soft: 'border-identity-amber/30 bg-identity-amber/15 text-identity-amber',
     orb: 'bg-identity-amber/20',
   },
   rose: {
     id: 'rose',
-    avatar: 'bg-identity-rose text-white',
+    avatar: 'bg-identity-rose text-white dark:text-neutral-900',
     dot: 'bg-identity-rose',
     soft: 'border-identity-rose/30 bg-identity-rose/15 text-identity-rose',
     orb: 'bg-identity-rose/20',

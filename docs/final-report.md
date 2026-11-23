@@ -4,6 +4,7 @@
 **الفرع:** `feat/skillforge-os-v5`
 **النطاق:** Phase 8 — Final QA & Report (تدقيق نهائي، لا ميزات جديدة)
 **آخر commit قبل التدقيق:** `f599102` (Phase 7)
+**تدقيق QA لاحق:** 2026-11-23 — النتائج الكاملة في [`docs/qa-audit-results.md`](./qa-audit-results.md)
 
 ---
 
@@ -26,19 +27,20 @@
 | `git diff --check` | ✅ نظيف |
 | `npm run typecheck` | ✅ 0 أخطاء |
 | `npm run lint` | ✅ 0 تحذيرات |
-| `npm test` | ✅ **116/116** في 19 ملف اختبار |
+| `npm test` | ✅ **141/141** في 21 ملف اختبار (116 أساسية + 25 تدقيق) |
 | `npm run build` | ✅ 2211 وحدة |
-| CSS | 74.98KB (12.85KB gzip) |
-| app JS | 310.43KB (82.75KB gzip) |
+| CSS | 75.48KB (12.99KB gzip) |
+| app JS | 312.11KB (83.41KB gzip) |
 | vendor JS | 314.91KB (100.23KB gzip) |
-| Production preview | ✅ 12 مساراً ترجع 200 |
+| Production preview | ✅ 13 مساراً ترجع 200 |
 | الاعتماديات | 4 runtime / 18 dev — **بلا إضافات** |
 | Source files | 125 ملف `.ts/.tsx/.css` |
 
 مسارات المعاينة الإنتاجية التي فُحصت:
 
-`/` · `/marketplace` · `/my-skills` · `/builder` · `/community` · `/community/layla` · `/profile` ·
-`/analytics` · `/settings` · `/notifications` · `/help` · `/this-route-does-not-exist`
+`/` · `/marketplace` · `/my-skills` · `/builder` · `/community` · `/community/layla` ·
+`/community/this-profile-does-not-exist` · `/profile` · `/analytics` · `/settings` · `/notifications` ·
+`/help` · `/this-route-does-not-exist`
 
 > المسارات الفعلية كلها ترجع 200 لأن Vite preview يخدم SPA fallback؛ مسار غير موجود يعرض صفحة 404
 > داخل التطبيق، لا استجابة HTTP 404. هذا سلوك SPA متوقع ويحتاج rewrites عند النشر.

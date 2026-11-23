@@ -45,6 +45,7 @@ describe('application shell', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Discover your next skill' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'AI Marketplace' })).toHaveAttribute('aria-current', 'page')
+    await waitFor(() => expect(screen.getByRole('main')).toHaveFocus())
   })
 
   it('collapses the sidebar and persists the preference', async () => {
@@ -72,6 +73,85 @@ describe('application shell', () => {
     await waitFor(() => {
       expect(screen.queryByRole('dialog', { name: 'Primary sidebar' })).not.toBeInTheDocument()
     })
+  })
+
+  it('closes the mobile drawer on navigation and focuses the new page landmark', async () => {
+    const user = userEvent.setup({ delay: null })
+    renderApp('/')
+
+    await user.click(screen.getByRole('button', { name: 'Open navigation menu' }))
+    const dialog = screen.getByRole('dialog', { name: 'Primary sidebar' })
+    await user.click(within(dialog).getByRole('link', { name: 'My Skills' }))
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Your skills, in one place' }),
+    ).toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Primary sidebar' })).not.toBeInTheDocument(),
+    )
+    await waitFor(() => expect(screen.getByRole('main')).toHaveFocus())
+  })
+
+  it('traps Tab inside the mobile drawer and skips the backdrop', async () => {
+    const user = userEvent.setup({ delay: null })
+    renderApp('/')
+
+    const opener = screen.getByRole('button', { name: 'Open navigation menu' })
+    await user.click(opener)
+    const dialog = screen.getByRole('dialog', { name: 'Primary sidebar' })
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true))
+
+    const closeControls = screen.getAllByRole('button', { name: 'Close navigation menu' })
+    expect(closeControls).toHaveLength(2)
+    expect(closeControls.find((control) => !dialog.contains(control))).toHaveAttribute(
+      'tabindex',
+      '-1',
+    )
+
+    const focusables = Array.from(
+      dialog.querySelectorAll<HTMLElement>(
+        'a[href]:not([tabindex="-1"]), button:not([disabled]):not([tabindex="-1"])',
+      ),
+    )
+    const first = focusables[0]
+    const last = focusables[focusables.length - 1]
+
+    last.focus()
+    await user.tab()
+    expect(first).toHaveFocus()
+
+    await user.tab({ shift: true })
+    expect(last).toHaveFocus()
+
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(opener).toHaveFocus())
+  })
+
+  it('exposes a skip link that targets a programmatically focusable main landmark', async () => {
+    renderApp('/')
+
+    expect(
+      await screen.findByRole('link', { name: 'Skip to main content' }),
+    ).toHaveAttribute('href', '#main-content')
+    expect(screen.getByRole('main')).toHaveAttribute('tabindex', '-1')
+  })
+
+  it('closes the account menu with Escape and restores focus to its trigger', async () => {
+    const user = userEvent.setup({ delay: null })
+    renderApp('/')
+
+    const trigger = screen.getByRole('button', { name: 'Account menu' })
+    await user.click(trigger)
+    const panelId = trigger.getAttribute('aria-controls')
+    expect(panelId).not.toBeNull()
+    const panel = document.getElementById(panelId ?? '')
+    expect(panel).not.toBeNull()
+
+    within(panel as HTMLElement).getByRole('link', { name: 'Profile' }).focus()
+    await user.keyboard('{Escape}')
+
+    await waitFor(() => expect(document.getElementById(panelId ?? '')).toBeNull())
+    expect(trigger).toHaveFocus()
   })
 
   it('strengthens the sticky header only after the page scrolls', async () => {

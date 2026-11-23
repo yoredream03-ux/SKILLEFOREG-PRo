@@ -212,7 +212,7 @@ headless في Termux، لذا يبقى التحقق البصري النهائي 
 
 ## Phase 8 — Final QA & Report ✅
 
-- [x] `git diff --check` + typecheck + lint + **116/116 tests** + build + معاينة إنتاجية (12 مساراً → 200).
+- [x] `git diff --check` + typecheck + lint + **141/141 tests** + build + معاينة إنتاجية (13 مساراً → 200).
 - [x] المرور على كل مسار وكل زر تفاعلي: `tests/qa.test.tsx` يفحص `h1` واحداً واسماً وصولياً لكل
   زر/رابط في 12 مساراً؛ لا معالجات فارغة ولا `href="#"` ولا `alert/confirm`.
 - [x] التحقق من الاستمرارية بعد إعادة التركيب الكامل: المظهر/اللغة/المكتبة + الخزنة + مسودة Builder.
@@ -227,7 +227,7 @@ headless في Termux، لذا يبقى التحقق البصري النهائي 
 **المخرجات:** `tests/qa.test.tsx` (15 اختباراً)؛ `headingOffset` في `MarkdownView`؛ إصلاح تركيز Modal؛
 أسهم Tabs واعية بـ RTL؛ تعديل توكنز التباين؛ `docs/final-report.md`.
 
-**الحزمة:** CSS 74.98KB (12.85 gzip) · app 310.43KB (82.75 gzip) · vendor 314.91KB (100.23 gzip).
+**الحزمة:** CSS 75.48KB (12.99 gzip) · app 312.11KB (83.41 gzip) · vendor 314.91KB (100.23 gzip).
 
 **حدود معروفة:** لا متصفح headless (لا تحقق بصري 360px) ولا axe/قارئ شاشة آلي؛ التباين محسوب من
 OKLCH؛ SPA 404 يعيد HTTP 200 في المعاينة.

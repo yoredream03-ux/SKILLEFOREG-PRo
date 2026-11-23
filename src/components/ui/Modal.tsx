@@ -114,12 +114,12 @@ export function Modal({
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
         className={cn(
-          'relative w-full animate-scale-in rounded-t-card border border-border-subtle bg-surface-raised shadow-card-hover',
-          'sm:rounded-card',
+          'relative flex max-h-[calc(100dvh-0.75rem)] w-full animate-scale-in flex-col rounded-t-card border border-border-subtle bg-surface-raised shadow-card-hover',
+          'sm:max-h-[calc(100dvh-3rem)] sm:rounded-card',
           sizes[size],
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-border-subtle p-5">
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-border-subtle p-5">
           <div className="flex flex-col gap-1">
             <h2 id={titleId} className="text-lg font-bold">
               {title}
@@ -140,10 +140,12 @@ export function Modal({
           </button>
         </div>
 
-        <div className="max-h-[70dvh] overflow-y-auto p-5">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5">{children}</div>
 
         {footer ? (
-          <div className="flex flex-wrap justify-end gap-2 border-t border-border-subtle p-5">{footer}</div>
+          <div className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-border-subtle p-5">
+            {footer}
+          </div>
         ) : null}
       </div>
     </div>,

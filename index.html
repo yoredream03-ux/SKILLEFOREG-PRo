@@ -45,6 +45,20 @@
           var root = document.documentElement
           root.classList.toggle('dark', isDark)
           root.style.colorScheme = isDark ? 'dark' : 'light'
+
+          // Apply the stored locale before first paint so Arabic never flashes LTR.
+          var rawLocale = localStorage.getItem('skillforge:v5:locale')
+          var locale = null
+          try {
+            locale = rawLocale === null ? null : JSON.parse(rawLocale)
+          } catch {
+            locale = null
+          }
+          if (locale !== 'ar' && locale !== 'en') {
+            locale = (navigator.language || '').toLowerCase().indexOf('ar') === 0 ? 'ar' : 'en'
+          }
+          root.lang = locale
+          root.dir = locale === 'ar' ? 'rtl' : 'ltr'
         } catch {
           document.documentElement.classList.add('dark')
         }
