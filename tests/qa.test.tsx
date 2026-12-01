@@ -14,6 +14,7 @@ const ROUTES = [
   { path: '/community/this-profile-does-not-exist', heading: 'Profile not found' },
   { path: '/profile', heading: 'Hakim' },
   { path: '/analytics', heading: 'Your workspace in numbers' },
+  { path: '/copy', heading: 'Copy text' },
   { path: '/settings', heading: 'Make the workspace yours' },
   { path: '/notifications', heading: 'Notifications' },
   { path: '/help', heading: 'Help Center' },

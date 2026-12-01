@@ -6,8 +6,11 @@ import {
   createDefaultData,
   deletedSkillCount,
   parseAppData,
+  resolveLocalReviews,
   resolveProfile,
+  resolveReviews,
   resolveSkills,
+  validateAppDataImport,
 } from '@/store/appData'
 
 describe('app data defaults and parsing', () => {
@@ -58,6 +61,22 @@ describe('app data defaults and parsing', () => {
     const parsed = parseAppData(raw)
     expect(parsed.localSkills).toHaveLength(1)
     expect(parsed.localSkills[0].content).toBe('')
+  })
+
+  it('rejects imported skills with invalid dates but repairs persisted ones', () => {
+    const valid = builderSkillToSkill(createDefaultWorkspace().skills[0], currentProfileId)
+    const invalid = { ...valid, updatedAt: '2026-02-30' }
+    const raw = JSON.stringify({
+      ...createDefaultData(),
+      localSkills: [invalid],
+    })
+
+    expect(validateAppDataImport(raw)).toEqual({ ok: false, reason: 'shape' })
+
+    const repaired = parseAppData(raw)
+    expect(repaired.localSkills).toHaveLength(1)
+    expect(repaired.localSkills[0].updatedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    expect(repaired.localSkills[0].updatedAt).not.toBe('2026-02-30')
   })
 
   it('sanitizes numeric patches and progress bounds', () => {
@@ -146,5 +165,31 @@ describe('library and skill overrides', () => {
     expect(
       resolveSkills(state).find((skill) => skill.id === 'skill-prompt-architect')?.tagline.en,
     ).toBe('A sharper tagline for testing.')
+  })
+
+  it('hides reviews for a deleted skill and restores them with the skill', () => {
+    let state = createDefaultData()
+    const skillId = 'skill-prompt-architect'
+    const localReview = {
+      id: 'review-local-orphan-check',
+      skillId,
+      authorId: currentProfileId,
+      rating: 5,
+      body: { en: 'Visible only while the skill exists.', ar: 'تظهر فقط ما دامت المهارة موجودة.' },
+      createdAt: '2026-11-20T10:00:00.000Z',
+      helpfulCount: 0,
+    }
+    state = appDataReducer(state, { type: 'review/add', review: localReview })
+
+    expect(resolveReviews(state).some((review) => review.skillId === skillId)).toBe(true)
+    expect(resolveLocalReviews(state)).toHaveLength(1)
+
+    state = appDataReducer(state, { type: 'skill/delete', skillId })
+    expect(resolveReviews(state).some((review) => review.skillId === skillId)).toBe(false)
+    expect(resolveLocalReviews(state)).toHaveLength(0)
+
+    state = appDataReducer(state, { type: 'skill/restore', skillId })
+    expect(resolveReviews(state).some((review) => review.skillId === skillId)).toBe(true)
+    expect(resolveLocalReviews(state)).toHaveLength(1)
   })
 })

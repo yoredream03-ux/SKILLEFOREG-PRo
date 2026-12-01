@@ -18,9 +18,9 @@ import {
 } from '@/lib/achievements'
 import { formatCompactNumber } from '@/lib/i18n'
 import { rankForXp, rankInfo } from '@/lib/rank'
-import { allReviews } from '@/lib/reviews'
 import { identityMeta } from '@/lib/taxonomy'
 import { cn } from '@/lib/utils'
+import { resolveLocalReviews, resolveReviews } from '@/store/appData'
 import { useAppData } from '@/store/AppDataProvider'
 import type { UserProfile } from '@/types/domain'
 
@@ -167,7 +167,7 @@ function AchievementsPanel() {
     localSkills: data.localSkills.length,
     saved: savedIds.size,
     favorites: favoriteIds.size,
-    reviews: data.reviews.length,
+    reviews: resolveLocalReviews(data).length,
   }
 
   const unlockedLocal = localAchievements.filter(
@@ -302,7 +302,7 @@ export function CommunityPage() {
   })
 
   const profiles = [...demoProfiles].sort((a, b) => b.xp - a.xp)
-  const reviews = allReviews(data.reviews)
+  const reviews = resolveReviews(data)
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">

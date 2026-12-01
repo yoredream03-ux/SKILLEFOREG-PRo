@@ -109,7 +109,7 @@ export function ReviewList({
 
             {showSkill ? (
               <p className="text-[11px] font-semibold text-primary">
-                {skill ? skill.name[locale] : review.skillId}
+                {skill ? skill.name[locale] : t('community.reviews.deletedSkill')}
               </p>
             ) : null}
 

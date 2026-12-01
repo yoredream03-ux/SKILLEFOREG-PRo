@@ -46,6 +46,7 @@ export const communityAr: Record<CommunityKey, string> = {
   'community.reviews.helpfulOff': 'إزالة تصويتك على مراجعة {name}',
   'community.reviews.voted': 'صوّتت كمفيدة',
   'community.reviews.demo': 'مراجعة تجريبية',
+  'community.reviews.deletedSkill': 'مهارة محذوفة',
 
   'community.reviewForm.title': 'مراجعتك',
   'community.reviewForm.updateTitle': 'حدّث مراجعتك',

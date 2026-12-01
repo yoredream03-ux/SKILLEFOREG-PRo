@@ -9,6 +9,7 @@ import { AnalyticsPage } from '@/features/analytics/AnalyticsPage'
 import { BuilderPage } from '@/features/builder/BuilderPage'
 import { CommunityPage } from '@/features/community/CommunityPage'
 import { ProfilePage } from '@/features/community/ProfilePage'
+import { CopyTextPage } from '@/features/copytext/CopyTextPage'
 import { MySkillsPage } from '@/features/library/MySkillsPage'
 import { MarketplacePage } from '@/features/marketplace/MarketplacePage'
 import { OverviewPage } from '@/features/overview/OverviewPage'
@@ -50,6 +51,10 @@ export const routes: RouteObject[] = [
       {
         path: 'analytics',
         element: <AnalyticsPage />,
+      },
+      {
+        path: 'copy',
+        element: <CopyTextPage />,
       },
       {
         path: 'settings',

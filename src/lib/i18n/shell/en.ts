@@ -12,6 +12,8 @@ export const shellEn = {
   'nav.profile': 'Profile',
   'nav.notifications': 'Notifications',
   'nav.help': 'Help Center',
+  'nav.copyText': 'Copy Text',
+  'nav.new': 'New',
   'nav.planned': 'Planned',
   'nav.sidebarLabel': 'Primary sidebar',
   'nav.expandSidebar': 'Expand sidebar',
@@ -24,6 +26,20 @@ export const shellEn = {
   'header.localOnly': 'Local only',
 
   'sidebar.localOnly': 'Local-first preview',
+
+  'storage.saveErrorTitle': 'Changes are not being saved',
+  'storage.saveErrorBody':
+    'This browser rejected the last write. Your latest changes exist only in this tab. Free up storage or allow site data, then retry.',
+  'storage.retry': 'Retry save',
+  'storage.retrySuccess': 'Workspace saved.',
+  'storage.retryFailed': 'Still unable to save. Export the workspace to avoid losing changes.',
+  'storage.exportCurrent': 'Export current data',
+  'storage.exportFailed': 'Download is not available in this browser.',
+  'storage.recoveryTitle': 'Stored data could not be loaded',
+  'storage.recoveryBody':
+    'The original payload was preserved as a recovery copy. Export it before making changes, or dismiss this notice to keep using the defaults.',
+  'storage.recoveryExport': 'Export recovery copy',
+  'storage.recoveryDismiss': 'Dismiss',
 
   'placeholder.badge': 'Roadmap · Planned',
   'placeholder.note':
@@ -55,6 +71,7 @@ export const shellEn = {
   'common.localOnly': 'Local',
   'common.dismiss': 'Dismiss',
   'common.close': 'Close',
+  'common.undo': 'Undo',
   'common.phase': 'Phase {phase}',
   'common.of': 'of',
 } as const

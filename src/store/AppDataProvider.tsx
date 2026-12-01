@@ -1,23 +1,32 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
   useReducer,
+  useRef,
+  useState,
   type ReactNode,
 } from 'react'
 import {
+  SCHEMA_VERSION,
   appDataReducer,
+  createDefaultData,
   deletedSkillCount,
-  loadAppData,
+  loadAppDataResult,
+  preserveAppDataRecovery,
   resolveProfile,
   resolveSkills,
   saveAppData,
   type AppData,
+  type AppDataLoadStatus,
   type SkillPatch,
 } from './appData'
 import { APP_DATA_KEY } from './keys'
 import type { Review, Skill, UserProfile } from '@/types/domain'
+
+export type AppDataSaveStatus = 'saved' | 'error'
 
 interface AppDataState {
   readonly data: AppData
@@ -27,6 +36,13 @@ interface AppDataState {
   readonly favoriteIds: ReadonlySet<string>
   readonly helpfulReviewIds: ReadonlySet<string>
   readonly deletedCount: number
+  /** Whether the most recent workspace write reached localStorage. */
+  readonly saveStatus: AppDataSaveStatus
+  readonly lastSavedAt: number | null
+  /** Why the initial workspace load fell back to defaults, if it did. */
+  readonly loadStatus: AppDataLoadStatus
+  /** Raw payload preserved when the stored workspace could not be parsed. */
+  readonly recoveryRaw: string | null
 }
 
 interface AppDataActions {
@@ -44,10 +60,14 @@ interface AppDataActions {
   readonly addReview: (review: Review) => void
   /** Toggle the current profile's helpful vote on a review. */
   readonly toggleReviewHelpful: (reviewId: string) => void
-  /** Replace the entire workspace after a validated import. */
-  readonly replaceData: (data: AppData) => void
-  /** Reset the workspace to the shipped defaults. */
-  readonly resetData: () => void
+  /** Retry the last failed workspace write. */
+  readonly retrySave: () => boolean
+  /** Replace the entire workspace and persist it before reporting success. */
+  readonly replaceData: (data: AppData) => boolean
+  /** Reset to the shipped defaults and persist before reporting success. */
+  readonly resetData: () => boolean
+  /** Stop showing the load-recovery banner without deleting the recovery copy. */
+  readonly dismissLoadWarning: () => void
 }
 
 const StateContext = createContext<AppDataState | null>(null)
@@ -56,11 +76,77 @@ const ActionsContext = createContext<AppDataActions | null>(null)
 export { APP_DATA_KEY }
 
 export function AppDataProvider({ children }: { children: ReactNode }) {
-  const [data, dispatch] = useReducer(appDataReducer, undefined, () => loadAppData(window.localStorage))
+  const storage = typeof window === 'undefined' ? undefined : window.localStorage
+  const [initialLoad] = useState(() => loadAppDataResult(storage))
+  const blockedInitialSave =
+    initialLoad.status === 'corrupt' || initialLoad.status === 'version'
+
+  const [data, dispatch] = useReducer(appDataReducer, initialLoad.data)
+  const [saveStatus, setSaveStatus] = useState<AppDataSaveStatus>('saved')
+  const [lastSavedAt, setLastSavedAt] = useState<number | null>(null)
+  const [loadStatus, setLoadStatus] = useState<AppDataLoadStatus>(initialLoad.status)
+  const [recoveryRaw, setRecoveryRaw] = useState<string | null>(
+    blockedInitialSave ? initialLoad.raw : null,
+  )
+
+  const latestData = useRef(data)
 
   useEffect(() => {
-    saveAppData(window.localStorage, data)
-  }, [data])
+    latestData.current = data
+
+    // Keep the unreadable payload intact until the user actually changes
+    // something. Checking reference equality also makes the guard safe under
+    // StrictMode's double effect invocation.
+    if (blockedInitialSave && data === initialLoad.data) {
+      preserveAppDataRecovery(storage, initialLoad.raw)
+      return
+    }
+
+    const ok = saveAppData(storage, data)
+    setSaveStatus(ok ? 'saved' : 'error')
+    if (ok) setLastSavedAt(Date.now())
+  }, [blockedInitialSave, data, initialLoad.data, initialLoad.raw, storage])
+
+  const retrySave = useCallback(() => {
+    const ok = saveAppData(storage, latestData.current)
+    setSaveStatus(ok ? 'saved' : 'error')
+    if (ok) setLastSavedAt(Date.now())
+    return ok
+  }, [storage])
+
+  const replaceData = useCallback(
+    (next: AppData) => {
+      if (next.schemaVersion !== SCHEMA_VERSION) return false
+      const ok = saveAppData(storage, next)
+      setSaveStatus(ok ? 'saved' : 'error')
+      if (!ok) return false
+
+      latestData.current = next
+      dispatch({ type: 'data/replace', data: next })
+      setLastSavedAt(Date.now())
+      setLoadStatus('ok')
+      return true
+    },
+    [storage],
+  )
+
+  const resetData = useCallback(() => {
+    const next = createDefaultData()
+    const ok = saveAppData(storage, next)
+    setSaveStatus(ok ? 'saved' : 'error')
+    if (!ok) return false
+
+    latestData.current = next
+    dispatch({ type: 'data/reset' })
+    setLastSavedAt(Date.now())
+    setLoadStatus('ok')
+    return true
+  }, [storage])
+
+  const dismissLoadWarning = useCallback(() => {
+    setLoadStatus('ok')
+    setRecoveryRaw(null)
+  }, [])
 
   const state = useMemo<AppDataState>(() => {
     const savedIds = new Set(data.library.saved)
@@ -73,8 +159,12 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       favoriteIds,
       helpfulReviewIds: new Set(data.reviewHelpfulIds),
       deletedCount: deletedSkillCount(data),
+      saveStatus,
+      lastSavedAt,
+      loadStatus,
+      recoveryRaw,
     }
-  }, [data])
+  }, [data, lastSavedAt, loadStatus, recoveryRaw, saveStatus])
 
   const actions = useMemo<AppDataActions>(
     () => ({
@@ -88,10 +178,12 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       removeLocalSkill: (skillId) => dispatch({ type: 'skill/localRemove', skillId }),
       addReview: (review) => dispatch({ type: 'review/add', review }),
       toggleReviewHelpful: (reviewId) => dispatch({ type: 'review/helpful', reviewId }),
-      replaceData: (next) => dispatch({ type: 'data/replace', data: next }),
-      resetData: () => dispatch({ type: 'data/reset' }),
+      retrySave,
+      replaceData,
+      resetData,
+      dismissLoadWarning,
     }),
-    [],
+    [dismissLoadWarning, replaceData, resetData, retrySave],
   )
 
   return (

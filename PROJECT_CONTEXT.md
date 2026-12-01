@@ -53,19 +53,50 @@ Vitest 3.2 + Testing Library + jsdom · ESLint 9 (flat) + jsx-a11y + react-hooks
 
 ---
 
-## 3. الحالة الحالية (V5 — Phase 8)
+## 3. الحالة الحالية (V5 — Phase 8 + تقوية Phase 2)
 
 | البند | القيمة |
 | --- | --- |
 | الفرع | `feat/skillforge-os-v5` |
-| الأساس | `f599102` (Phase 7) فوق `7a21ea5` (Phase 6) فوق `5412d6b` (Phase 5) فوق `5bde7ab` (Phase 4) فوق `1facb7c` (Phase 3) فوق `75fe221` (Phase 2) فوق `2b03c5b` (Phase 1) فوق `e604a66` (Phase 0) |
-| شجرة العمل | Phase 8 كاملة (هذا الـ commit) |
+| الأساس | `f668623` (توثيق Phase 8) فوق `f599102` (Phase 7) فوق `7a21ea5` (Phase 6) فوق `5412d6b` (Phase 5) فوق `5bde7ab` (Phase 4) فوق `1facb7c` (Phase 3) فوق `75fe221` (Phase 2) فوق `2b03c5b` (Phase 1) فوق `e604a66` (Phase 0) |
+| شجرة العمل | تقوية Phase 2 (MP-200–MP-205) — **غير مُودعة بعد** |
 | اعتماديات | 4 runtime / 18 dev — **بلا إضافات** |
 | typecheck | ✅ 0 أخطاء |
 | lint | ✅ 0 تحذيرات |
-| tests | ✅ 141/141 في 21 ملفاً (116 أساسية + 25 اختبار تدقيق جديد) |
-| build | ✅ CSS 75.48KB (12.99KB gzip) · app JS 312.11KB (83.41KB gzip) · vendor 314.91KB (100.23KB gzip) |
-| prod preview | ✅ 13 مساراً ترجع 200 (بما فيها 404 داخل التطبيق) |
+| tests | ✅ 200/200 في 29 ملفاً (169 أساسية + 31 اختبار تقوية جديد) |
+| build | ✅ CSS 76.01KB (13.07KB gzip) · app JS 360.74KB (94.11KB gzip) · vendor 314.91KB (100.23KB gzip) |
+| prod preview | ✅ فحص آلي بعد التقوية: 15 مساراً + 3 أصول → HTTP 200 (`sweep-failures:0`) |
+| بوابة التحقق | `npm run verify` = typecheck + lint + test + audit:contrast + build |
+
+### ما أُنجز في تقوية Phase 2 (MP-200–MP-205)
+
+- **MP-200 — خط الأساس:** أُعيد تشغيل typecheck/lint/الاختبارات والبناء فوق `f668623` قبل أي تعديل، ثم قيس الأثر بعد كل حزمة.
+- **MP-201 — موثوقية التخزين:** `saveAppData` و`saveBuilderWorkspace` يعيدان `boolean`. المخزن يعرض
+  `saveStatus` و`lastSavedAt` و`loadStatus` و`recoveryRaw` و`retrySave` و`replaceData` و`resetData`
+  و`dismissLoadWarning`. حالات التحميل `ok | empty | corrupt | version`، وتُحفظ الحمولة التالفة/غير
+  المدعومة في `APP_DATA_RECOVERY_KEY` و`BUILDER_RECOVERY_KEY` ولا تُستبدل عند أول تركيب.
+- **شريط تخزين عام:** `src/app/StorageBanner.tsx` يظهر في كل المسارات عند فشل الحفظ أو وجود نسخة
+  استرداد، مع إعادة المحاولة والتصدير والإغلاق.
+- **MP-203 — تقوية الاستيراد:** حد 5MB للملف، 50 مهارة محلية، 200k لمحتوى المهارة، 100 مراجعة محلية،
+  وحدود للنصوص/الوسوم/المتطلبات/المعرّفات. رفض صارم للتكرارات وتعريفات المكتبة المجهولة والتقدم خارج
+  0–100 والتعديلات غير الصالحة وتعريفات المراجعات المتعارضة، مع عرض اسم الملف وحجمه قبل التأكيد.
+- **MP-202 — النسخ الاحتياطي والاستعادة:** `lib/backup.ts` يسرد/يقرأ/يحذف اللقطات ويبقي أحدث ثلاث.
+  الإعدادات فيها بطاقة «Local backups» لاستعادة/حذف/حذف الكل، والمنشئ فيه «Draft backups» بالمثل.
+  الاستعادة تتحقق أولاً، تحفظ نسخة أمان من الحالة الحالية، ثم تستبدل، مع تراجع فوري.
+- **MP-204 — التوثيق والبوابة:** أُضيف `npm run verify`، وحُدّث README وARCHITECTURE (كان يصف Nova
+  القديمة) وهذا الملف والتقرير النهائي وتدقيق QA بأرقام حقيقية. تقرير الإغلاق:
+  `docs/phase-2-completion.md`.
+- **MP-205 — QA على جهاز:** نُفّذ ما هو ممكن آلياً: فحص معاينة الإنتاج أعاد HTTP 200 لـ15 مساراً
+  (بما فيها `/copy` و`/dashboard` ومسار 404 داخل التطبيق) وللأصول الثلاثة. بنود الجهاز الحقيقي
+  (TalkBack · 360px البصري · انعكاس RTL المرئي · دقة اللمس · الحافظة الفعلية · التباين على الشاشة ·
+  تقليل الحركة على مستوى النظام) ما زالت `NOT TESTED` في `docs/device-qa-checklist.md`.
+- **إصلاحات ما بعد الفحص:** حجم النسخة الاحتياطية يُحسب UTF-8 بايت بدل عدد المحارف؛ فشل حذف النسخة
+  يعرض رسالة حذف صحيحة بدل «نسخة تالفة»؛ حذف نسخة واحدة أو «حذف الكل» يتطلب تأكيداً، ويعيد عدد ما
+  حُذف فعلاً ليُبلّغ عن الفشل الجزئي بدل ادعاء النجاح.
+- **اختبارات جديدة (30):** `import-hardening` (11) · `storage-recovery` (8، منها StrictMode) ·
+  `backup-restore` (4، منها إلغاء الحذف) · `backup` (5، منها حجم UTF-8 وعدّ الحذف الجزئي) ·
+  اختبار حجم زائد واسم ملف في `analytics-settings` · أربعة اختبارات نسخ مسودات في `builder`
+  (منها إلغاء الحذف).
 
 ### ما أُنجز في Phase 8
 
@@ -172,7 +203,8 @@ Vitest 3.2 + Testing Library + jsdom · ESLint 9 (flat) + jsx-a11y + react-hooks
 ### ما يمكن البناء عليه فوراً
 
 - `AppProviders` (`Theme` + `Motion` + `I18n` + `AppData` + `Toast`) — تستخدمها `main.tsx` والاختبارات معاً.
-- `useAppData` / `useAppActions`: `skills`, `profile`, `savedIds`, `toggleLibrary`, `saveSkill`, `deleteSkill`, `restoreSkill`, `restoreAllSkills`, `replaceData`, `resetData`.
+- `useAppData` / `useAppActions`: `skills`, `profile`, `savedIds`, `saveStatus`, `loadStatus`, `recoveryRaw`, `toggleLibrary`, `saveSkill`, `deleteSkill`, `restoreSkill`, `restoreAllSkills`, `retrySave`, `replaceData`, `resetData`, `dismissLoadWarning`.
+- `lib/backup.ts`: `writeTimestampedBackup` / `listTimestampedBackups` / `readTimestampedBackup` / `deleteTimestampedBackup` / `removeTimestampedBackups` بحد ثلاث لقطات.
 - `lib/rank.ts` و`lib/taxonomy.ts` كمصدر واحد للرتب والفئات والهويات والمستويات.
 - `resolveSkills` / `resolveProfile` / `parseAppData` + `exportAppData` / `validateAppDataImport` — نقل بيانات آمن.
 - `SkillCard`, `SkillDetailModal`, `EditSkillModal`, `DeleteSkillModal`, `Toast`, `Textarea`, `Button variant="danger"`.
@@ -197,27 +229,27 @@ config/  tsconfig + eslint
 docs/    design-system.md · phase-0-audit.md
 public/  favicon · manifest · robots · og-cover
 src/
-  app/      AppShell · Sidebar · Topbar · Brand · navigation.ts · routes.tsx · providers.tsx
+  app/      AppShell · Sidebar · Topbar · StorageBanner · Brand · navigation.ts · routes.tsx · providers.tsx
   components/{ui,layout,sections,dashboard,feedback,motion}
   data/     demo.ts (6 ملفات) · skills.ts (24 مهارة × 12 فئة) · reviews.ts (8 مراجعات تجريبية)
   features/overview/  OverviewPage · SkillCard · RankCard · XpBar · LeaderboardCard · LibraryCard
                       · SkillDetailModal (يشمل المراجعات) · EditSkillModal · DeleteSkillModal
   features/marketplace/  MarketplacePage · filterSkills.ts (تصفية/فرز نقي)
   features/library/      MySkillsPage (Owned/Saved/Vault)
-  features/builder/      BuilderPage · EditorPanel · PreviewPanel · builderStore.ts (دوال نقية + تحقق) · useBuilderWorkspace.ts
+  features/builder/      BuilderPage · EditorPanel · PreviewPanel · builderStore.ts (دوال نقية + تحقق + استرداد) · useBuilderWorkspace.ts (حالة حفظ/تحميل)
   features/community/    CommunityPage · ProfilePage · ReviewList (ReviewList + ReviewComposer) · achievementIcons.ts
   features/analytics/    AnalyticsPage (مؤشرات + ثلاثة رسوم CSS/SVG)
   features/settings/     SettingsPage (مظهر/لغة/حركة + تصدير/استيراد/تصفير)
   hooks/    useI18n · useTheme · useMotion · useLocalStorage · useMediaQuery · useSEO · useDashboard · useCountUp · useDebouncedValue
   layouts/  RootLayout (legacy, unrouted)
-  lib/      i18n · markdown.ts (محلل آمن) · reviews.ts · achievements.ts · analytics.ts · theme · motion · rank.ts · taxonomy.ts · download.ts · content.ts · env.ts · utils.ts
+  lib/      i18n · markdown.ts (محلل آمن) · reviews.ts · achievements.ts · analytics.ts · backup.ts (لقطات/استعادة) · clipboard.ts · download.ts · date.ts · text.ts · theme · motion · rank.ts · taxonomy.ts · content.ts · env.ts · utils.ts
   lib/i18n/ shell/{en,ar}.ts · overview/{en,ar}.ts · marketplace/{en,ar}.ts · library/{en,ar}.ts · builder/{en,ar}.ts · community/{en,ar}.ts · analytics/{en,ar}.ts · settings/{en,ar}.ts
   pages/    PlaceholderPage · NotFoundPage · HomePage/PricingPage/DashboardPage (legacy, unrouted)
   services/ http.ts · dashboard.ts
   store/    appData.ts · AppDataProvider.tsx · keys.ts
   styles/   index.css (توكنز V5 + motion utilities + reduced-motion يدوي)
   types/    domain.ts
-tests/      141 اختباراً: qa · shell · overview · marketplace · library · builder · builder-store · markdown · reviews · community · analytics · workspace-import · analytics-settings · rank · appData · i18n · tabs · star-rating + legacy suites
+tests/      200 اختباراً في 29 ملفاً: qa · shell · overview · marketplace · library · builder · builder-store · builder-backups · markdown · reviews · community · analytics · workspace-import · analytics-settings · import-hardening · storage-recovery · backup · backup-restore · rank · appData · i18n · tabs · star-rating · copy-text · clipboard · date · text + legacy suites
 ```
 
 **البنية المستهدفة لـ V5** (app/features/data/store/types) موثّقة في `docs/phase-0-audit.md §7`.
@@ -245,7 +277,7 @@ tests/      141 اختباراً: qa · shell · overview · marketplace · libr
 | Markdown عبر شجرة توكنات + React nodes، بلا `dangerouslySetInnerHTML` | استحالة حقن HTML/سكربتات؛ HTML الخام يظهر كنص خامل |
 | قائمة سماح للروابط: `http(s)`/`mailto`/`/`/`#` ورفض `//` | منع `javascript:`/`data:`/الروابط البروتوكولية النسبية |
 | استيراد JSON فقط بتحقق صارم واستبدال كامل | توقع واضح، وملف غير صالح لا يمس الحالة الحالية |
-| `maxWorkers: 2` و`testTimeout: 30000` | كتالوج 24 بطاقة ثقيل على هاتف Termux؛ يمنع تقلّب الاختبارات |
+| `maxWorkers: 2` و`testTimeout: 60000` | كتالوج 24 بطاقة ثقيل على هاتف Termux؛ يمنع تقلّب الاختبارات |
 | تحميل الصفحات eager الآن و`lazy` مؤجل لمراحل الصفحات الحقيقية | لا فائدة من تقسيم صفحات نائبة صغيرة؛ يتجنب تعقيد Suspense مبكراً |
 | طبقة `services/` منفصلة | استبدال البيانات الوهمية بـ API دون لمس الواجهة |
 | `manualChunks` وظيفي | vendor مستقر وقابل للتخزين المؤقت |
@@ -357,8 +389,17 @@ tests/      141 اختباراً: qa · shell · overview · marketplace · libr
 - [x] typecheck + lint + 101/101 tests + build + dev smoke (11 مساراً) — كلها خضراء.
 
 **V5 — Phase 8 (Final QA & Report):**
-- [x] `git diff --check` + typecheck + lint + **141/141 tests** + build — كلها خضراء.
+- [x] `git diff --check` + typecheck + lint + **141/141 tests** (وقتها) + build — كلها خضراء.
 - [x] معاينة إنتاجية: 13 مساراً → 200، بما فيها مسار 404 داخل التطبيق.
+
+**V5 — تقوية Phase 2 (MP-200–MP-205):**
+- [x] MP-200: خط أساس مُتحقق (`f668623`) قبل التعديل.
+- [x] MP-201: حالات تحميل/حفظ صريحة + مفاتيح استرداد + شريط عام + إعادة محاولة + كتابة قبل إعلان النجاح.
+- [x] MP-203: حدود 5MB/50/200k/100 وتحقق صارم من الحقول والتكرارات والمراجع.
+- [x] MP-202: أحدث ثلاث لقطات قابلة للاستعادة في الإعدادات والمنشئ مع نسخة أمان وتراجع.
+- [x] MP-204: `npm run verify` + README + ARCHITECTURE + التقرير + تدقيق QA.
+- [x] 31 اختبار تقوية جديداً: **200/200 في 29 ملفاً** + typecheck + lint + contrast + build.
+- [ ] MP-205: QA على جهاز حقيقي (TalkBack · 360px · لمس · حافظة · معاينة إنتاج) — غير متاح هنا.
 - [x] فحص كل مسار: `h1` واحد + اسم وصولي لكل زر/رابط (13/13 عربي وإنجليزي).
 - [x] تدقيق الأزرار: لا معالجات فارغة ولا `href="#"` ولا `alert/confirm`؛ الحذف والتصفير بتأكيد.
 - [x] الاختبارات الجديدة تغطي إعادة التركيب الكامل + حبس تركيز Modal + RTL/LTR + صدق النوائب.
@@ -396,7 +437,7 @@ tests/      141 اختباراً: qa · shell · overview · marketplace · libr
 6. **Tailwind يفحص ملفات Markdown** — يضيف ~1.5KB CSS من أمثلة التوثيق (مقبول؛ `@source` غير موثوق في 4.3.5).
 7. **بيانات V5 ستكون تجريبية بالكامل** حتى يُوصَل backend حقيقي؛ تُعلَّم بوضوح.
 8. **صفحات Nova القديمة ما زالت في الكود** (`HomePage`/`PricingPage`/`DashboardPage`/`RootLayout`) لكنها خارج التوجيه؛ تبقى اختباراتها خضراء حتى إزالتها في مرحلة لاحقة.
-9. **الاختبارات لا تستخدم Data Router** — قيد jsdom/Node 24 موثّق أعلاه؛ أي اختبار جديد يستخدم `renderApp` من `tests/test-utils.tsx`. تُشغَّل التفاعلات بـ `userEvent.setup({ delay: null })` و`testTimeout: 30000` و`maxWorkers: 2` لأن بيئة الهاتف بطيئة.
+9. **الاختبارات لا تستخدم Data Router** — قيد jsdom/Node 24 موثّق أعلاه؛ أي اختبار جديد يستخدم `renderApp` من `tests/test-utils.tsx`. تُشغَّل التفاعلات بـ `userEvent.setup({ delay: null })` و`testTimeout: 60000` و`maxWorkers: 2` لأن بيئة الهاتف بطيئة.
 10. **إحصاء الخطة في `PlaceholderPage` = 8/8**؛ Notifications/Help خارج المراحل الثماني ولا تحمل رقم مرحلة (شارة `Planned`).
 11. **مؤلف المهارة**: يُبحث عنه عبر `findProfile(authorId)`؛ مهارات المنشئ المنشورة محلياً تستخدم ملف المستخدم الحالي (`hakim`) لذا لا تظهر كـ «مؤلف مجهول».
 12. **حذف المهارات تجريبي محلي** — override في `localStorage` وليس حذفاً من مصدر البيانات؛ مناسب الآن، ويُستبدل عند وجود backend.

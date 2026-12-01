@@ -15,7 +15,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "audit:contrast": "node scripts/audit-contrast.mjs"
+    "audit:contrast": "node scripts/audit-contrast.mjs",
+    "verify": "npm run typecheck && npm run lint && npm test && npm run audit:contrast && npm run build"
   },
   "dependencies": {
     "lucide-react": "^1.73.0",

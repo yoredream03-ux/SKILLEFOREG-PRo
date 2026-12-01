@@ -26,9 +26,10 @@ import {
   type WeeklyPoint,
 } from '@/lib/analytics'
 import { formatDateShort, formatMonthDay, formatNumber } from '@/lib/i18n'
-import { allReviews, averageRating } from '@/lib/reviews'
+import { averageRating } from '@/lib/reviews'
 import { categoryMeta } from '@/lib/taxonomy'
 import { cn } from '@/lib/utils'
+import { resolveLocalReviews, resolveReviews } from '@/store/appData'
 import { useAppData } from '@/store/AppDataProvider'
 import type { Locale } from '@/lib/i18n'
 
@@ -154,9 +155,9 @@ export function AnalyticsPage() {
   const published = skills.filter((skill) => skill.authorId === profile.id)
   const savedSkills = skills.filter((skill) => savedIds.has(skill.id))
   const favoriteSkills = skills.filter((skill) => favoriteIds.has(skill.id))
-  const reviews = allReviews(data.reviews)
+  const reviews = resolveReviews(data)
   const average = averageRating(reviews)
-  const localReviews = data.reviews
+  const localReviews = resolveLocalReviews(data)
   const weekly = weeklyReviewCounts(localReviews)
   const weeklyTotal = weekly.reduce((sum, point) => sum + point.count, 0)
   const histogram = ratingHistogram(reviews)

@@ -6,6 +6,12 @@ export const builderAr: Record<BuilderKey, string> = {
   'builder.subtitle': 'بيئة محلية لملف SKILL.md: مجلدات ومحرر ومعاينة آمنة واستيراد/تصدير.',
   'builder.demoNote': 'مساحة تجريبية — المسودات والمهارات المحفوظة تبقى في هذا المتصفح. لا يُرفع أي شيء.',
   'builder.local': 'مساحة محلية',
+  'builder.autosave.error': 'فشل الحفظ التلقائي',
+  'builder.autosave.errorBody':
+    'أحدث تعديلاتك موجودة في هذه النافذة فقط. حرّر مساحة المتصفح أو صدّر نسخة احتياطية ثم أعد المحاولة.',
+  'builder.autosave.retry': 'إعادة محاولة الحفظ',
+  'builder.autosave.retried': 'تم حفظ المسودة محلياً.',
+  'builder.autosave.retryFailed': 'تعذّر الحفظ. صدّر مساحة العمل لتجنب فقدان التعديلات.',
 
   'builder.explorer.title': 'المستكشف',
   'builder.explorer.search': 'ابحث في الملفات',
@@ -106,9 +112,55 @@ export const builderAr: Record<BuilderKey, string> = {
   'builder.import': 'استيراد',
   'builder.export': 'تصدير',
   'builder.import.invalid': 'هذا الملف ليس مساحة عمل صالحة للمنشئ.',
+  'builder.import.tooLarge': 'حجم الملف أكبر من حد استيراد المنشئ 5 ميغابايت.',
+  'builder.import.file': 'الملف: {name} ({size})',
   'builder.import.success': 'تم استيراد مساحة العمل — {count} مهارات.',
+  'builder.import.confirmTitle': 'استبدال مساحة عمل المنشئ؟',
+  'builder.import.confirmBody':
+    'راجع المسودات القادمة قبل أن تستبدل مساحة العمل الحالية. تُحفظ نسخة احتياطية محلية أولاً.',
+  'builder.import.confirmSummary': 'القادم: {skills} مهارة، {files} ملفاً.',
+  'builder.import.confirmHint': 'تُحفظ مسوداتك الحالية محلياً. يمكنك التراجع فوراً بعد الاستيراد.',
+  'builder.import.confirm': 'استبدال المساحة',
+  'builder.import.cancel': 'إلغاء',
+  'builder.import.backupFailed': 'تعذّر إنشاء نسخة احتياطية آمنة. أُلغي الاستيراد وبقيت مسوداتك كما هي.',
+  'builder.import.saveFailed':
+    'تعذّر حفظ مساحة العمل المستوردة. مسوداتك الحالية لم تتغير؛ حرّر مساحة التخزين ثم أعد المحاولة.',
+  'builder.recovery.title': 'تعذّر تحميل المسودات المحفوظة',
+  'builder.recovery.body':
+    'تم الاحتفاظ بالمسودات الأصلية كنسخة استرداد. صدّرها قبل التعديل، أو أغلق التنبيه لمتابعة مساحة العمل الافتراضية.',
+  'builder.recovery.export': 'تصدير نسخة الاسترداد',
+  'builder.recovery.dismiss': 'إغلاق',
   'builder.export.success': 'تم تنزيل مساحة العمل بصيغة JSON.',
   'builder.export.failed': 'التنزيل غير متاح في هذا المتصفح.',
+
+  'builder.backups.title': 'نسخ المسودات الاحتياطية',
+  'builder.backups.body':
+    'كل استيراد مؤكد يحفظ المسودات السابقة أولاً. استعد أي نسخة من أحدث ثلاث دون الاعتماد على رسالة التراجع.',
+  'builder.backups.empty': 'لا توجد نسخ للمسودات بعد. استورد مساحة عمل لإنشاء واحدة.',
+  'builder.backups.restore': 'استعادة',
+  'builder.backups.delete': 'حذف',
+  'builder.backups.deleteAll': 'حذف كل النسخ',
+  'builder.backups.restoreTitle': 'استعادة هذه المسودات؟',
+  'builder.backups.restoreBody':
+    'تُحفظ المسودات الحالية أولاً، ثم تُستبدل بالنسخة المحددة.',
+  'builder.backups.restoreHint':
+    'تُستعاد فقط مساحات عمل المنشئ الصالحة. يمكنك التراجع فوراً بعد الاستعادة.',
+  'builder.backups.restoreConfirm': 'استعادة المسودات',
+  'builder.backups.restoreSuccess': 'تم استعادة المسودات — {count} مهارات.',
+  'builder.backups.restoreInvalid': 'نسخة المسودات تالفة ولم تُستعد.',
+  'builder.backups.deleted': 'تم حذف نسخة المسودات.',
+  'builder.backups.deletedAll': 'تم حذف كل نسخ المسودات.',
+  'builder.backups.deleteFailed': 'تعذّر حذف نسخة المسودات من هذا المتصفح.',
+  'builder.backups.deleteAllFailed': 'تعذّر حذف كل نسخ المسودات من هذا المتصفح.',
+  'builder.backups.deleteTitle': 'حذف نسخة المسودات هذه؟',
+  'builder.backups.deleteBody':
+    'ستُزال هذه اللقطة من هذا المتصفح. مسوداتك الحالية لن تتأثر.',
+  'builder.backups.deleteAllTitle': 'حذف كل نسخ المسودات؟',
+  'builder.backups.deleteAllBody':
+    'ستُزال كل لقطات المسودات المحفوظة. مسوداتك الحالية لن تتأثر.',
+  'builder.backups.deleteConfirm': 'حذف النسخة',
+  'builder.backups.deleteAllConfirm': 'حذف الكل',
+  'builder.backups.count': 'ستُزال {count} لقطات.',
   'builder.markdown.exported': 'تم تصدير «{name}» بصيغة Markdown.',
 
   'builder.toast.newSkill': 'تم إنشاء «{name}».',

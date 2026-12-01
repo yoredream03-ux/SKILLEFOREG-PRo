@@ -1,4 +1,14 @@
-import { Download, HardDrive, Languages, Palette, RotateCcw, Sparkles, Upload } from 'lucide-react'
+import {
+  Download,
+  HardDrive,
+  History,
+  Languages,
+  Palette,
+  RotateCcw,
+  Sparkles,
+  Trash2,
+  Upload,
+} from 'lucide-react'
 import { useRef, useState, type ChangeEvent } from 'react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -10,15 +20,32 @@ import { useI18n } from '@/hooks/useI18n'
 import { useMotion } from '@/hooks/useMotion'
 import { useSEO } from '@/hooks/useSEO'
 import { useTheme } from '@/hooks/useTheme'
+import {
+  deleteTimestampedBackup,
+  listTimestampedBackups,
+  readTimestampedBackup,
+  removeTimestampedBackups,
+  type TimestampedBackup,
+} from '@/lib/backup'
 import { downloadTextFile } from '@/lib/download'
-import type { Locale, TranslationKey } from '@/lib/i18n'
+import { formatDateShort, formatTime, type Locale, type TranslationKey } from '@/lib/i18n'
 import type { MotionPreference } from '@/lib/motion/context'
 import type { ThemePreference } from '@/lib/theme/context'
-import { BUILDER_KEY } from '@/features/builder/builderStore'
 import {
+  BUILDER_BACKUP_PREFIX,
+  BUILDER_KEY,
+  BUILDER_RECOVERY_KEY,
+} from '@/features/builder/builderStore'
+import {
+  APP_DATA_BACKUP_PREFIX,
   APP_DATA_KEY,
+  APP_DATA_RECOVERY_KEY,
+  MAX_IMPORT_BYTES,
+  backupAppData,
   exportAppData,
+  resolveLocalReviews,
   validateAppDataImport,
+  type AppData,
   type AppDataImportError,
 } from '@/store/appData'
 import { useAppActions, useAppData } from '@/store/AppDataProvider'
@@ -28,7 +55,15 @@ const IMPORT_ERROR_KEYS: Record<AppDataImportError, TranslationKey> = {
   json: 'settings.data.importErrors.json',
   version: 'settings.data.importErrors.version',
   shape: 'settings.data.importErrors.shape',
+  size: 'settings.data.importErrors.size',
+  limits: 'settings.data.importErrors.limits',
 } as const
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
 
 function readFileText(file: File): Promise<string> {
   if (typeof file.text === 'function') return file.text()
@@ -49,7 +84,21 @@ export function SettingsPage() {
   const showToast = useToast()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [importing, setImporting] = useState(false)
+  const [pendingImport, setPendingImport] = useState<AppData | null>(null)
+  const [pendingFile, setPendingFile] = useState<{ name: string; size: number } | null>(null)
   const [resetOpen, setResetOpen] = useState(false)
+  const [restoreTarget, setRestoreTarget] = useState<TimestampedBackup | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<TimestampedBackup | null>(null)
+  const [deleteAllOpen, setDeleteAllOpen] = useState(false)
+  const [backups, setBackups] = useState<TimestampedBackup[]>(() =>
+    typeof window === 'undefined'
+      ? []
+      : listTimestampedBackups(window.localStorage, APP_DATA_BACKUP_PREFIX),
+  )
+
+  function refreshBackups() {
+    setBackups(listTimestampedBackups(window.localStorage, APP_DATA_BACKUP_PREFIX))
+  }
 
   useSEO({ title: `${t('settings.eyebrow')} — SkillForge OS`, description: t('settings.subtitle') })
 
@@ -72,6 +121,11 @@ export function SettingsPage() {
     event.target.value = ''
     if (!file) return
 
+    if (file.size > MAX_IMPORT_BYTES) {
+      showToast({ message: t('settings.data.importErrors.size'), tone: 'danger' })
+      return
+    }
+
     setImporting(true)
     try {
       const result = validateAppDataImport(await readFileText(file))
@@ -83,14 +137,8 @@ export function SettingsPage() {
         return
       }
 
-      replaceData(result.data)
-      showToast({
-        message: t('settings.data.importSuccess', {
-          saved: result.data.library.saved.length,
-          reviews: result.data.reviews.length,
-        }),
-        tone: 'success',
-      })
+      setPendingImport(result.data)
+      setPendingFile({ name: file.name, size: file.size })
     } catch {
       showToast({ message: t('settings.data.importErrors.json'), tone: 'danger' })
     } finally {
@@ -98,15 +146,128 @@ export function SettingsPage() {
     }
   }
 
+  function handleConfirmImport() {
+    if (!pendingImport) return
+
+    const previous = data
+    if (!backupAppData(window.localStorage, previous)) {
+      showToast({ message: t('settings.data.backupFailed'), tone: 'danger' })
+      return
+    }
+
+    if (!replaceData(pendingImport)) {
+      showToast({ message: t('settings.data.saveFailed'), tone: 'danger' })
+      return
+    }
+
+    setPendingImport(null)
+    setPendingFile(null)
+    refreshBackups()
+    showToast({
+      message: t('settings.data.importSuccess', {
+        saved: pendingImport.library.saved.length,
+        reviews: pendingImport.reviews.length,
+      }),
+      tone: 'success',
+      actionLabel: t('common.undo'),
+      onAction: () => {
+        if (!replaceData(previous)) {
+          showToast({ message: t('settings.data.saveFailed'), tone: 'danger' })
+        }
+      },
+    })
+  }
+
   function handleReset() {
-    resetData()
+    if (!resetData()) {
+      showToast({ message: t('settings.data.saveFailed'), tone: 'danger' })
+      return
+    }
+
     try {
       window.localStorage.removeItem(BUILDER_KEY)
+      // A reset is expected to leave no recoverable copies of the old data.
+      window.localStorage.removeItem(APP_DATA_RECOVERY_KEY)
+      window.localStorage.removeItem(BUILDER_RECOVERY_KEY)
+      removeTimestampedBackups(window.localStorage, APP_DATA_BACKUP_PREFIX)
+      removeTimestampedBackups(window.localStorage, BUILDER_BACKUP_PREFIX)
     } catch {
       /* private mode: nothing else to clear */
     }
     setResetOpen(false)
+    refreshBackups()
     showToast({ message: t('settings.data.resetDone'), tone: 'success' })
+  }
+
+  function handleConfirmRestore() {
+    if (!restoreTarget) return
+
+    const raw = readTimestampedBackup(window.localStorage, restoreTarget.key)
+    if (!raw) {
+      setRestoreTarget(null)
+      refreshBackups()
+      showToast({ message: t('settings.data.restoreFailed'), tone: 'danger' })
+      return
+    }
+
+    const result = validateAppDataImport(raw)
+    if (!result.ok) {
+      setRestoreTarget(null)
+      refreshBackups()
+      showToast({ message: t('settings.data.restoreInvalid'), tone: 'danger' })
+      return
+    }
+
+    const previous = data
+    if (!backupAppData(window.localStorage, previous)) {
+      showToast({ message: t('settings.data.backupFailed'), tone: 'danger' })
+      return
+    }
+
+    if (!replaceData(result.data)) {
+      showToast({ message: t('settings.data.saveFailed'), tone: 'danger' })
+      return
+    }
+
+    setRestoreTarget(null)
+    refreshBackups()
+    showToast({
+      message: t('settings.data.restoreSuccess'),
+      tone: 'success',
+      actionLabel: t('common.undo'),
+      onAction: () => {
+        if (!replaceData(previous)) {
+          showToast({ message: t('settings.data.saveFailed'), tone: 'danger' })
+        }
+      },
+    })
+  }
+
+  function handleConfirmDeleteBackup() {
+    if (!deleteTarget) return
+    if (!deleteTimestampedBackup(window.localStorage, deleteTarget.key)) {
+      setDeleteTarget(null)
+      refreshBackups()
+      showToast({ message: t('settings.data.deleteFailed'), tone: 'danger' })
+      return
+    }
+    setDeleteTarget(null)
+    refreshBackups()
+    showToast({ message: t('settings.data.backupDeleted'), tone: 'info' })
+  }
+
+  function handleConfirmDeleteAllBackups() {
+    const expected = backups.length
+    const removed = removeTimestampedBackups(window.localStorage, APP_DATA_BACKUP_PREFIX)
+    setDeleteAllOpen(false)
+    refreshBackups()
+    const complete = expected > 0 && removed === expected
+    showToast({
+      message: complete
+        ? t('settings.data.backupsDeleted')
+        : t('settings.data.deleteAllFailed'),
+      tone: complete ? 'info' : 'danger',
+    })
   }
 
   return (
@@ -248,7 +409,7 @@ export function SettingsPage() {
             {t('analytics.metric.saved')}: {skills.filter((skill) => savedIds.has(skill.id)).length}
           </Badge>
           <Badge tone="neutral">
-            {t('community.reviews.title')}: {data.reviews.length}
+            {t('community.reviews.title')}: {resolveLocalReviews(data).length}
           </Badge>
           <Badge tone="neutral">
             {t('analytics.metric.published')}: {data.localSkills.length}
@@ -261,6 +422,199 @@ export function SettingsPage() {
           {t('settings.localNote')}
         </p>
       </Card>
+
+      <Card className="flex flex-col gap-3 p-5">
+        <div className="flex items-center gap-2">
+          <History className="size-4 text-secondary" aria-hidden="true" />
+          <h2 className="text-sm font-bold text-foreground">{t('settings.backups.title')}</h2>
+        </div>
+        <p className="text-[11px] leading-relaxed text-muted">{t('settings.backups.body')}</p>
+
+        {backups.length === 0 ? (
+          <p className="rounded-xl border border-border-subtle bg-surface-muted/30 p-3 text-[11px] text-muted">
+            {t('settings.backups.empty')}
+          </p>
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {backups.map((entry) => (
+              <li
+                key={entry.key}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border-subtle bg-surface-muted/30 p-3"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-foreground">
+                    {formatDateShort(locale, new Date(entry.timestamp).toISOString(), '—')} ·{' '}
+                    {formatTime(locale, new Date(entry.timestamp))}
+                  </p>
+                  <p className="text-[10px] text-muted">{formatBytes(entry.bytes)}</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setRestoreTarget(entry)}
+                  >
+                    {t('settings.backups.restore')}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setDeleteTarget(entry)}
+                  >
+                    <Trash2 className="size-4" aria-hidden="true" />
+                    {t('settings.backups.delete')}
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {backups.length > 0 ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setDeleteAllOpen(true)}
+            className="w-fit"
+          >
+            {t('settings.backups.deleteAll')}
+          </Button>
+        ) : null}
+      </Card>
+
+      <Modal
+        open={pendingImport !== null}
+        onClose={() => {
+          setPendingImport(null)
+          setPendingFile(null)
+        }}
+        title={t('settings.data.importConfirmTitle')}
+        description={t('settings.data.importConfirmBody')}
+        size="sm"
+        closeLabel={t('common.close')}
+        footer={
+          <>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setPendingImport(null)
+                setPendingFile(null)
+              }}
+            >
+              {t('settings.data.importCancel')}
+            </Button>
+            <Button size="sm" onClick={handleConfirmImport}>
+              {t('settings.data.importConfirm')}
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-2 text-sm text-muted">
+          <p className="font-semibold text-foreground">
+            {t('settings.data.importConfirmSummary', {
+              saved: pendingImport?.library.saved.length ?? 0,
+              skills: pendingImport?.localSkills.length ?? 0,
+              reviews: pendingImport?.reviews.length ?? 0,
+            })}
+          </p>
+          {pendingFile ? (
+            <p className="text-[11px] leading-relaxed">
+              {t('settings.data.importFile', {
+                name: pendingFile.name,
+                size: formatBytes(pendingFile.size),
+              })}
+            </p>
+          ) : null}
+          <p className="text-[11px] leading-relaxed">{t('settings.data.importConfirmHint')}</p>
+        </div>
+      </Modal>
+
+      <Modal
+        open={restoreTarget !== null}
+        onClose={() => setRestoreTarget(null)}
+        title={t('settings.backups.restoreTitle')}
+        description={t('settings.backups.restoreBody')}
+        size="sm"
+        closeLabel={t('common.close')}
+        footer={
+          <>
+            <Button variant="secondary" size="sm" onClick={() => setRestoreTarget(null)}>
+              {t('settings.data.importCancel')}
+            </Button>
+            <Button size="sm" onClick={handleConfirmRestore}>
+              {t('settings.backups.restoreConfirm')}
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-2 text-sm text-muted">
+          {restoreTarget ? (
+            <p className="font-semibold text-foreground">
+              {formatDateShort(
+                locale,
+                new Date(restoreTarget.timestamp).toISOString(),
+                '—',
+              )}{' '}
+              · {formatTime(locale, new Date(restoreTarget.timestamp))} ·{' '}
+              {formatBytes(restoreTarget.bytes)}
+            </p>
+          ) : null}
+          <p className="text-[11px] leading-relaxed">{t('settings.backups.restoreHint')}</p>
+        </div>
+      </Modal>
+
+      <Modal
+        open={deleteTarget !== null}
+        onClose={() => setDeleteTarget(null)}
+        title={t('settings.backups.deleteTitle')}
+        description={t('settings.backups.deleteBody')}
+        size="sm"
+        closeLabel={t('common.close')}
+        footer={
+          <>
+            <Button variant="secondary" size="sm" onClick={() => setDeleteTarget(null)}>
+              {t('settings.data.importCancel')}
+            </Button>
+            <Button variant="danger" size="sm" onClick={handleConfirmDeleteBackup}>
+              <Trash2 className="size-4" aria-hidden="true" />
+              {t('settings.backups.deleteConfirm')}
+            </Button>
+          </>
+        }
+      >
+        {deleteTarget ? (
+          <p className="text-sm font-semibold text-foreground">
+            {formatDateShort(locale, new Date(deleteTarget.timestamp).toISOString(), '—')} ·{' '}
+            {formatTime(locale, new Date(deleteTarget.timestamp))} ·{' '}
+            {formatBytes(deleteTarget.bytes)}
+          </p>
+        ) : null}
+      </Modal>
+
+      <Modal
+        open={deleteAllOpen}
+        onClose={() => setDeleteAllOpen(false)}
+        title={t('settings.backups.deleteAllTitle')}
+        description={t('settings.backups.deleteAllBody')}
+        size="sm"
+        closeLabel={t('common.close')}
+        footer={
+          <>
+            <Button variant="secondary" size="sm" onClick={() => setDeleteAllOpen(false)}>
+              {t('settings.data.importCancel')}
+            </Button>
+            <Button variant="danger" size="sm" onClick={handleConfirmDeleteAllBackups}>
+              <Trash2 className="size-4" aria-hidden="true" />
+              {t('settings.backups.deleteAllConfirm')}
+            </Button>
+          </>
+        }
+      >
+        <p className="text-sm text-muted">
+          {t('settings.backups.count', { count: backups.length })}
+        </p>
+      </Modal>
 
       <Modal
         open={resetOpen}

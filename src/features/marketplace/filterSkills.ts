@@ -1,3 +1,4 @@
+import { parseIsoDate } from '@/lib/date'
 import type { CategoryId, Skill } from '@/types/domain'
 
 export type MarketplaceTab = 'all' | 'featured' | 'trending' | 'vault'
@@ -52,8 +53,7 @@ export function filterSkills(
 }
 
 function timestamp(skill: Skill): number {
-  const parsed = Date.parse(`${skill.updatedAt}T00:00:00`)
-  return Number.isFinite(parsed) ? parsed : 0
+  return parseIsoDate(skill.updatedAt)?.getTime() ?? 0
 }
 
 /** Stable sorting with explicit tie-breakers so results never jump around. */

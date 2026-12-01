@@ -1,4 +1,5 @@
 import {
+  AlertTriangle,
   Code2,
   Copy,
   Download,
@@ -6,6 +7,7 @@ import {
   FileText,
   Folder,
   FolderOpen,
+  History,
   Lock,
   MoreHorizontal,
   Plus,
@@ -15,16 +17,28 @@ import {
 import { useId, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
+import { Card } from '@/components/ui/Card'
 import { Dropdown } from '@/components/ui/Dropdown'
 import { Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
 import { useToast } from '@/components/ui/Toast'
 import { useI18n } from '@/hooks/useI18n'
 import { useSEO } from '@/hooks/useSEO'
+import {
+  deleteTimestampedBackup,
+  listTimestampedBackups,
+  readTimestampedBackup,
+  removeTimestampedBackups,
+  type TimestampedBackup,
+} from '@/lib/backup'
 import { downloadTextFile } from '@/lib/download'
+import { formatDateShort, formatTime } from '@/lib/i18n'
 import { useAppActions, useAppData } from '@/store/AppDataProvider'
 import {
+  BUILDER_BACKUP_PREFIX,
+  MAX_BUILDER_IMPORT_BYTES,
   SKILL_FILE,
+  backupBuilderWorkspace,
   builderSkillToSkill,
   createFile,
   createSkill,
@@ -75,6 +89,12 @@ function readFileText(file: File): Promise<string> {
     reader.onerror = () => reject(new Error('read-failed'))
     reader.readAsText(file)
   })
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
 interface ExplorerPanelProps {
@@ -364,11 +384,36 @@ export function BuilderPage() {
   const { skills, profile } = useAppData()
   const { publishLocalSkill, removeLocalSkill } = useAppActions()
   const showToast = useToast()
-  const { workspace, activeSkill, activeFile, setWorkspace } = useBuilderWorkspace()
+  const {
+    workspace,
+    activeSkill,
+    activeFile,
+    saveStatus,
+    loadStatus,
+    recoveryRaw,
+    setWorkspace,
+    replaceWorkspace,
+    retrySave,
+    dismissLoadWarning,
+  } = useBuilderWorkspace()
   const importRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
   const [nameDialog, setNameDialog] = useState<NameDialogState | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null)
+  const [pendingImport, setPendingImport] = useState<BuilderWorkspace | null>(null)
+  const [pendingFile, setPendingFile] = useState<{ name: string; size: number } | null>(null)
+  const [restoreTarget, setRestoreTarget] = useState<TimestampedBackup | null>(null)
+  const [backupDeleteTarget, setBackupDeleteTarget] = useState<TimestampedBackup | null>(null)
+  const [deleteAllBackupsOpen, setDeleteAllBackupsOpen] = useState(false)
+  const [backups, setBackups] = useState<TimestampedBackup[]>(() =>
+    typeof window === 'undefined'
+      ? []
+      : listTimestampedBackups(window.localStorage, BUILDER_BACKUP_PREFIX),
+  )
+
+  function refreshBackups() {
+    setBackups(listTimestampedBackups(window.localStorage, BUILDER_BACKUP_PREFIX))
+  }
 
   useSEO({
     title: `${t('builder.eyebrow')} — SkillForge OS`,
@@ -519,6 +564,11 @@ export function BuilderPage() {
     event.target.value = ''
     if (!file) return
 
+    if (file.size > MAX_BUILDER_IMPORT_BYTES) {
+      notify(t('builder.import.tooLarge'), 'danger')
+      return
+    }
+
     let raw = ''
     try {
       raw = await readFileText(file)
@@ -533,8 +583,99 @@ export function BuilderPage() {
       return
     }
 
-    setWorkspace(() => parsed)
-    notify(t('builder.import.success', { count: parsed.skills.length }))
+    setPendingImport(parsed)
+    setPendingFile({ name: file.name, size: file.size })
+  }
+
+  function handleConfirmImport() {
+    if (!pendingImport) return
+
+    const previous = workspace
+    if (!backupBuilderWorkspace(window.localStorage, previous)) {
+      notify(t('builder.import.backupFailed'), 'danger')
+      return
+    }
+
+    if (!replaceWorkspace(pendingImport)) {
+      notify(t('builder.import.saveFailed'), 'danger')
+      return
+    }
+
+    setPendingImport(null)
+    setPendingFile(null)
+    refreshBackups()
+    showToast({
+      message: t('builder.import.success', { count: pendingImport.skills.length }),
+      tone: 'success',
+      actionLabel: t('common.undo'),
+      onAction: () => {
+        if (!replaceWorkspace(previous)) {
+          notify(t('builder.import.saveFailed'), 'danger')
+        }
+      },
+    })
+  }
+
+  function handleConfirmRestore() {
+    if (!restoreTarget) return
+
+    const raw = readTimestampedBackup(window.localStorage, restoreTarget.key)
+    const parsed = raw ? parseBuilderWorkspace(raw) : null
+    if (!parsed) {
+      setRestoreTarget(null)
+      refreshBackups()
+      notify(t('builder.backups.restoreInvalid'), 'danger')
+      return
+    }
+
+    const previous = workspace
+    if (!backupBuilderWorkspace(window.localStorage, previous)) {
+      notify(t('builder.import.backupFailed'), 'danger')
+      return
+    }
+
+    if (!replaceWorkspace(parsed)) {
+      notify(t('builder.import.saveFailed'), 'danger')
+      return
+    }
+
+    setRestoreTarget(null)
+    refreshBackups()
+    showToast({
+      message: t('builder.backups.restoreSuccess', { count: parsed.skills.length }),
+      tone: 'success',
+      actionLabel: t('common.undo'),
+      onAction: () => {
+        if (!replaceWorkspace(previous)) {
+          notify(t('builder.import.saveFailed'), 'danger')
+        }
+      },
+    })
+  }
+
+  function handleConfirmDeleteBackup() {
+    if (!backupDeleteTarget) return
+    if (!deleteTimestampedBackup(window.localStorage, backupDeleteTarget.key)) {
+      setBackupDeleteTarget(null)
+      refreshBackups()
+      notify(t('builder.backups.deleteFailed'), 'danger')
+      return
+    }
+    setBackupDeleteTarget(null)
+    refreshBackups()
+    notify(t('builder.backups.deleted'), 'info')
+  }
+
+  function handleConfirmDeleteAllBackups() {
+    const expected = backups.length
+    const removed = removeTimestampedBackups(window.localStorage, BUILDER_BACKUP_PREFIX)
+    setDeleteAllBackupsOpen(false)
+    refreshBackups()
+    const complete = expected > 0 && removed === expected
+    notify(
+      complete ? t('builder.backups.deletedAll') : t('builder.backups.deleteAllFailed'),
+      complete ? 'info' : 'danger',
+    )
   }
 
   function handleExportMarkdown() {
@@ -652,6 +793,77 @@ export function BuilderPage() {
         </p>
       </header>
 
+      {saveStatus === 'error' ? (
+        <div
+          role="alert"
+          className="flex flex-col gap-3 rounded-xl border border-danger/40 bg-danger/10 p-3 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="mt-0.5 size-5 shrink-0 text-danger" aria-hidden="true" />
+            <div>
+              <p className="text-sm font-bold text-foreground">{t('builder.autosave.error')}</p>
+              <p className="text-[11px] leading-relaxed text-muted">
+                {t('builder.autosave.errorBody')}
+              </p>
+            </div>
+          </div>
+          <Button
+            variant="secondary"
+            size="sm"
+            className="w-fit shrink-0"
+            onClick={() => {
+              if (retrySave()) {
+                notify(t('builder.autosave.retried'))
+              } else {
+                notify(t('builder.autosave.retryFailed'), 'danger')
+              }
+            }}
+          >
+            {t('builder.autosave.retry')}
+          </Button>
+        </div>
+      ) : null}
+
+      {(loadStatus === 'corrupt' || loadStatus === 'version') && recoveryRaw ? (
+        <div
+          role="alert"
+          className="flex flex-col gap-3 rounded-xl border border-warning/40 bg-warning/10 p-3 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden="true" />
+            <div>
+              <p className="text-sm font-bold text-foreground">{t('builder.recovery.title')}</p>
+              <p className="text-[11px] leading-relaxed text-muted">
+                {t('builder.recovery.body')}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                const ok = downloadTextFile(
+                  `skillforge-builder-recovery-${new Date().toISOString().slice(0, 10)}.json`,
+                  recoveryRaw,
+                  'application/json;charset=utf-8',
+                )
+                notify(
+                  ok ? t('builder.export.success') : t('builder.export.failed'),
+                  ok ? 'success' : 'danger',
+                )
+              }}
+            >
+              <Download className="size-4" aria-hidden="true" />
+              {t('builder.recovery.export')}
+            </Button>
+            <Button variant="ghost" size="sm" onClick={dismissLoadWarning}>
+              {t('builder.recovery.dismiss')}
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[17rem_minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
         <ExplorerPanel
           workspace={workspace}
@@ -685,6 +897,65 @@ export function BuilderPage() {
         <PreviewPanel skill={activeSkill} file={activeFile} />
       </div>
 
+      <Card className="flex flex-col gap-3 p-5">
+        <div className="flex items-center gap-2">
+          <History className="size-4 text-secondary" aria-hidden="true" />
+          <h2 className="text-sm font-bold text-foreground">{t('builder.backups.title')}</h2>
+        </div>
+        <p className="text-[11px] leading-relaxed text-muted">{t('builder.backups.body')}</p>
+
+        {backups.length === 0 ? (
+          <p className="rounded-xl border border-border-subtle bg-surface-muted/30 p-3 text-[11px] text-muted">
+            {t('builder.backups.empty')}
+          </p>
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {backups.map((entry) => (
+              <li
+                key={entry.key}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border-subtle bg-surface-muted/30 p-3"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-foreground">
+                    {formatDateShort(locale, new Date(entry.timestamp).toISOString(), '—')} ·{' '}
+                    {formatTime(locale, new Date(entry.timestamp))}
+                  </p>
+                  <p className="text-[10px] text-muted">{formatBytes(entry.bytes)}</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setRestoreTarget(entry)}
+                  >
+                    {t('builder.backups.restore')}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setBackupDeleteTarget(entry)}
+                  >
+                    <Trash2 className="size-4" aria-hidden="true" />
+                    {t('builder.backups.delete')}
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {backups.length > 0 ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setDeleteAllBackupsOpen(true)}
+            className="w-fit"
+          >
+            {t('builder.backups.deleteAll')}
+          </Button>
+        ) : null}
+      </Card>
+
       {nameDialog && dialogCopy ? (
         <NameDialog
           open
@@ -705,6 +976,148 @@ export function BuilderPage() {
         onCancel={() => setDeleteTarget(null)}
         onConfirm={handleConfirmDelete}
       />
+
+      <Modal
+        open={pendingImport !== null}
+        onClose={() => {
+          setPendingImport(null)
+          setPendingFile(null)
+        }}
+        title={t('builder.import.confirmTitle')}
+        description={t('builder.import.confirmBody')}
+        size="sm"
+        closeLabel={t('common.close')}
+        footer={
+          <>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setPendingImport(null)
+                setPendingFile(null)
+              }}
+            >
+              {t('builder.import.cancel')}
+            </Button>
+            <Button size="sm" onClick={handleConfirmImport}>
+              {t('builder.import.confirm')}
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-2 text-sm text-muted">
+          <p className="font-semibold text-foreground">
+            {t('builder.import.confirmSummary', {
+              skills: pendingImport?.skills.length ?? 0,
+              files:
+                pendingImport?.skills.reduce((sum, skill) => sum + skill.files.length, 0) ?? 0,
+            })}
+          </p>
+          {pendingFile ? (
+            <p className="text-[11px] leading-relaxed">
+              {t('builder.import.file', {
+                name: pendingFile.name,
+                size: formatBytes(pendingFile.size),
+              })}
+            </p>
+          ) : null}
+          <p className="text-[11px] leading-relaxed">{t('builder.import.confirmHint')}</p>
+        </div>
+      </Modal>
+
+      <Modal
+        open={restoreTarget !== null}
+        onClose={() => setRestoreTarget(null)}
+        title={t('builder.backups.restoreTitle')}
+        description={t('builder.backups.restoreBody')}
+        size="sm"
+        closeLabel={t('common.close')}
+        footer={
+          <>
+            <Button variant="secondary" size="sm" onClick={() => setRestoreTarget(null)}>
+              {t('builder.import.cancel')}
+            </Button>
+            <Button size="sm" onClick={handleConfirmRestore}>
+              {t('builder.backups.restoreConfirm')}
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-2 text-sm text-muted">
+          {restoreTarget ? (
+            <p className="font-semibold text-foreground">
+              {formatDateShort(locale, new Date(restoreTarget.timestamp).toISOString(), '—')}{' '}
+              · {formatTime(locale, new Date(restoreTarget.timestamp))} ·{' '}
+              {formatBytes(restoreTarget.bytes)}
+            </p>
+          ) : null}
+          <p className="text-[11px] leading-relaxed">{t('builder.backups.restoreHint')}</p>
+        </div>
+      </Modal>
+
+      <Modal
+        open={backupDeleteTarget !== null}
+        onClose={() => setBackupDeleteTarget(null)}
+        title={t('builder.backups.deleteTitle')}
+        description={t('builder.backups.deleteBody')}
+        size="sm"
+        closeLabel={t('common.close')}
+        footer={
+          <>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setBackupDeleteTarget(null)}
+            >
+              {t('builder.import.cancel')}
+            </Button>
+            <Button variant="danger" size="sm" onClick={handleConfirmDeleteBackup}>
+              <Trash2 className="size-4" aria-hidden="true" />
+              {t('builder.backups.deleteConfirm')}
+            </Button>
+          </>
+        }
+      >
+        {backupDeleteTarget ? (
+          <p className="text-sm font-semibold text-foreground">
+            {formatDateShort(
+              locale,
+              new Date(backupDeleteTarget.timestamp).toISOString(),
+              '—',
+            )}{' '}
+            · {formatTime(locale, new Date(backupDeleteTarget.timestamp))} ·{' '}
+            {formatBytes(backupDeleteTarget.bytes)}
+          </p>
+        ) : null}
+      </Modal>
+
+      <Modal
+        open={deleteAllBackupsOpen}
+        onClose={() => setDeleteAllBackupsOpen(false)}
+        title={t('builder.backups.deleteAllTitle')}
+        description={t('builder.backups.deleteAllBody')}
+        size="sm"
+        closeLabel={t('common.close')}
+        footer={
+          <>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setDeleteAllBackupsOpen(false)}
+            >
+              {t('builder.import.cancel')}
+            </Button>
+            <Button variant="danger" size="sm" onClick={handleConfirmDeleteAllBackups}>
+              <Trash2 className="size-4" aria-hidden="true" />
+              {t('builder.backups.deleteAllConfirm')}
+            </Button>
+          </>
+        }
+      >
+        <p className="text-sm text-muted">
+          {t('builder.backups.count', { count: backups.length })}
+        </p>
+      </Modal>
     </div>
   )
 }

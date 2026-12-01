@@ -169,7 +169,17 @@ export function Sidebar({
                         />
                         <span className={cn('truncate', collapsed && 'sr-only')}>{t(item.labelKey)}</span>
                         {!collapsed ? (
-                          item.phase !== undefined ? (
+                          item.badgeKey !== undefined ? (
+                            <span
+                              aria-hidden="true"
+                              className={cn(
+                                'ms-auto rounded-md px-1.5 py-0.5 text-[9px] font-bold',
+                                active ? 'bg-primary/15 text-primary' : 'bg-primary/10 text-primary',
+                              )}
+                            >
+                              {t(item.badgeKey)}
+                            </span>
+                          ) : item.phase !== undefined ? (
                             <span
                               aria-hidden="true"
                               className={cn(

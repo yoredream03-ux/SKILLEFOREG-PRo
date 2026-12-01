@@ -2,6 +2,7 @@ import {
   BarChart3,
   Bell,
   CircleHelp,
+  ClipboardCopy,
   Code2,
   LayoutDashboard,
   Library,
@@ -20,6 +21,8 @@ export interface NavItem {
   readonly icon: LucideIcon
   /** Build phase that delivered this item. Omitted for unscheduled placeholders. */
   readonly phase?: number
+  /** Optional status pill that overrides the phase number (e.g. "New"). */
+  readonly badgeKey?: TranslationKey
 }
 
 export interface NavGroup {
@@ -39,6 +42,13 @@ export const navGroups: readonly NavGroup[] = [
       { id: 'builder', href: '/builder', labelKey: 'nav.builder', icon: Code2, phase: 4 },
       { id: 'community', href: '/community', labelKey: 'nav.community', icon: Users, phase: 5 },
       { id: 'analytics', href: '/analytics', labelKey: 'nav.analytics', icon: BarChart3, phase: 6 },
+      {
+        id: 'copy-text',
+        href: '/copy',
+        labelKey: 'nav.copyText',
+        icon: ClipboardCopy,
+        badgeKey: 'nav.new',
+      },
     ],
   },
   {

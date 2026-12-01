@@ -5,6 +5,8 @@ import { builderAr } from './builder/ar'
 import { builderEn } from './builder/en'
 import { communityAr } from './community/ar'
 import { communityEn } from './community/en'
+import { copyAr } from './copy/ar'
+import { copyEn } from './copy/en'
 import { en as legacyEn } from './en'
 import { libraryAr } from './library/ar'
 import { libraryEn } from './library/en'
@@ -15,6 +17,7 @@ import { overviewEn } from './overview/en'
 import { settingsAr } from './settings/ar'
 import { settingsEn } from './settings/en'
 import { shellAr } from './shell/ar'
+import { parseIsoDate } from '@/lib/date'
 import { shellEn } from './shell/en'
 
 /** English dictionary = site copy merged with every V5 feature dictionary. */
@@ -28,6 +31,7 @@ export const en = {
   ...communityEn,
   ...analyticsEn,
   ...settingsEn,
+  ...copyEn,
 } as const
 
 export type TranslationKey = keyof typeof en
@@ -47,6 +51,7 @@ const ar: Dictionary = {
   ...communityAr,
   ...analyticsAr,
   ...settingsAr,
+  ...copyAr,
 }
 
 export type Locale = 'en' | 'ar'
@@ -121,23 +126,28 @@ export function formatCompactNumber(locale: Locale, value: number): string {
   }).format(value)
 }
 
-export function formatDateShort(locale: Locale, isoDate: string): string {
+export function formatDateShort(locale: Locale, isoDate: string, fallback = '—'): string {
+  const date = parseIsoDate(isoDate)
+  if (!date) return fallback
   return new Intl.DateTimeFormat(LOCALES[locale].intlLocale, {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
-  }).format(new Date(`${isoDate}T00:00:00`))
+  }).format(date)
 }
 
 /** Compact label for chart axes: "12 Nov". */
-export function formatMonthDay(locale: Locale, isoDate: string): string {
+export function formatMonthDay(locale: Locale, isoDate: string, fallback = '—'): string {
+  const date = parseIsoDate(isoDate)
+  if (!date) return fallback
   return new Intl.DateTimeFormat(LOCALES[locale].intlLocale, {
     day: 'numeric',
     month: 'short',
-  }).format(new Date(`${isoDate}T00:00:00`))
+  }).format(date)
 }
 
-export function formatTime(locale: Locale, date: Date): string {
+export function formatTime(locale: Locale, date: Date, fallback = '—'): string {
+  if (!Number.isFinite(date.getTime())) return fallback
   return new Intl.DateTimeFormat(LOCALES[locale].intlLocale, {
     hour: '2-digit',
     minute: '2-digit',
@@ -145,8 +155,8 @@ export function formatTime(locale: Locale, date: Date): string {
 }
 
 /** Short weekday for an ISO date (YYYY-MM-DD), interpreted in local time. */
-export function formatWeekday(locale: Locale, isoDate: string): string {
-  return new Intl.DateTimeFormat(LOCALES[locale].intlLocale, { weekday: 'short' }).format(
-    new Date(`${isoDate}T00:00:00`),
-  )
+export function formatWeekday(locale: Locale, isoDate: string, fallback = '—'): string {
+  const date = parseIsoDate(isoDate)
+  if (!date) return fallback
+  return new Intl.DateTimeFormat(LOCALES[locale].intlLocale, { weekday: 'short' }).format(date)
 }

@@ -18,9 +18,9 @@ import { achievementMeta } from '@/lib/achievements'
 import { buildSkillMarkdown, downloadTextFile } from '@/lib/download'
 import { formatCompactNumber } from '@/lib/i18n'
 import { rankForXp, rankInfo, rankProgress } from '@/lib/rank'
-import { allReviews } from '@/lib/reviews'
 import { identityMeta } from '@/lib/taxonomy'
 import { cn } from '@/lib/utils'
+import { resolveReviews } from '@/store/appData'
 import { useAppActions, useAppData } from '@/store/AppDataProvider'
 import type { Skill } from '@/types/domain'
 
@@ -68,7 +68,7 @@ export function ProfilePage() {
   const rank = rankInfo(rankForXp(profile.xp))
   const identity = identityMeta[profile.identityColor]
   const authored = skills.filter((skill) => skill.authorId === profile.id)
-  const written = allReviews(data.reviews).filter((review) => review.authorId === profile.id)
+  const written = resolveReviews(data).filter((review) => review.authorId === profile.id)
   const selectedSkill = skills.find((skill) => skill.id === selectedId) ?? null
   const progressInfo = rankProgress(profile.xp)
 

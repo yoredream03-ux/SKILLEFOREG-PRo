@@ -13,6 +13,8 @@ export const shellAr: Record<ShellKey, string> = {
   'nav.profile': 'الملف الشخصي',
   'nav.notifications': 'الإشعارات',
   'nav.help': 'مركز المساعدة',
+  'nav.copyText': 'نسخ النص',
+  'nav.new': 'جديد',
   'nav.planned': 'قادمة',
   'nav.sidebarLabel': 'الشريط الجانبي الرئيسي',
   'nav.expandSidebar': 'توسيع الشريط الجانبي',
@@ -25,6 +27,20 @@ export const shellAr: Record<ShellKey, string> = {
   'header.localOnly': 'محلي فقط',
 
   'sidebar.localOnly': 'معاينة محلية أولاً',
+
+  'storage.saveErrorTitle': 'التغييرات لا تُحفظ',
+  'storage.saveErrorBody':
+    'رفض هذا المتصفح آخر عملية كتابة. أحدث تغييراتك موجودة في هذه النافذة فقط. حرّر مساحة التخزين أو اسمح ببيانات الموقع ثم أعد المحاولة.',
+  'storage.retry': 'إعادة محاولة الحفظ',
+  'storage.retrySuccess': 'تم حفظ المساحة.',
+  'storage.retryFailed': 'ما زال الحفظ متعذراً. صدّر المساحة لتجنب فقدان التغييرات.',
+  'storage.exportCurrent': 'تصدير البيانات الحالية',
+  'storage.exportFailed': 'التنزيل غير متاح في هذا المتصفح.',
+  'storage.recoveryTitle': 'تعذّر تحميل البيانات المحفوظة',
+  'storage.recoveryBody':
+    'تم الاحتفاظ بالبيانات الأصلية كنسخة استرداد. صدّرها قبل إجراء تغييرات، أو أغلق هذا التنبيه لمتابعة استخدام الافتراضيات.',
+  'storage.recoveryExport': 'تصدير نسخة الاسترداد',
+  'storage.recoveryDismiss': 'إغلاق',
 
   'placeholder.badge': 'خطة · قادمة',
   'placeholder.note':
@@ -53,6 +69,7 @@ export const shellAr: Record<ShellKey, string> = {
   'common.localOnly': 'محلي',
   'common.dismiss': 'إغلاق',
   'common.close': 'إغلاق',
+  'common.undo': 'تراجع',
   'common.phase': 'المرحلة {phase}',
   'common.of': 'من',
 }

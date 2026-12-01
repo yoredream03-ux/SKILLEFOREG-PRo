@@ -1,146 +1,225 @@
-# Architecture
+# Architecture — SkillForge OS V5
 
 ## 1. Overview
 
-Nova is a client-rendered single-page application. There is no backend in this repository; data access
-is isolated behind `src/services/` so a real API can be introduced without touching UI code.
+SkillForge OS V5 is a client-rendered single-page application with a **local-first** data model.
+There is no backend, authentication, payment or cloud sync. The workspace lives in
+`localStorage`; exports and timestamped backups are the portability and recovery story.
 
 ```
 main.tsx
  └─ StrictMode
-     └─ ThemeProvider          (light / dark / system)
-         └─ I18nProvider       (locale, dir, translations)
-             └─ ErrorBoundary  (render-error fallback)
+     └─ AppProviders
+         ├─ ThemeProvider       (light / dark / system, pre-paint script)
+         ├─ MotionProvider      (system / full / reduced)
+         ├─ I18nProvider        (en / ar, dir, Intl formatting)
+         ├─ AppDataProvider     (workspace reducer + persistence status)
+         └─ ToastProvider       (live-region notifications)
+             └─ ErrorBoundary   (render-error fallback)
                  └─ App → RouterProvider (createBrowserRouter)
-                     └─ RootLayout  (skip link · Navbar · <main> · Footer · ScrollRestoration)
-                         ├─ HomePage      (eager)
-                         ├─ PricingPage   (lazy chunk)
-                         ├─ DashboardPage (lazy chunk)
-                         └─ NotFoundPage  (catch-all)
+                     └─ AppShell (skip link · Sidebar · Topbar · StorageBanner · <main>)
+                         ├─ OverviewPage        /
+                         ├─ MarketplacePage     /marketplace
+                         ├─ MySkillsPage        /my-skills
+                         ├─ BuilderPage         /builder
+                         ├─ CommunityPage       /community
+                         ├─ ProfilePage         /community/:profileId, /profile
+                         ├─ AnalyticsPage       /analytics
+                         ├─ CopyTextPage        /copy
+                         ├─ SettingsPage        /settings
+                         ├─ PlaceholderPage     /notifications, /help
+                         └─ NotFoundPage        *
 ```
 
 ## 2. Layers and boundaries
 
-| Layer | Location | May depend on | Responsibility |
-| --- | --- | --- | --- |
-| Entry | `src/main.tsx`, `src/App.tsx` | everything | Bootstrap, providers, route table |
-| Layout | `src/layouts` | components, hooks | Page chrome and landmarks |
-| Pages | `src/pages` | components, hooks, services | Compose screens, own SEO metadata |
-| Sections / domain components | `src/components/{sections,dashboard}` | ui, lib, hooks | Feature-specific composition |
-| UI primitives | `src/components/ui` | lib/utils only | Presentation, no domain knowledge |
-| Hooks | `src/hooks` | lib, services | Reusable stateful behaviour |
-| Domain/data | `src/services` | lib/i18n types | Fetching, mock data, domain types |
-| Core lib | `src/lib` | — | i18n, theme, content data, env, utils |
+| Layer | Location | Responsibility |
+| --- | --- | --- |
+| Entry | `src/main.tsx`, `src/App.tsx` | Bootstrap, providers, browser router |
+| Shell | `src/app` | Route table, sidebar, topbar, storage banner, navigation |
+| Features | `src/features/*` | One folder per screen/domain (`overview`, `marketplace`, `library`, `builder`, `community`, `analytics`, `settings`, `copytext`) |
+| UI primitives | `src/components/ui` | Presentation only; no domain imports |
+| Shared components | `src/components/{feedback,motion,dashboard,layout,sections}` | Cross-feature composition |
+| Hooks | `src/hooks` | Reusable stateful behaviour (`useI18n`, `useTheme`, `useMotion`, `useSEO`, `useLocalStorage`, …) |
+| Core lib | `src/lib` | i18n, taxonomy, rank, reviews, Markdown, analytics, backup, clipboard, download, date |
+| State | `src/store` | Persisted `AppData`, reducer, import validation, provider |
+| Domain types | `src/types/domain.ts` | `Skill`, `Review`, `UserProfile`, taxonomy unions |
+| Demo data | `src/data` | 24 skills, profiles and reviews used as the labelled demo catalogue |
 
 Rules of thumb:
 
-- UI primitives never import `services/` or page state.
-- Pages never call `fetch` directly; they use hooks that call services.
-- Translation keys are only defined in `src/lib/i18n/en.ts`; `ar.ts` is type-checked against it.
+- UI primitives never import feature or store code.
+- Features read the workspace through `useAppData()` and mutate it through `useAppActions()`.
+- Every user-visible string goes through the typed dictionary in `src/lib/i18n`.
+- No feature writes to `localStorage` directly; use the store/backup helpers so errors and
+  retention are handled consistently.
 
 ## 3. Routing
 
-`createBrowserRouter` with a single root route and an `errorElement`. The `lazy` route property loads
-Pricing and Dashboard on demand, producing separate chunks. `ScrollRestoration` restores scroll on
-back/forward navigation. Any unknown path renders `NotFoundPage` with a 404 SEO title.
+`src/app/routes.tsx` exports one `RouteObject[]` used by both `createBrowserRouter` in the browser
+and `MemoryRouter`/`useRoutes` in tests. `AppShell` renders `<Outlet />`; the root route has an
+`errorElement`. `/dashboard` redirects to `/` for old links; unknown paths render `NotFoundPage`.
 
 Static hosts must rewrite unknown paths to `/index.html` (documented in README).
 
-## 4. Styling and design system
+## 4. Persistence model
+
+Storage keys use the `skillforge:v5:` prefix (`src/lib/env.ts`).
+
+| Key | Contents |
+| --- | --- |
+| `skillforge:v5:data` | Versioned workspace: profile XP/reputation, library, progress, overrides, local skills, local reviews, helpful votes |
+| `skillforge:v5:data:recovery` | Raw unreadable workspace payload preserved before defaults are used |
+| `skillforge:v5:data:backup:*` | Up to three timestamped snapshots written before destructive imports/restores |
+| `skillforge:v5:builder:workspace` | Builder drafts: skills, files, active ids, schema version |
+| `skillforge:v5:builder:workspace:recovery` | Raw unreadable Builder payload |
+| `skillforge:v5:builder:workspace:backup:*` | Up to three timestamped draft snapshots |
+
+`src/lib/backup.ts` owns snapshot creation, newest-first listing, reading, deletion and the
+three-snapshot retention cap. App data and Builder drafts share the helper with different prefixes.
+
+### Load status
+
+`loadAppDataResult` and `loadBuilderWorkspaceResult` return
+`{ data/workspace, status, raw }` where `status` is `'ok' | 'empty' | 'corrupt' | 'version'`.
+Corrupt/unsupported payloads are copied to the matching recovery key and are **not** overwritten
+on mount. The global `StorageBanner` and the Builder page surface the recovery copy with export
+and dismiss actions.
+
+### Save status
+
+`saveAppData` and `saveBuilderWorkspace` return `boolean`. `AppDataProvider` exposes
+`saveStatus`, `lastSavedAt`, `retrySave`, `replaceData`, `resetData` and `dismissLoadWarning`.
+`useBuilderWorkspace` exposes the equivalent Builder API. Import/reset/restore actions persist
+**before** reporting success, so the UI never claims a write that storage rejected.
+
+## 5. Import and restore hardening
+
+`validateAppDataImport` is strict and all-or-nothing:
+
+- Maximum file size **5 MB** (`MAX_IMPORT_BYTES`).
+- Maximum **50** local skills, **100** local reviews.
+- Skill content capped at **200k** characters; localized text, tags, requirements and ids bounded.
+- Schema version must match; required numbers must be finite and in range.
+- Library ids must exist; duplicates are rejected; local ids must not collide with demo ids.
+- Overrides are limited to known keys, `patch` shape and a boolean `deleted`.
+- Review ids, author+skill pairs and helpful ids are checked for duplicates and unknown references.
+- Accepted payloads are re-parsed through `parseAppData`; any field the parser would drop is a
+  rejection reason rather than silent data loss.
+
+`parseBuilderWorkspace` applies the Builder limits (50 skills, 20 files per skill, 200k per file)
+before an import is previewed. Both import dialogs show the source file name and size.
+
+Restoring a backup runs the same validation, writes a safety snapshot of the current workspace
+first, then replaces state through `replaceData`/`replaceWorkspace`. A failed write leaves the
+current workspace untouched and shows an error.
+
+## 6. Styling and design system
 
 - Tailwind CSS v4 with the Vite plugin; **no `tailwind.config.js`** — configuration is CSS-first.
 - Raw palette lives in `:root` / `.dark` as CSS custom properties; `@theme inline` maps them to
-  Tailwind utilities (`bg-surface`, `text-muted`, `border-border-subtle`, `shadow-card`, …).
-- Semantic names are deliberate: a component asks for "surface", not "gray-100".
-- Motion tokens (`--animate-fade-up`, `--animate-scale-in`) plus a global reduced-motion override.
-- Dark mode uses `@custom-variant dark` bound to the `.dark` class so preference can override the OS.
+  utilities (`bg-surface`, `text-muted`, `border-border-subtle`, `shadow-card`, …).
+- Semantic names are deliberate: components ask for “surface”, not “gray-100”.
+- Dark-first light theme, OKLCH tokens, glass/Bento surfaces and motion tokens.
+- `@custom-variant dark` is bound to the `.dark` class so the preference can override the OS.
 - An inline script in `index.html` applies the stored theme before first paint.
+- `npm run audit:contrast` recomputes WCAG ratios for every token pair and fails on regressions.
 
 Details and token tables: [`docs/design-system.md`](./docs/design-system.md).
 
-## 5. Internationalisation and RTL
+## 7. Internationalisation and RTL
 
 - `Locale = 'en' | 'ar'`; `LOCALES` holds label, native label, direction and `Intl` locale.
-- `translate(locale, key, params)` interpolates `{param}` and falls back to English, then to the key.
-- `I18nProvider` persists the choice (`nova-lang`), updates `<html lang dir>`, and exposes `t`.
-- All numbers, currency, percentages, weekdays and times go through `Intl` helpers in
-  `src/lib/i18n/index.ts` — never manual string concatenation.
-- Arabic uses Latin digits (`ar-u-nu-latn`) for data density.
-- Layout uses logical utilities (`ms-`, `pe-`, `start-`, `end-`) and `rtl:` variants for directional
-  icons, so mirroring is automatic.
+- Feature dictionaries (`src/lib/i18n/<feature>/{en,ar}.ts`) are merged into one typed map;
+  Arabic is checked against the English key union.
+- `translate(locale, key, params)` interpolates `{param}` and falls back to English, then the key.
+- `I18nProvider` persists the choice, updates `<html lang dir>`, and exposes `t`.
+- Numbers, dates, percentages and relative times use `Intl` helpers; Arabic uses Latin digits
+  (`ar-u-nu-latn`) for data density.
+- Layout uses logical utilities (`ms-`, `pe-`, `start-`, `end-`) and `rtl:` variants, so mirroring
+  is automatic.
 
-## 6. Theming
+## 8. Theming and motion
 
-`ThemeProvider` resolves `light | dark | system` against `matchMedia`, persists to `nova-theme`, and
-toggles the `dark` class plus `color-scheme` on `<html>`. `useMediaQuery` is built on
-`useSyncExternalStore`, so it stays correct in concurrent rendering.
+`ThemeProvider` resolves `light | dark | system` against `matchMedia`, persists the choice, and
+toggles the `dark` class plus `color-scheme`. `MotionProvider` persists `system | full | reduced`
+and sets `data-reduce-motion`; CSS and hooks both honour the preference. `useMediaQuery` is built
+on `useSyncExternalStore`, so it stays correct in concurrent rendering.
 
-## 7. Data flow
+## 9. Data flow
 
-`useDashboard` owns the page state machine: `loading → success | error`, with `refreshing` when a
-previous snapshot exists. Each effect creates an `AbortController`; changing the range or unmounting
-cancels the request. Errors are surfaced with retry. The service returns typed domain objects
-(`Metric`, `ChartPoint`, `ActivityEvent`) and translation **keys**, not display strings.
+- `AppDataProvider` owns one reducer over the versioned workspace. Actions cover library toggles,
+  favourites, skill edits/deletes/restores, local publish/remove, reviews and helpful votes.
+- Derived selectors (`resolveSkills`, `resolveProfile`, `resolveReviews`, `deletedSkillCount`)
+  merge demo data with local overrides without mutating stored demo records.
+- Builder drafts are separate from published local skills: autosave writes the draft workspace;
+  the explicit **Save** action publishes the active draft into `localSkills` in the workspace.
+- Toasts are the transient feedback channel; persistent storage problems use the banner.
 
-`src/services/http.ts` is the future real-API entry point: timeouts, caller abort, `ApiError`, JSON
-validation and `same-origin` credentials.
+## 10. Error handling
 
-## 8. Error handling
-
-Two complementary layers:
-
-1. **Render errors** — `ErrorBoundary` (class component) catches anything below it and shows a
-   localised fallback with reload/back-home actions.
+1. **Render errors** — `ErrorBoundary` (class component) shows a localised fallback with
+   reload/home actions.
 2. **Route errors** — `errorElement` on the root route covers loader/render failures outside the
    boundary.
+3. **Storage errors** — writes return `false`; the provider records `saveStatus: 'error'` and the
+   global banner offers retry and export. Unreadable payloads are preserved and surfaced.
+4. **Import errors** — validation returns a typed reason (`empty | json | version | shape | size |
+   limits`) mapped to localised copy; nothing is applied partially.
 
-Async failures are handled explicitly in hooks; the dashboard shows an inline alert with retry.
+## 11. Performance
 
-## 9. Performance
-
-- Route-level code splitting (`PricingPage`, `DashboardPage` are separate chunks).
-- Vendor chunk split via a function-based `manualChunks` (React, React DOM, scheduler, Router).
-- Icons imported by name — verified tree-shaken (no full icon bundle in output).
-- No runtime CSS-in-JS, no animation library, no state library.
-- `motion-reduce` and global reduced-motion rule prevent expensive animation for users who opt out.
+- Route-level lazy loading is not required for this small demo; the app ships as one page chunk
+  plus a vendor chunk split by `manualChunks` (React, React DOM, scheduler, Router).
+- Icons are imported by name and tree-shaken.
+- No runtime CSS-in-JS, animation library or state library.
+- Global reduced-motion handling prevents expensive animation for users who opt out.
 - Build target `es2022`, sourcemaps off for production.
+- Current output: app JS ~354 kB raw / ~93 kB gzip; vendor ~315 kB raw / ~100 kB gzip;
+  CSS ~76 kB raw / ~13 kB gzip.
 
-Current output: app chunk ~47 kB raw / ~16 kB gzip; vendor ~317 kB raw / ~101 kB gzip.
+## 12. Accessibility
 
-## 10. Accessibility
-
-- Skip-to-content link, one `<h1>` per page, ordered headings, landmarks (`header`, `nav`, `main`, `footer`).
-- Mobile menu: `aria-expanded`, `aria-controls`, closes on navigation and on `Escape`.
-- Visible `:focus-visible` outline token, 44px-class touch targets on primary controls.
+- Skip link, one `<h1>` per page, ordered headings, landmarks (`header`, `nav`, `main`).
+- Focus traps with restoration in modals and the mobile drawer; `Escape` closes both.
+- Visible `:focus-visible` outline token; 24px+ touch targets, 44px-class primary controls.
 - Charts expose a visually hidden data table; bars are decorative (`aria-hidden`).
-- Status conveyed by text + colour (badges include labels).
+- Status is conveyed by text + colour (badges include labels).
+- Live-region toasts; persistent alerts use `role="alert"`.
 - `jsx-a11y` rules enforced by ESLint.
 
-## 11. Security
+## 13. Security
 
-- Strict TypeScript; no `dangerouslySetInnerHTML`; user-facing strings rendered as text.
-- External links use `target="_blank"` + `rel="noopener noreferrer"` (`externalLinkProps`).
-- No secrets in the client bundle; only `VITE_*` values are read, through `src/lib/env.ts`.
-- `localStorage` access wrapped in try/catch (private mode safe).
-- API wrapper sets `credentials: 'same-origin'` and enforces timeouts.
+- Strict TypeScript; no `dangerouslySetInnerHTML`; Markdown is rendered to React elements with a
+  safe subset and external links get `rel="noopener noreferrer"`.
+- No secrets in the client bundle; only `VITE_*` values are read through `src/lib/env.ts`.
+- `localStorage` access is wrapped; quota/private-mode failures degrade to in-memory state with a
+  visible warning instead of silent loss.
+- Imported JSON is validated and bounded before it reaches state or `Intl` formatting.
 
-## 12. Testing strategy
+## 14. Testing strategy
 
-- Unit: pure helpers (`translate`, `format*`, `detectLocale`).
-- Component: `Button` states; `HomePage` headings and CTA.
-- Integration: language toggle updates provider, `<html dir/lang>` and copy (RTL contract).
-- `tests/test-utils.tsx` renders inside all providers and a `MemoryRouter`.
-- jsdom lacks `matchMedia`; `tests/setup.ts` provides a stable implementation and resets storage.
+- Unit: pure helpers (`appData` parsing/validation, rank, reviews, date, text, analytics, backup
+  retention, i18n key parity).
+- Component: UI primitives, Markdown safety, star rating/tabs keyboard behaviour.
+- Integration: real route table inside all providers (`tests/test-utils.tsx`), covering navigation,
+  marketplace filters, library, Builder editing/import/backup, settings import/reset/restore,
+  storage corruption/save failure, copy-text fallbacks and the QA route sweep.
+- `tests/setup.ts` supplies `matchMedia`, cleans up React trees and clears storage between tests.
+- Current suite: **200 tests in 29 files**.
 
-E2E (Playwright) is intentionally deferred: it is unreliable under Termux. Run it in CI instead.
+`npm run verify` is the release gate: typecheck → lint → tests → contrast audit → production build.
 
-## 13. Extension points
+E2E (Playwright) is intentionally deferred because it is unreliable under Termux; run it in CI.
+
+## 15. Extension points
 
 | Goal | Where to change |
 | --- | --- |
-| New page | `src/pages`, register in `src/App.tsx`, add SEO keys in both dictionaries |
+| New screen | `src/features/<name>`, register in `src/app/routes.tsx`, add dictionaries |
 | New UI primitive | `src/components/ui` (no domain imports) |
-| Real API | Replace mock body in `src/services/dashboard.ts` with `request<T>()` |
-| New language | Add dictionary, extend `Locale`, add `LOCALES` entry, add RTL test |
+| New persisted field | Extend `AppData`, bump `SCHEMA_VERSION`, update parser + strict import validation + tests |
+| Real API | Replace the local store boundary with a service; keep the provider API stable |
+| New language | Add dictionaries, extend `Locale`, add a `LOCALES` entry, add an RTL test |
 | Rebrand | `src/lib/env.ts`, `index.html`, `public/favicon.svg`, tokens in `src/styles/index.css` |
-| Auth | Add provider next to theme/i18n, guard routes with a layout route |
+| Auth | Add a provider next to theme/i18n, guard routes with a layout route |

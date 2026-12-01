@@ -1,8 +1,19 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { BUILDER_KEY } from '@/features/builder/builderStore'
-import { APP_DATA_KEY, createDefaultData, exportAppData } from '@/store/appData'
+import {
+  BUILDER_BACKUP_PREFIX,
+  BUILDER_KEY,
+  BUILDER_RECOVERY_KEY,
+} from '@/features/builder/builderStore'
+import {
+  APP_DATA_BACKUP_PREFIX,
+  APP_DATA_KEY,
+  APP_DATA_RECOVERY_KEY,
+  MAX_IMPORT_BYTES,
+  createDefaultData,
+  exportAppData,
+} from '@/store/appData'
 import { renderApp } from './test-utils'
 
 function storedWorkspace() {
@@ -66,6 +77,10 @@ describe('settings', () => {
       BUILDER_KEY,
       JSON.stringify({ schemaVersion: 1, skills: [], activeSkillId: null }),
     )
+    window.localStorage.setItem(`${APP_DATA_BACKUP_PREFIX}seed`, '{"old":true}')
+    window.localStorage.setItem(`${BUILDER_BACKUP_PREFIX}seed`, '{"old":true}')
+    window.localStorage.setItem(APP_DATA_RECOVERY_KEY, '{"old":true}')
+    window.localStorage.setItem(BUILDER_RECOVERY_KEY, '{"old":true}')
 
     renderApp('/settings')
     await screen.findByRole('heading', { level: 1, name: 'Make the workspace yours' })
@@ -80,11 +95,16 @@ describe('settings', () => {
       expect(stored?.library.saved).toHaveLength(2)
     })
     expect(window.localStorage.getItem(BUILDER_KEY)).toBeNull()
+    expect(window.localStorage.getItem(`${APP_DATA_BACKUP_PREFIX}seed`)).toBeNull()
+    expect(window.localStorage.getItem(`${BUILDER_BACKUP_PREFIX}seed`)).toBeNull()
+    expect(window.localStorage.getItem(APP_DATA_RECOVERY_KEY)).toBeNull()
+    expect(window.localStorage.getItem(BUILDER_RECOVERY_KEY)).toBeNull()
     expect(await screen.findByText('Workspace reset to the shipped defaults.')).toBeInTheDocument()
     expect(dialog).not.toBeInTheDocument()
   })
 
   it('imports a valid export and rejects a corrupt file without changing state', async () => {
+    const user = userEvent.setup({ delay: null })
     const imported = {
       ...createDefaultData(),
       profile: { xp: 4321, reputation: 55 },
@@ -100,6 +120,15 @@ describe('settings', () => {
     })
     fireEvent.change(input, { target: { files: [validFile] } })
 
+    const dialog = await screen.findByRole('dialog')
+    expect(dialog).toHaveTextContent('Replace this workspace?')
+    expect(dialog).toHaveTextContent('Incoming: 0 saved skills, 0 published skills, 0 reviews.')
+    expect(dialog).toHaveTextContent('File: workspace.json')
+    // Nothing changes until the user confirms.
+    expect(storedWorkspace()?.profile.xp).toBe(3420)
+
+    await user.click(screen.getByRole('button', { name: 'Replace workspace' }))
+
     expect(
       await screen.findByText('Workspace imported: 0 saved skills, 0 reviews.'),
     ).toBeInTheDocument()
@@ -112,5 +141,43 @@ describe('settings', () => {
     expect(await screen.findByText('The file is not valid JSON.')).toBeInTheDocument()
     expect(window.localStorage.getItem(APP_DATA_KEY)).toBe(before)
     expect(storedWorkspace()?.profile.xp).toBe(4321)
+  })
+
+  it('rejects an oversized file before reading it', async () => {
+    renderApp('/settings')
+    await screen.findByRole('heading', { level: 1, name: 'Make the workspace yours' })
+
+    const input = screen.getByLabelText('Choose a workspace JSON file')
+    const oversized = new File(['{}'], 'oversized.json', { type: 'application/json' })
+    Object.defineProperty(oversized, 'size', { value: MAX_IMPORT_BYTES + 1 })
+    fireEvent.change(input, { target: { files: [oversized] } })
+
+    expect(
+      await screen.findByText('The file is larger than the 5 MB import limit.'),
+    ).toBeInTheDocument()
+    expect(storedWorkspace()?.profile.xp).toBe(3420)
+  })
+
+  it('cancels a previewed import without changing state', async () => {
+    const user = userEvent.setup({ delay: null })
+    const imported = {
+      ...createDefaultData(),
+      profile: { xp: 9999, reputation: 99 },
+    }
+
+    renderApp('/settings')
+    await screen.findByRole('heading', { level: 1, name: 'Make the workspace yours' })
+
+    const input = screen.getByLabelText('Choose a workspace JSON file')
+    const validFile = new File([exportAppData(imported)], 'workspace.json', {
+      type: 'application/json',
+    })
+    fireEvent.change(input, { target: { files: [validFile] } })
+
+    const dialog = await screen.findByRole('dialog')
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+
+    await waitFor(() => expect(dialog).not.toBeInTheDocument())
+    expect(storedWorkspace()?.profile.xp).toBe(3420)
   })
 })

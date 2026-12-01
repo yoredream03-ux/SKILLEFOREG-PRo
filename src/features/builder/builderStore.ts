@@ -1,12 +1,24 @@
+import { writeTimestampedBackup } from '@/lib/backup'
 import { STORAGE_PREFIX } from '@/lib/env'
 import { categoryOrder, levelKeys } from '@/lib/taxonomy'
 import type { CategoryId, LocalizedText, Skill, SkillLevel } from '@/types/domain'
 
 export const BUILDER_KEY = `${STORAGE_PREFIX}builder:workspace`
+export const BUILDER_BACKUP_PREFIX = `${BUILDER_KEY}:backup:`
+export const BUILDER_RECOVERY_KEY = `${BUILDER_KEY}:recovery`
 export const BUILDER_SCHEMA_VERSION = 1 as const
+export const MAX_BUILDER_IMPORT_BYTES = 5 * 1024 * 1024
 export const MAX_BUILDER_SKILLS = 50
 export const MAX_BUILDER_FILES = 20
 export const MAX_FILE_CONTENT = 200_000
+
+/** Snapshot the current drafts before a confirmed destructive import. */
+export function backupBuilderWorkspace(
+  storage: Storage | undefined,
+  workspace: BuilderWorkspace,
+): string | null {
+  return writeTimestampedBackup(storage, BUILDER_BACKUP_PREFIX, workspace)
+}
 
 export interface BuilderMeta {
   readonly name: LocalizedText
@@ -572,15 +584,64 @@ export function exportWorkspace(workspace: BuilderWorkspace): string {
   return JSON.stringify(workspace, null, 2)
 }
 
+export type BuilderLoadStatus = 'ok' | 'empty' | 'corrupt' | 'version'
+
+export interface BuilderLoadResult {
+  readonly workspace: BuilderWorkspace
+  readonly status: BuilderLoadStatus
+  readonly raw: string | null
+}
+
+/**
+ * Load Builder drafts and report why defaults were used. Corrupt drafts are
+ * preserved instead of being overwritten on the next autosave.
+ */
+export function loadBuilderWorkspaceResult(
+  storage?: Pick<Storage, 'getItem'>,
+): BuilderLoadResult {
+  if (!storage) return { workspace: createDefaultWorkspace(), status: 'empty', raw: null }
+
+  let raw: string | null = null
+  try {
+    raw = storage.getItem(BUILDER_KEY)
+  } catch {
+    return { workspace: createDefaultWorkspace(), status: 'corrupt', raw: null }
+  }
+
+  if (!raw) return { workspace: createDefaultWorkspace(), status: 'empty', raw: null }
+
+  const parsed = parseBuilderWorkspace(raw)
+  if (parsed) return { workspace: parsed, status: 'ok', raw }
+
+  try {
+    const value: unknown = JSON.parse(raw)
+    if (isRecord(value) && value.schemaVersion !== BUILDER_SCHEMA_VERSION) {
+      return { workspace: createDefaultWorkspace(), status: 'version', raw }
+    }
+  } catch {
+    /* fall through to corrupt */
+  }
+
+  return { workspace: createDefaultWorkspace(), status: 'corrupt', raw }
+}
+
+export function preserveBuilderRecovery(
+  storage: Pick<Storage, 'setItem'> | undefined,
+  raw: string | null,
+): boolean {
+  if (!storage || !raw) return false
+  try {
+    storage.setItem(BUILDER_RECOVERY_KEY, raw)
+    return true
+  } catch {
+    return false
+  }
+}
+
 export function loadBuilderWorkspace(
   storage?: Pick<Storage, 'getItem'>,
 ): BuilderWorkspace {
-  if (!storage) return createDefaultWorkspace()
-  try {
-    return parseBuilderWorkspace(storage.getItem(BUILDER_KEY)) ?? createDefaultWorkspace()
-  } catch {
-    return createDefaultWorkspace()
-  }
+  return loadBuilderWorkspaceResult(storage).workspace
 }
 
 export function saveBuilderWorkspace(

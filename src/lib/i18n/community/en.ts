@@ -45,6 +45,7 @@ export const communityEn = {
   'community.reviews.helpfulOff': 'Remove your helpful vote from {name}’s review',
   'community.reviews.voted': 'Voted helpful',
   'community.reviews.demo': 'Demo review',
+  'community.reviews.deletedSkill': 'Deleted skill',
 
   'community.reviewForm.title': 'Your review',
   'community.reviewForm.updateTitle': 'Update your review',

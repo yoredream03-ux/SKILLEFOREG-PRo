@@ -1,7 +1,7 @@
 # QA Audit Results — SkillForge OS V5
 
-**Audit date:** 2026-11-23
-**Base commit:** `b7c30a8` (device checklist), audit changes uncommitted at time of writing
+**Audit date:** 2026-11-23 · reliability re-audit 2026-11-30 · WP-205 automated sweep 2026-12-01
+**Base commit:** `f668623` (Phase 8 docs), reliability changes uncommitted at time of writing
 **Environment:** Termux on Android · Node + Vite + Vitest + jsdom · no headless browser, no screen reader
 **Rule:** nothing was marked PASS unless it was executed or statically verified here. Visual phone-only checks are `PARTIAL` or `NOT TESTED`.
 
@@ -27,7 +27,7 @@
 | `/dashboard` | Redirect → `/` |
 | `*` | In-app 404 |
 
-**Components:** 19 UI primitives (`src/components/ui`), 8 app-shell modules (`src/app`), 10 feature areas (`src/features`), 6 layout/section groups, 2 pages (`NotFoundPage`, `PlaceholderPage`), plus dashboard, feedback and motion components. Full tree: `find src -type f | sort`.
+**Components:** 19 UI primitives (`src/components/ui`), 8 app-shell modules (`src/app`, including `StorageBanner`), 8 feature areas (`src/features`: overview, marketplace, library, builder, community, analytics, settings, copytext), 6 layout/section groups, 2 pages (`NotFoundPage`, `PlaceholderPage`), plus dashboard, feedback and motion components. Full tree: `find src -type f | sort`.
 
 ---
 
@@ -42,7 +42,7 @@
 | 5 | TalkBack announcements | **NOT TESTED** | No Android screen reader in this environment. Structural support exists (`aria-live` toast, `role="img"` chart labels, named icon buttons, `aria-pressed` toggles), but real announcements were not heard. |
 | 6 | Contrast, dark + light | **PASS (computed)** | `npm run audit:contrast` → **0 failures**. All text pairs ≥ 4.5; warning icon ≥ 3. Values computed from OKLCH → sRGB relative luminance (WCAG formula), not sampled from a screen. |
 | 7 | Reduced motion | **PASS (CSS + state)** | Both `@media (prefers-reduced-motion: reduce)` and `html[data-reduce-motion="true"]` zero animation/transition durations, remove lift/pop/tilt transforms and disable ripple. Settings → Motion persists `"reduce"` and announces it. Visual smoothness not observed on device. |
-| 8 | Persistence and data safety | **PASS** | UI-level remount keeps theme, locale/RTL, library, vault and Builder drafts. Delete → confirmation → Undo restored. Export/import round-trip tested, including empty `SKILL.md`; corrupt/empty/version/broken-shape imports rejected without mutating data. Reset requires confirmation. |
+| 8 | Persistence and data safety | **PASS** | UI-level remount keeps theme, locale/RTL, library, vault and Builder drafts. Delete → confirmation → Undo restored. Export/import round-trip tested, including empty `SKILL.md`; corrupt/empty/version/broken-shape imports rejected without mutating data. Reset requires confirmation. Re-audit 2026-11-30 adds: corrupt app/Builder payloads preserved under recovery keys, global save-failure banner + retry, strict 5MB/50/200k/100 import limits, and restorable three-snapshot backups for both stores (`storage-recovery`, `import-hardening`, `backup-restore`, Builder backup tests). Follow-up 2026-12-01: backup deletion (single and all) now requires explicit confirmation, reports real UTF-8 byte sizes, and distinguishes delete failure from corruption. |
 
 ---
 
@@ -89,12 +89,36 @@ Use `docs/device-qa-checklist.md` and report findings in its template.
 git diff --check                     clean
 npm run typecheck                    pass
 npm run lint                         pass
-npm test                             141/141 tests, 21 files
+npm test                             200/200 tests, 29 files
 npm run audit:contrast               0 failures
-npm run build                        pass
-production preview                   13/13 paths → HTTP 200
+npm run build                        2219 modules, pass
+npm run verify                       typecheck + lint + test + contrast + build, pass
+production preview                   15/15 paths → HTTP 200 + 3/3 assets → HTTP 200 (2026-12-01 sweep)
 ```
 
-**Bundle:** CSS 75.48KB (12.99KB gzip) · app JS 312.11KB (83.41KB gzip) · vendor 314.91KB (100.23KB gzip).
+**Bundle:** CSS 76.01KB (13.07KB gzip) · app JS 360.74KB (94.11KB gzip) · vendor 314.91KB (100.23KB gzip).
 
-**Interactive routes in preview:** `/`, `/marketplace`, `/my-skills`, `/builder`, `/community`, `/community/layla`, `/community/this-profile-does-not-exist`, `/profile`, `/analytics`, `/settings`, `/notifications`, `/help`, `/this-route-does-not-exist`.
+**Interactive routes in preview:** `/`, `/marketplace`, `/my-skills`, `/builder`, `/community`, `/community/layla`, `/community/this-profile-does-not-exist`, `/profile`, `/analytics`, `/copy`, `/settings`, `/notifications`, `/help`, `/this-route-does-not-exist`, `/dashboard`.
+
+---
+
+## 6. WP-205 partial execution (2026-12-01)
+
+**Executed and passed here:**
+
+- Production preview (`vite preview`) returned HTTP 200 with `<div id="root">` for all 15 routes above.
+- The three built assets linked from `dist/index.html` returned HTTP 200
+  (`index-B11f51Zq.js`, `index-CgEEyFBa.css`, `react-CJ7r-_42.js`).
+- Result: `sweep-failures:0`. This proves routing/asset delivery, not visual layout.
+
+**Still `NOT TESTED` — requires a real Android device and browser:**
+
+- 360px visual layout and horizontal-overflow observation.
+- Visual RTL mirroring (drawer side, topbar order, Builder panels, icon direction).
+- Real touch accuracy and gesture behaviour.
+- TalkBack announcement order and wording.
+- Real Android clipboard behaviour.
+- On-screen contrast and anti-aliasing.
+- OS-level reduced-motion behaviour.
+
+Do **not** promote these to `PASS` without running `docs/device-qa-checklist.md` on a device.

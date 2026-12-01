@@ -6,6 +6,12 @@ export const builderEn = {
   'builder.demoNote':
     'Demo workspace — drafts and saved skills stay in this browser. Nothing is uploaded.',
   'builder.local': 'Local workspace',
+  'builder.autosave.error': 'Autosave failed',
+  'builder.autosave.errorBody':
+    'Your latest edits are only in this tab. Free browser storage or export a backup, then retry.',
+  'builder.autosave.retry': 'Retry autosave',
+  'builder.autosave.retried': 'Draft saved locally.',
+  'builder.autosave.retryFailed': 'Still unable to save. Export the workspace to avoid losing edits.',
 
   'builder.explorer.title': 'Explorer',
   'builder.explorer.search': 'Search files',
@@ -107,9 +113,57 @@ export const builderEn = {
   'builder.import': 'Import',
   'builder.export': 'Export',
   'builder.import.invalid': 'That file is not a valid builder workspace.',
+  'builder.import.tooLarge': 'That file is larger than the 5 MB Builder import limit.',
+  'builder.import.file': 'File: {name} ({size})',
   'builder.import.success': 'Workspace imported — {count} skills.',
+  'builder.import.confirmTitle': 'Replace the Builder workspace?',
+  'builder.import.confirmBody':
+    'Check the incoming drafts before they replace the current workspace. A local backup is saved first.',
+  'builder.import.confirmSummary': 'Incoming: {skills} skills, {files} files.',
+  'builder.import.confirmHint':
+    'Your current drafts are backed up locally. You can undo immediately after importing.',
+  'builder.import.confirm': 'Replace workspace',
+  'builder.import.cancel': 'Cancel',
+  'builder.import.backupFailed':
+    'Could not create a safety backup. The import was cancelled so your drafts stay intact.',
+  'builder.import.saveFailed':
+    'Could not save the imported workspace. Your current drafts are unchanged; free up storage and try again.',
+  'builder.recovery.title': 'Stored drafts could not be loaded',
+  'builder.recovery.body':
+    'The original drafts were preserved as a recovery copy. Export them before editing, or dismiss this notice to keep the default workspace.',
+  'builder.recovery.export': 'Export recovery copy',
+  'builder.recovery.dismiss': 'Dismiss',
   'builder.export.success': 'Workspace downloaded as JSON.',
   'builder.export.failed': 'Download is not available in this browser.',
+
+  'builder.backups.title': 'Draft backups',
+  'builder.backups.body':
+    'Every confirmed import saves the previous drafts first. Restore any of the three newest snapshots without relying on the undo toast.',
+  'builder.backups.empty': 'No draft backups yet. Import a workspace to create one.',
+  'builder.backups.restore': 'Restore',
+  'builder.backups.delete': 'Delete',
+  'builder.backups.deleteAll': 'Delete all backups',
+  'builder.backups.restoreTitle': 'Restore these drafts?',
+  'builder.backups.restoreBody':
+    'The current drafts are backed up first, then replaced by the selected snapshot.',
+  'builder.backups.restoreHint':
+    'Only valid Builder workspaces can be restored. You can undo immediately after restoring.',
+  'builder.backups.restoreConfirm': 'Restore drafts',
+  'builder.backups.restoreSuccess': 'Drafts restored — {count} skills.',
+  'builder.backups.restoreInvalid': 'That draft backup is corrupt and was not restored.',
+  'builder.backups.deleted': 'Draft backup deleted.',
+  'builder.backups.deletedAll': 'All draft backups deleted.',
+  'builder.backups.deleteFailed': 'Could not delete that draft backup from this browser.',
+  'builder.backups.deleteAllFailed': 'Could not delete every draft backup from this browser.',
+  'builder.backups.deleteTitle': 'Delete this draft backup?',
+  'builder.backups.deleteBody':
+    'This snapshot will be removed from this browser. Your current drafts are not affected.',
+  'builder.backups.deleteAllTitle': 'Delete all draft backups?',
+  'builder.backups.deleteAllBody':
+    'Every saved draft snapshot will be removed. Your current drafts are not affected.',
+  'builder.backups.deleteConfirm': 'Delete backup',
+  'builder.backups.deleteAllConfirm': 'Delete all',
+  'builder.backups.count': '{count} snapshots will be removed.',
   'builder.markdown.exported': '“{name}” exported as Markdown.',
 
   'builder.toast.newSkill': 'Created “{name}”.',

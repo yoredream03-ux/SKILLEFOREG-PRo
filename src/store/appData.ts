@@ -1,12 +1,31 @@
 import { currentProfileId, demoProfiles, demoSkills } from '@/data/demo'
 import { demoReviews } from '@/data/reviews'
+import { writeTimestampedBackup } from '@/lib/backup'
+import { isValidIsoDate, todayIsoDate } from '@/lib/date'
 import { categoryOrder, levelKeys } from '@/lib/taxonomy'
-import { isValidReview, MAX_LOCAL_REVIEWS } from '@/lib/reviews'
+import { isValidReview, MAX_LOCAL_REVIEWS, allReviews } from '@/lib/reviews'
 import type { CategoryId, LocalizedText, Review, Skill, SkillLevel, UserProfile } from '@/types/domain'
 import { APP_DATA_KEY } from './keys'
 
 export { APP_DATA_KEY }
+export const APP_DATA_BACKUP_PREFIX = `${APP_DATA_KEY}:backup:`
+export const APP_DATA_RECOVERY_KEY = `${APP_DATA_KEY}:recovery`
 export const SCHEMA_VERSION = 1 as const
+
+/** Import limits are shared by validation and the Settings file picker. */
+export const MAX_LOCAL_SKILLS = 50
+export const MAX_IMPORT_BYTES = 5 * 1024 * 1024
+export const MAX_SKILL_CONTENT = 200_000
+export const MAX_TEXT_LENGTH = 2_000
+export const MAX_TAG_LENGTH = 120
+export const MAX_TAGS = 20
+export const MAX_REQUIREMENTS = 20
+export const MAX_ID_LENGTH = 200
+
+/** Snapshot the current workspace before a confirmed destructive import. */
+export function backupAppData(storage: Storage | undefined, data: AppData): string | null {
+  return writeTimestampedBackup(storage, APP_DATA_BACKUP_PREFIX, data)
+}
 
 export interface SkillPatch {
   readonly name?: Partial<Skill['name']>
@@ -149,6 +168,15 @@ function knownSkillIds(localSkills: readonly Skill[]): Set<string> {
 }
 
 /**
+ * Persisted workspaces predate strict date validation. Preserve the skill but
+ * replace an unusable `updatedAt` with today's date so it can render safely.
+ */
+function repairLocalSkillDate(value: unknown): unknown {
+  if (!isRecord(value) || isValidIsoDate(value.updatedAt)) return value
+  return { ...value, updatedAt: todayIsoDate() }
+}
+
+/**
  * Parse persisted data defensively. Anything malformed is discarded rather
  * than allowed to crash the workspace; unknown keys never reach the UI.
  */
@@ -172,7 +200,10 @@ export function parseAppData(raw: string | null): AppData {
   const reputation = Number(profile.reputation)
   const library = isRecord(parsed.library) ? parsed.library : {}
   const localSkills = Array.isArray(parsed.localSkills)
-    ? parsed.localSkills.filter(isImportableLocalSkill)
+    ? parsed.localSkills
+        .map(repairLocalSkillDate)
+        .filter(isImportableLocalSkill)
+        .slice(0, MAX_LOCAL_SKILLS)
     : []
   const ids = knownSkillIds(localSkills)
 
@@ -226,13 +257,86 @@ export function parseAppData(raw: string | null): AppData {
   }
 }
 
-export function loadAppData(storage?: Pick<Storage, 'getItem'>): AppData {
-  if (!storage) return createDefaultData()
-  try {
-    return parseAppData(storage.getItem(APP_DATA_KEY))
-  } catch {
-    return createDefaultData()
+export type AppDataLoadStatus = 'ok' | 'empty' | 'corrupt' | 'version'
+
+export interface AppDataLoadResult {
+  readonly data: AppData
+  readonly status: AppDataLoadStatus
+  /** Raw stored payload, preserved when parsing failed. */
+  readonly raw: string | null
+}
+
+/**
+ * Minimal structural check for a stored payload. `parseAppData` is forgiving
+ * by design; this distinguishes "old but usable" from "truncated or malformed"
+ * so a broken payload is preserved instead of overwritten by defaults.
+ */
+function hasWorkspaceShape(value: Record<string, unknown>): boolean {
+  const profile = value.profile
+  const library = value.library
+  if (!isRecord(profile) || !isRecord(library)) return false
+  if (typeof profile.xp !== 'number' || !Number.isFinite(profile.xp)) return false
+  if (typeof profile.reputation !== 'number' || !Number.isFinite(profile.reputation)) {
+    return false
   }
+  if (!isStringList(library.saved) || !isStringList(library.favorites)) return false
+  if (!isRecord(library.progress)) return false
+  if (!Array.isArray(value.localSkills) && value.localSkills !== undefined) return false
+  if (!Array.isArray(value.reviews) && value.reviews !== undefined) return false
+  if (value.overrides !== undefined && !isRecord(value.overrides)) return false
+  if (value.reviewHelpfulIds !== undefined && !isStringList(value.reviewHelpfulIds)) {
+    return false
+  }
+  return true
+}
+
+/**
+ * Load the workspace and report why it fell back to defaults. A corrupt or
+ * unsupported payload must not be overwritten silently on the next render.
+ */
+export function loadAppDataResult(
+  storage?: Pick<Storage, 'getItem'>,
+): AppDataLoadResult {
+  if (!storage) return { data: createDefaultData(), status: 'empty', raw: null }
+
+  let raw: string | null = null
+  try {
+    raw = storage.getItem(APP_DATA_KEY)
+  } catch {
+    return { data: createDefaultData(), status: 'corrupt', raw: null }
+  }
+
+  if (!raw) return { data: createDefaultData(), status: 'empty', raw: null }
+
+  const data = parseAppData(raw)
+
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    if (!isRecord(parsed)) return { data, status: 'corrupt', raw }
+    if (parsed.schemaVersion !== SCHEMA_VERSION) return { data, status: 'version', raw }
+    if (!hasWorkspaceShape(parsed)) return { data, status: 'corrupt', raw }
+    return { data, status: 'ok', raw }
+  } catch {
+    return { data, status: 'corrupt', raw }
+  }
+}
+
+/** Keep an unreadable payload under a dedicated key before defaults replace it. */
+export function preserveAppDataRecovery(
+  storage: Pick<Storage, 'setItem'> | undefined,
+  raw: string | null,
+): boolean {
+  if (!storage || !raw) return false
+  try {
+    storage.setItem(APP_DATA_RECOVERY_KEY, raw)
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function loadAppData(storage?: Pick<Storage, 'getItem'>): AppData {
+  return loadAppDataResult(storage).data
 }
 
 /** Pretty-printed JSON for a portable, human-readable workspace export. */
@@ -240,7 +344,7 @@ export function exportAppData(data: AppData): string {
   return JSON.stringify(data, null, 2)
 }
 
-export type AppDataImportError = 'empty' | 'json' | 'version' | 'shape'
+export type AppDataImportError = 'empty' | 'json' | 'version' | 'shape' | 'size' | 'limits'
 
 export type AppDataImportResult =
   | { readonly ok: true; readonly data: AppData }
@@ -259,6 +363,7 @@ function isImportableLocalSkill(value: unknown): value is Skill {
   if (!isRecord(value)) return false
   const strings = ['id', 'slug', 'version', 'authorId', 'install', 'updatedAt'] as const
   if (!strings.every((key) => typeof value[key] === 'string' && value[key].length > 0)) return false
+  if (!isValidIsoDate(value.updatedAt)) return false
   // Empty SKILL.md files are valid in the Builder, so its exports must round-trip.
   if (typeof value.content !== 'string') return false
   if (!localizedText(value.name) || !localizedText(value.tagline) || !localizedText(value.description)) {
@@ -275,13 +380,152 @@ function isImportableLocalSkill(value: unknown): value is Skill {
   return booleans.every((key) => typeof value[key] === 'boolean')
 }
 
+function isBoundedText(value: unknown, max = MAX_TEXT_LENGTH): value is string {
+  return typeof value === 'string' && value.length <= max
+}
+
+function isNonEmptyBounded(value: unknown, max = MAX_ID_LENGTH): value is string {
+  return typeof value === 'string' && value.length > 0 && value.length <= max
+}
+
+function isStrictLocalized(value: unknown): value is LocalizedText {
+  if (!isRecord(value)) return false
+  return isBoundedText(value.en) && isBoundedText(value.ar)
+}
+
+function isStrictStringList(
+  value: unknown,
+  maxItems: number,
+  maxLength = MAX_TAG_LENGTH,
+): value is string[] {
+  return (
+    Array.isArray(value) &&
+    value.length <= maxItems &&
+    value.every((entry) => typeof entry === 'string' && entry.length <= maxLength)
+  )
+}
+
+function hasDuplicates(values: readonly string[]): boolean {
+  return new Set(values).size !== values.length
+}
+
+function isStrictPatch(value: unknown): value is SkillPatch {
+  if (!isRecord(value)) return false
+  const allowed = new Set(['name', 'tagline', 'description', 'category', 'level'])
+  if (Object.keys(value).some((key) => !allowed.has(key))) return false
+
+  for (const key of ['name', 'tagline', 'description'] as const) {
+    const text = value[key]
+    if (text === undefined) continue
+    if (!isRecord(text)) return false
+    const locales = Object.keys(text)
+    if (locales.length === 0 || locales.some((locale) => locale !== 'en' && locale !== 'ar')) {
+      return false
+    }
+    if (!Object.values(text).every((entry) => isBoundedText(entry))) return false
+  }
+
+  if (value.category !== undefined && !categoryValue(value.category)) return false
+  if (value.level !== undefined && !levelValue(value.level)) return false
+  return true
+}
+
+function isStrictOverride(value: unknown): value is SkillOverride {
+  if (!isRecord(value)) return false
+  const allowed = new Set(['patch', 'deleted'])
+  if (Object.keys(value).some((key) => !allowed.has(key))) return false
+  return typeof value.deleted === 'boolean' && isStrictPatch(value.patch)
+}
+
+function isStrictLocalSkill(value: unknown, profileIds: ReadonlySet<string>): value is Skill {
+  if (!isRecord(value)) return false
+
+  const strings = ['id', 'slug', 'version', 'authorId', 'install', 'updatedAt'] as const
+  if (!strings.every((key) => isNonEmptyBounded(value[key]))) return false
+  if (!isValidIsoDate(value.updatedAt)) return false
+  if (!isBoundedText(value.content, MAX_SKILL_CONTENT)) return false
+  if (
+    !isStrictLocalized(value.name) ||
+    !isStrictLocalized(value.tagline) ||
+    !isStrictLocalized(value.description)
+  ) {
+    return false
+  }
+  if (!categoryValue(value.category) || !levelValue(value.level)) return false
+  if (!isStrictStringList(value.tags, MAX_TAGS)) return false
+  if (!isStrictStringList(value.compatibility, MAX_TAGS)) return false
+  if (
+    !Array.isArray(value.requirements) ||
+    value.requirements.length > MAX_REQUIREMENTS ||
+    !value.requirements.every((entry) => isStrictLocalized(entry))
+  ) {
+    return false
+  }
+
+  const rating = value.rating
+  const reviewCount = value.reviewCount
+  const usageCount = value.usageCount
+  const progress = value.progress
+  if (
+    typeof rating !== 'number' ||
+    !Number.isFinite(rating) ||
+    typeof reviewCount !== 'number' ||
+    !Number.isFinite(reviewCount) ||
+    typeof usageCount !== 'number' ||
+    !Number.isFinite(usageCount) ||
+    typeof progress !== 'number' ||
+    !Number.isFinite(progress)
+  ) {
+    return false
+  }
+  if (rating < 0 || rating > 5) return false
+  if (reviewCount < 0 || usageCount < 0) return false
+  if (progress < 0 || progress > 100) return false
+
+  const booleans = ['verified', 'featured', 'trending', 'isDemo'] as const
+  if (!booleans.every((key) => typeof value[key] === 'boolean')) return false
+
+  const authorId = value.authorId
+  return isNonEmptyBounded(authorId) && profileIds.has(authorId)
+}
+
+function isStrictReview(value: unknown): value is Review {
+  if (!isRecord(value)) return false
+  if (
+    !isNonEmptyBounded(value.id) ||
+    !isNonEmptyBounded(value.skillId) ||
+    !isNonEmptyBounded(value.authorId)
+  ) {
+    return false
+  }
+  const body = value.body
+  if (!isStrictLocalized(body)) return false
+  if (body.en.trim().length === 0 || body.ar.trim().length === 0) return false
+  const rating = value.rating
+  const helpfulCount = value.helpfulCount
+  if (typeof rating !== 'number' || !Number.isInteger(rating) || rating < 1 || rating > 5) {
+    return false
+  }
+  if (typeof helpfulCount !== 'number' || !Number.isInteger(helpfulCount) || helpfulCount < 0) {
+    return false
+  }
+  return isValidIsoDate(value.createdAt)
+}
+
+function byteLength(value: string): number {
+  if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(value).byteLength
+  return value.length
+}
+
 /**
  * Validate an imported workspace file before it replaces live state.
  * Unlike the forgiving localStorage restore path, import fails loudly on a
- * corrupt file and never partially applies it.
+ * corrupt file and never partially applies it. Every accepted field must be
+ * preserved exactly by `parseAppData`; otherwise the import is rejected.
  */
 export function validateAppDataImport(raw: string | null): AppDataImportResult {
   if (!raw || raw.trim().length === 0) return { ok: false, reason: 'empty' }
+  if (byteLength(raw) > MAX_IMPORT_BYTES) return { ok: false, reason: 'size' }
 
   let parsed: unknown
   try {
@@ -296,51 +540,102 @@ export function validateAppDataImport(raw: string | null): AppDataImportResult {
   const profile = parsed.profile
   const library = parsed.library
   if (!isRecord(profile) || !isRecord(library)) return { ok: false, reason: 'shape' }
-  if (!Number.isFinite(Number(profile.xp)) || !Number.isFinite(Number(profile.reputation))) {
-    return { ok: false, reason: 'shape' }
-  }
-  if (!isStringList(library.saved) || !isStringList(library.favorites)) {
-    return { ok: false, reason: 'shape' }
-  }
-  if (!isRecord(library.progress)) return { ok: false, reason: 'shape' }
-  if (parsed.overrides !== undefined && !isRecord(parsed.overrides)) {
+  if (
+    typeof profile.xp !== 'number' ||
+    !Number.isFinite(profile.xp) ||
+    profile.xp < 0 ||
+    typeof profile.reputation !== 'number' ||
+    !Number.isFinite(profile.reputation) ||
+    profile.reputation < 0
+  ) {
     return { ok: false, reason: 'shape' }
   }
 
   const localSkills = parsed.localSkills ?? []
-  if (!Array.isArray(localSkills) || !localSkills.every(isImportableLocalSkill)) {
-    return { ok: false, reason: 'shape' }
-  }
-
-  const ids = knownSkillIds(localSkills)
-  if (library.saved.some((id) => !ids.has(id)) || library.favorites.some((id) => !ids.has(id))) {
-    return { ok: false, reason: 'shape' }
-  }
+  if (!Array.isArray(localSkills)) return { ok: false, reason: 'shape' }
+  if (localSkills.length > MAX_LOCAL_SKILLS) return { ok: false, reason: 'limits' }
 
   const profileIds = new Set(demoProfiles.map((entry) => entry.id))
-  const reviews = parsed.reviews ?? []
-  if (!Array.isArray(reviews)) return { ok: false, reason: 'shape' }
-  for (const value of reviews) {
-    const review = parseReview(value)
-    if (!review) return { ok: false, reason: 'shape' }
-    if (!ids.has(review.skillId) || !profileIds.has(review.authorId)) {
+  if (!localSkills.every((value) => isStrictLocalSkill(value, profileIds))) {
+    return { ok: false, reason: 'shape' }
+  }
+
+  const localIds = localSkills.map((skill) => skill.id)
+  if (hasDuplicates(localIds)) return { ok: false, reason: 'shape' }
+  const demoIds = new Set(demoSkills.map((skill) => skill.id))
+  if (localIds.some((id) => demoIds.has(id))) return { ok: false, reason: 'shape' }
+
+  const saved = library.saved
+  const favorites = library.favorites
+  if (!isStringList(saved) || !isStringList(favorites)) {
+    return { ok: false, reason: 'shape' }
+  }
+  if (hasDuplicates(saved) || hasDuplicates(favorites)) {
+    return { ok: false, reason: 'shape' }
+  }
+  const progress = library.progress
+  if (!isRecord(progress)) return { ok: false, reason: 'shape' }
+
+  const ids = knownSkillIds(localSkills)
+  if (saved.some((id) => !ids.has(id)) || favorites.some((id) => !ids.has(id))) {
+    return { ok: false, reason: 'shape' }
+  }
+  for (const [id, value] of Object.entries(progress)) {
+    if (!ids.has(id) || typeof value !== 'number' || !Number.isFinite(value)) {
       return { ok: false, reason: 'shape' }
+    }
+    if (value < 0 || value > 100) return { ok: false, reason: 'shape' }
+  }
+
+  if (parsed.overrides !== undefined) {
+    if (!isRecord(parsed.overrides)) return { ok: false, reason: 'shape' }
+    for (const [id, value] of Object.entries(parsed.overrides)) {
+      if (!ids.has(id) || !isStrictOverride(value)) return { ok: false, reason: 'shape' }
     }
   }
 
-  if (parsed.reviewHelpfulIds !== undefined && !isStringList(parsed.reviewHelpfulIds)) {
+  const reviews = parsed.reviews ?? []
+  if (!Array.isArray(reviews)) return { ok: false, reason: 'shape' }
+  if (reviews.length > MAX_LOCAL_REVIEWS) return { ok: false, reason: 'limits' }
+  if (!reviews.every(isStrictReview)) return { ok: false, reason: 'shape' }
+
+  const reviewIds: string[] = []
+  const authorSkillKeys: string[] = []
+  const demoReviewIds = new Set(demoReviews.map((review) => review.id))
+  for (const review of reviews) {
+    if (!ids.has(review.skillId) || !profileIds.has(review.authorId)) {
+      return { ok: false, reason: 'shape' }
+    }
+    if (demoReviewIds.has(review.id)) return { ok: false, reason: 'shape' }
+    reviewIds.push(review.id)
+    authorSkillKeys.push(`${review.authorId}\u0000${review.skillId}`)
+  }
+  if (hasDuplicates(reviewIds) || hasDuplicates(authorSkillKeys)) {
     return { ok: false, reason: 'shape' }
+  }
+
+  if (parsed.reviewHelpfulIds !== undefined) {
+    if (!isStringList(parsed.reviewHelpfulIds)) return { ok: false, reason: 'shape' }
+    if (hasDuplicates(parsed.reviewHelpfulIds)) return { ok: false, reason: 'shape' }
+    const knownReviewIds = new Set([...demoReviewIds, ...reviewIds])
+    if (parsed.reviewHelpfulIds.some((id) => !knownReviewIds.has(id))) {
+      return { ok: false, reason: 'shape' }
+    }
   }
 
   return { ok: true, data: parseAppData(raw) }
 }
 
-export function saveAppData(storage: Pick<Storage, 'setItem'> | undefined, data: AppData): void {
-  if (!storage) return
+export function saveAppData(
+  storage: Pick<Storage, 'setItem'> | undefined,
+  data: AppData,
+): boolean {
+  if (!storage) return false
   try {
     storage.setItem(APP_DATA_KEY, JSON.stringify(data))
+    return true
   } catch {
-    /* quota or private mode: the UI keeps working in memory */
+    return false
   }
 }
 
@@ -517,6 +812,26 @@ export function resolveSkills(state: AppData): Skill[] {
     if (override?.deleted) return []
     return [override ? applyPatch(skill, override.patch) : skill]
   })
+}
+
+/**
+ * Reviews whose skill is still visible. A deleted skill must disappear from
+ * Community and Analytics immediately; keeping its reviews would expose content
+ * the user believes is gone and would inflate review metrics.
+ */
+function visibleSkillIds(state: AppData): Set<string> {
+  return new Set(resolveSkills(state).map((skill) => skill.id))
+}
+
+export function resolveReviews(state: AppData): Review[] {
+  const visibleIds = visibleSkillIds(state)
+  return allReviews(state.reviews).filter((review) => visibleIds.has(review.skillId))
+}
+
+/** Local-only reviews for metrics that must not count hidden skills. */
+export function resolveLocalReviews(state: AppData): Review[] {
+  const visibleIds = visibleSkillIds(state)
+  return state.reviews.filter((review) => visibleIds.has(review.skillId))
 }
 
 export function resolveProfile(state: AppData): UserProfile {

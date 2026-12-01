@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { Sidebar } from '@/app/Sidebar'
+import { StorageBanner } from '@/app/StorageBanner'
 import { Topbar } from '@/app/Topbar'
 import { PointerGlow } from '@/components/motion/PointerGlow'
 import { useLocalStorage } from '@/hooks/useLocalStorage'
@@ -112,6 +113,8 @@ export function AppShell() {
         )}
       >
         <Topbar onOpenMobile={() => setMobileOpen(true)} />
+
+        <StorageBanner />
 
         <main ref={mainRef} id="main-content" tabIndex={-1} className="flex-1">
           <Outlet />

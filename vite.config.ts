@@ -42,9 +42,10 @@ export default defineConfig({
     css: false,
     restoreMocks: true,
     // The suite renders the full provider stack and a 24-card catalog; slower
-    // mobile hardware needs headroom and fewer parallel workers.
-    testTimeout: 30000,
-    hookTimeout: 30000,
+    // mobile hardware needs headroom and fewer parallel workers. Interaction
+    // tests that take ~11s alone can exceed 30s under contention, so keep 60s.
+    testTimeout: 60000,
+    hookTimeout: 60000,
     maxWorkers: 2,
   },
 })
