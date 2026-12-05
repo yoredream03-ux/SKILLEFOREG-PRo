@@ -3,7 +3,7 @@
 **Date:** 2026-12-04  
 **Branch:** `feat/skillforge-os-v5`  
 **HEAD:** `3f22096` (14 local commits, no upstream)  
-**Remote:** `origin` → `https://github.com/yoredream03-ux/SKILLEFOREG-PRO.git`  
+**Remote:** `origin` → `https://github.com/yoredream03-ux/SKILLFORGE-PRO.git`  
 **Rule followed:** no push, reset, force-push or file deletion was performed.
 
 ---

@@ -8,7 +8,7 @@ desktops.
 > GitHub Pages base-path build all pass. This is a polished local-first demo — there is no backend,
 > auth, payments or cloud sync. Demo/local data is labelled in the UI.
 >
-> **Live site (after publishing):** <https://yoredream03-ux.github.io/SKILLEFOREG-PRO/>
+> **Live site (after publishing):** <https://yoredream03-ux.github.io/SKILLFORGE-PRO/>
 
 Android/Capacitor files are retained for historical reference only and are **not** part of this
 website release. No APK is built, installed or documented here.
@@ -31,7 +31,7 @@ npm run dev
   الإعدادات · الإشعارات والمساعدة (صفحتان نائبتان معلَّمتان `Roadmap · Planned`).
 - **الاختبارات:** `npm test` — 206 اختباراً في 30 ملفاً.
 - **التحقق الكامل:** `npm run verify` — أنواع + lint + اختبارات + تباين + بناء.
-- **بناء GitHub Pages:** `npm run build:pages` — يضبط مسار `/SKILLEFOREG-PRO/` تلقائياً.
+- **بناء GitHub Pages:** `npm run build:pages` — يضبط مسار `/SKILLFORGE-PRO/` تلقائياً.
 
 دليل النشر خطوة بخطوة: [`docs/github-pages-deployment.md`](./docs/github-pages-deployment.md).
 
@@ -84,8 +84,8 @@ To preview the GitHub Pages build locally with the same base path:
 
 ```bash
 npm run build:pages
-VITE_BASE_PATH=/SKILLEFOREG-PRO/ npm run preview
-# open http://127.0.0.1:4173/SKILLEFOREG-PRO/
+VITE_BASE_PATH=/SKILLFORGE-PRO/ npm run preview
+# open http://127.0.0.1:4173/SKILLFORGE-PRO/
 ```
 
 ## Project structure
@@ -163,7 +163,7 @@ correct project-site base path and deploys the `dist/` artifact through GitHub A
 1. Push the website to the `main` branch.
 2. In **Settings → Pages**, set **Source** to **GitHub Actions**.
 3. The workflow runs automatically. The site appears at
-   <https://yoredream03-ux.github.io/SKILLEFOREG-PRO/>.
+   <https://yoredream03-ux.github.io/SKILLFORGE-PRO/>.
 
 Full runbook, local checks and troubleshooting:
 [`docs/github-pages-deployment.md`](./docs/github-pages-deployment.md).

@@ -6,7 +6,7 @@
 **Prepared:** 2026-12-03 · **Updated:** 2026-12-04
 
 > 2026-12-04 update: a Git remote now exists
-> (`origin` → `yoredream03-ux/SKILLEFOREG-PRO`) but its `main` has an unrelated one-commit history;
+> (`origin` → `yoredream03-ux/SKILLFORGE-PRO`) but its `main` has an unrelated one-commit history;
 > see `docs/release-readiness-2026-12-04.md` before pushing. `public/_headers` now also contains
 > CSP, HSTS, COOP, `X-Frame-Options: DENY`, `nosniff` and referrer/permissions policies. Node 22+
 > is required (Capacitor CLI 8). No deploy was run.

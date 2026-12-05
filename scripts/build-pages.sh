@@ -21,7 +21,7 @@ if [ -z "$owner" ] || [ -z "$repo" ]; then
 fi
 
 owner="${owner:-yoredream03-ux}"
-repo="${repo:-SKILLEFOREG-PRO}"
+repo="${repo:-SKILLFORGE-PRO}"
 
 if [ "$repo" = "$owner.github.io" ]; then
   base="/"

@@ -2,9 +2,9 @@
 
 This runbook publishes the SkillForge OS V5 website as a static GitHub Pages project site:
 
-**https://yoredream03-ux.github.io/SKILLEFOREG-PRO/**
+**https://yoredream03-ux.github.io/SKILLFORGE-PRO/**
 
-The repository is `yoredream03-ux/SKILLEFOREG-PRO`, so the Vite base path is `/SKILLEFOREG-PRO/`.
+The repository is `yoredream03-ux/SKILLFORGE-PRO`, so the Vite base path is `/SKILLFORGE-PRO/`.
 `npm run build:pages` detects the repository name automatically and applies that base path. For a
 user/organisation site named `<owner>.github.io`, it automatically uses `/` instead.
 
@@ -39,23 +39,23 @@ npm run build:pages     # base-path build + 404 + sitemap + artifact verificatio
 ```
 GitHub Pages build
   site: https://yoredream03-ux.github.io
-  base: /SKILLEFOREG-PRO/
+  base: /SKILLFORGE-PRO/
 ...
-pages build verification passed: 34 checks (base /SKILLEFOREG-PRO/)
+pages build verification passed: 34 checks (base /SKILLFORGE-PRO/)
 ```
 
 Preview the exact Pages build:
 
 ```bash
-VITE_BASE_PATH=/SKILLEFOREG-PRO/ npm run preview
-# open http://127.0.0.1:4173/SKILLEFOREG-PRO/
+VITE_BASE_PATH=/SKILLFORGE-PRO/ npm run preview
+# open http://127.0.0.1:4173/SKILLFORGE-PRO/
 ```
 
 Check a deep link and the fallback:
 
 ```bash
-curl -I http://127.0.0.1:4173/SKILLEFOREG-PRO/marketplace
-curl -I http://127.0.0.1:4173/SKILLEFOREG-PRO/404.html
+curl -I http://127.0.0.1:4173/SKILLFORGE-PRO/marketplace
+curl -I http://127.0.0.1:4173/SKILLFORGE-PRO/404.html
 ```
 
 ## 3. Commit and push (requires your approval)
@@ -106,7 +106,7 @@ git push --force-with-lease origin main
 
 ## 4. Enable GitHub Pages
 
-1. Open **https://github.com/yoredream03-ux/SKILLEFOREG-PRO/settings/pages**.
+1. Open **https://github.com/yoredream03-ux/SKILLFORGE-PRO/settings/pages**.
 2. Under **Build and deployment → Source**, select **GitHub Actions**.
 3. Save. No branch/folder selection is needed; the workflow uploads the artifact.
 
@@ -125,22 +125,22 @@ Wait for both jobs (`build` and `deploy`) to turn green. The deployment URL is s
 
 ## 6. Verify the live site
 
-Open <https://yoredream03-ux.github.io/SKILLEFOREG-PRO/> and check:
+Open <https://yoredream03-ux.github.io/SKILLFORGE-PRO/> and check:
 
 - The home page loads with styles and icons (no blank screen).
 - Navigation works: Marketplace, My Skills, Builder, Community, Analytics, Copy, Settings.
 - A deep link loads directly, e.g.
-  <https://yoredream03-ux.github.io/SKILLEFOREG-PRO/marketplace>.
+  <https://yoredream03-ux.github.io/SKILLFORGE-PRO/marketplace>.
 - An unknown path renders the in-app 404, e.g.
-  <https://yoredream03-ux.github.io/SKILLEFOREG-PRO/does-not-exist>.
-- `https://yoredream03-ux.github.io/SKILLEFOREG-PRO/sitemap.xml` and `robots.txt` return 200.
+  <https://yoredream03-ux.github.io/SKILLFORGE-PRO/does-not-exist>.
+- `https://yoredream03-ux.github.io/SKILLFORGE-PRO/sitemap.xml` and `robots.txt` return 200.
 - Browser devtools show no failed asset requests.
 
 ## 7. Troubleshooting
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| Blank page, asset 404s | Wrong base path | Re-run `npm run build:pages`; confirm the log prints `base: /SKILLEFOREG-PRO/` |
+| Blank page, asset 404s | Wrong base path | Re-run `npm run build:pages`; confirm the log prints `base: /SKILLFORGE-PRO/` |
 | Deep link shows GitHub's 404 | `dist/404.html` missing | Ensure the build ran `scripts/create-404.mjs`; check the artifact |
 | `404.html` loads but the app shows 404 for a valid route | Router basename missing | Confirm `src/App.tsx` passes `import.meta.env.BASE_URL` |
 | Workflow cannot deploy | Pages source is not “GitHub Actions” | Change it in **Settings → Pages** |

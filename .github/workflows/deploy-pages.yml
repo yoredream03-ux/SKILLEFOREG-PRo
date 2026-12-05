@@ -38,6 +38,10 @@ jobs:
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
+        with:
+          # Enable Pages (build type: workflow) on first run so the deploy does
+          # not fail when the repository has no Pages site configured yet.
+          enablement: true
 
       - name: Build static site
         run: npm run build:pages

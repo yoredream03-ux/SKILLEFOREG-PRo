@@ -32,8 +32,8 @@ function upsertCanonical(url: string) {
 
 /**
  * Prefix an app-relative path with Vite's base path. On GitHub Pages the app
- * lives under `/SKILLEFOREG-PRO/`, so a canonical for `/marketplace` must be
- * `/SKILLEFOREG-PRO/marketplace`. The base is `/` for other hosts.
+ * lives under `/SKILLFORGE-PRO/`, so a canonical for `/marketplace` must be
+ * `/SKILLFORGE-PRO/marketplace`. The base is `/` for other hosts.
  */
 function withBase(path: string): string {
   if (!path.startsWith('/')) return path
