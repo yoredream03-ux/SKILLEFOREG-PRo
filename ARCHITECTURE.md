@@ -45,6 +45,7 @@ main.tsx
 | State | `src/store` | Persisted `AppData`, reducer, import validation, provider |
 | Domain types | `src/types/domain.ts` | `Skill`, `Review`, `UserProfile`, taxonomy unions |
 | Demo data | `src/data` | 24 skills, profiles and reviews used as the labelled demo catalogue |
+| Native shell | `android/`, `capacitor.config.ts`, `scripts/build-android.sh` | Wraps the same `dist/` output in a Capacitor 8 Android WebView; no remote URL or backend |
 
 Rules of thumb:
 
@@ -196,6 +197,9 @@ on `useSyncExternalStore`, so it stays correct in concurrent rendering.
 - `localStorage` access is wrapped; quota/private-mode failures degrade to in-memory state with a
   visible warning instead of silent loss.
 - Imported JSON is validated and bounded before it reaches state or `Intl` formatting.
+- Deployment headers (`public/_headers`, `vercel.json`) enforce CSP (including the hash of the
+  pre-paint inline script), `frame-ancestors`/`X-Frame-Options: DENY`, HSTS, COOP, `nosniff` and
+  restrictive referrer/permissions policies.
 
 ## 14. Testing strategy
 
@@ -206,7 +210,7 @@ on `useSyncExternalStore`, so it stays correct in concurrent rendering.
   marketplace filters, library, Builder editing/import/backup, settings import/reset/restore,
   storage corruption/save failure, copy-text fallbacks and the QA route sweep.
 - `tests/setup.ts` supplies `matchMedia`, cleans up React trees and clears storage between tests.
-- Current suite: **200 tests in 29 files**.
+- Current suite: **206 tests in 30 files**.
 
 `npm run verify` is the release gate: typecheck → lint → tests → contrast audit → production build.
 
@@ -223,3 +227,18 @@ E2E (Playwright) is intentionally deferred because it is unreliable under Termux
 | New language | Add dictionaries, extend `Locale`, add a `LOCALES` entry, add an RTL test |
 | Rebrand | `src/lib/env.ts`, `index.html`, `public/favicon.svg`, tokens in `src/styles/index.css` |
 | Auth | Add a provider next to theme/i18n, guard routes with a layout route |
+
+## 16. Native Android shell (Capacitor)
+
+- `capacitor.config.ts` defines `appId: com.skillforge.os`, `appName: SkillForge OS` and
+  `webDir: dist`. The app loads the bundled assets over `https://localhost`; there is **no remote
+  URL**, so the native app also works offline.
+- `android/` is a standard Capacitor 8 project (AGP 8.13, Gradle 8.14.3, compile/target SDK 36,
+  minSdk 24). Generated folders (`android/app/build`, `.gradle`, copied web assets and
+  `local.properties`) are gitignored.
+- `scripts/build-android.sh` runs `npm run build` → `cap sync android` → Gradle. It auto-selects an
+  aarch64 AAPT2 when present in Termux; desktop and CI builds use the SDK's default AAPT2.
+- Branding lives in `public/` (PWA icons) and `android/app/src/main/res/` (adaptive launcher icons,
+  splash screens, dark status/navigation bars).
+- `.github/workflows/android.yml` builds and verifies the debug APK on Ubuntu and uploads it as an
+  artifact. Release signing with a real keystore is intentionally left to the owner.

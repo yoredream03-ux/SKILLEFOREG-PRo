@@ -437,7 +437,7 @@ export function builderSkillToSkill(skill: BuilderSkill, authorId: string): Skil
     install: `/skills/${slugify(skill.meta.slug || skill.meta.name.en)}`,
     content: file?.content ?? '',
     updatedAt: skill.updatedAt.slice(0, 10),
-    isDemo: true,
+    isDemo: false,
     ownedByUser: true,
     progress: 0,
   }

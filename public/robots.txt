@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
 
-# Sitemap placeholder — replace the host when the app is deployed.
-# Sitemap: https://example.com/sitemap.xml
+# The sitemap line is generated at build time by scripts/generate-sitemap.mjs
+# for the host being deployed (GitHub Pages by default).

@@ -40,6 +40,14 @@ describe('analytics', () => {
     expect(
       screen.getByText('Publish a skill from the Builder to see it here.'),
     ).toBeInTheDocument()
+
+    const weeklyList = screen.getByRole('list', {
+      name: 'Weekly local review counts for the last 12 weeks',
+    })
+    expect(within(weeklyList).getAllByRole('listitem')).toHaveLength(12)
+
+    const ratingList = screen.getByRole('list', { name: 'Review counts by star rating' })
+    expect(within(ratingList).getAllByRole('listitem')).toHaveLength(5)
   })
 })
 

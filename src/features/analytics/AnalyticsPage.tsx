@@ -90,57 +90,78 @@ function ActivityChart({
   const max = Math.max(1, ...points.map((point) => point.count))
 
   return (
-    <div className="flex h-44 items-end gap-1" role="img" aria-label={label}>
-      {points.map((point, index) => {
-        const height = point.count === 0 ? 2 : Math.max(6, (point.count / max) * 100)
-        return (
-          <div key={point.startIso} className="flex h-full min-w-0 flex-1 flex-col justify-end gap-1">
-            <span className="text-center text-[9px] font-semibold tabular-nums text-muted">
-              {point.count > 0 ? point.count : ''}
-            </span>
-            <div
-              aria-label={barLabel(point.count, point.startIso)}
-              className={cn(
-                'w-full rounded-t-md transition-[height] duration-500 ease-out',
-                point.count > 0 ? 'bg-primary/80' : 'bg-surface-muted',
-              )}
-              style={{ height: `${height}%` }}
-            />
-            <span className="truncate text-center text-[9px] text-muted">
-              {index % 3 === 0 ? formatMonthDay(locale, point.startIso) : ''}
-            </span>
-          </div>
-        )
-      })}
+    <div>
+      <div className="flex h-44 items-end gap-1" aria-hidden="true">
+        {points.map((point, index) => {
+          const height = point.count === 0 ? 2 : Math.max(6, (point.count / max) * 100)
+          return (
+            <div key={point.startIso} className="flex h-full min-w-0 flex-1 flex-col justify-end gap-1">
+              <span className="text-center text-[9px] font-semibold tabular-nums text-muted">
+                {point.count > 0 ? point.count : ''}
+              </span>
+              <div
+                className={cn(
+                  'w-full rounded-t-md transition-[height] duration-500 ease-out',
+                  point.count > 0 ? 'bg-primary/80' : 'bg-surface-muted',
+                )}
+                style={{ height: `${height}%` }}
+              />
+              <span className="truncate text-center text-[9px] text-muted">
+                {index % 3 === 0 ? formatMonthDay(locale, point.startIso) : ''}
+              </span>
+            </div>
+          )
+        })}
+      </div>
+      <ul className="sr-only" aria-label={label}>
+        {points.map((point) => (
+          <li key={point.startIso}>{barLabel(point.count, point.startIso)}</li>
+        ))}
+      </ul>
     </div>
   )
 }
 
-function RatingChart({ buckets, label }: { readonly buckets: readonly RatingBucket[]; readonly label: string }) {
+function RatingChart({
+  buckets,
+  label,
+  barLabel,
+}: {
+  readonly buckets: readonly RatingBucket[]
+  readonly label: string
+  readonly barLabel: (count: number, rating: number) => string
+}) {
   const max = Math.max(1, ...buckets.map((bucket) => bucket.count))
 
   return (
-    <div className="flex h-40 items-end gap-2" role="img" aria-label={label}>
-      {buckets.map((bucket) => (
-        <div key={bucket.rating} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-          <span className="text-[10px] font-semibold tabular-nums text-muted">
-            {bucket.count > 0 ? bucket.count : '0'}
-          </span>
-          <div className="flex w-full flex-1 items-end">
-            <div
-              className={cn(
-                'w-full rounded-t-md transition-[height] duration-500 ease-out',
-                bucket.count > 0 ? 'bg-warning/80' : 'bg-surface-muted',
-              )}
-              style={{ height: `${bucket.count === 0 ? 2 : Math.max(6, (bucket.count / max) * 100)}%` }}
-            />
+    <div>
+      <div className="flex h-40 items-end gap-2" aria-hidden="true">
+        {buckets.map((bucket) => (
+          <div key={bucket.rating} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
+            <span className="text-[10px] font-semibold tabular-nums text-muted">
+              {bucket.count > 0 ? bucket.count : '0'}
+            </span>
+            <div className="flex w-full flex-1 items-end">
+              <div
+                className={cn(
+                  'w-full rounded-t-md transition-[height] duration-500 ease-out',
+                  bucket.count > 0 ? 'bg-warning/80' : 'bg-surface-muted',
+                )}
+                style={{ height: `${bucket.count === 0 ? 2 : Math.max(6, (bucket.count / max) * 100)}%` }}
+              />
+            </div>
+            <span className="flex items-center gap-0.5 text-[10px] font-semibold text-muted">
+              {bucket.rating}
+              <Star className="size-2.5 fill-warning text-warning" aria-hidden="true" />
+            </span>
           </div>
-          <span className="flex items-center gap-0.5 text-[10px] font-semibold text-muted">
-            {bucket.rating}
-            <Star className="size-2.5 fill-warning text-warning" aria-hidden="true" />
-          </span>
-        </div>
-      ))}
+        ))}
+      </div>
+      <ul className="sr-only" aria-label={label}>
+        {buckets.map((bucket) => (
+          <li key={bucket.rating}>{barLabel(bucket.count, bucket.rating)}</li>
+        ))}
+      </ul>
     </div>
   )
 }
@@ -271,7 +292,11 @@ export function AnalyticsPage() {
             subtitle={t('analytics.charts.ratings.subtitle')}
             badge={t('analytics.metric.reviewCount', { count: reviews.length })}
           />
-          <RatingChart buckets={histogram} label={t('analytics.charts.ratings.aria')} />
+          <RatingChart
+            buckets={histogram}
+            label={t('analytics.charts.ratings.aria')}
+            barLabel={(count, rating) => t('analytics.charts.ratings.bar', { count, rating })}
+          />
           <p className="text-[10px] text-muted">{t('analytics.charts.ratings.demoNote')}</p>
         </Card>
 

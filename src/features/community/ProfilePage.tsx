@@ -42,6 +42,8 @@ export function ProfilePage() {
   useSEO({
     title: `${profile?.displayName ?? t('community.profile.notFoundTitle')} — SkillForge OS`,
     description: profile?.bio[locale] ?? t('community.profile.notFoundBody'),
+    // Missing demo profiles are not real pages; keep them out of search indexes.
+    noindex: !profile,
   })
 
   if (!profile) {

@@ -59,14 +59,16 @@ Vitest 3.2 + Testing Library + jsdom · ESLint 9 (flat) + jsx-a11y + react-hooks
 | --- | --- |
 | الفرع | `feat/skillforge-os-v5` |
 | الأساس | `f668623` (توثيق Phase 8) فوق `f599102` (Phase 7) فوق `7a21ea5` (Phase 6) فوق `5412d6b` (Phase 5) فوق `5bde7ab` (Phase 4) فوق `1facb7c` (Phase 3) فوق `75fe221` (Phase 2) فوق `2b03c5b` (Phase 1) فوق `e604a66` (Phase 0) |
-| شجرة العمل | تقوية Phase 2 (MP-200–MP-205) — **غير مُودعة بعد** |
-| اعتماديات | 4 runtime / 18 dev — **بلا إضافات** |
+| شجرة العمل | تحضير الإصدار + Capacitor/Android (2026-12-04) — **غير مُودعة بعد** |
+| اعتماديات | 6 runtime / 19 dev — Capacitor 8.6.3 + `tar` override آمن |
 | typecheck | ✅ 0 أخطاء |
-| lint | ✅ 0 تحذيرات |
-| tests | ✅ 200/200 في 29 ملفاً (169 أساسية + 31 اختبار تقوية جديد) |
-| build | ✅ CSS 76.01KB (13.07KB gzip) · app JS 360.74KB (94.11KB gzip) · vendor 314.91KB (100.23KB gzip) |
-| prod preview | ✅ فحص آلي بعد التقوية: 15 مساراً + 3 أصول → HTTP 200 (`sweep-failures:0`) |
+| lint | ✅ 0 تحذيرات/أخطاء (مع استثناء `android/**` المولّد) |
+| tests | ✅ 206/206 في 30 ملفاً |
+| build | ✅ CSS 76.01KB (13.07KB gzip) · app JS 362.13KB (94.55KB gzip) · vendor 314.91KB (100.23KB gzip) |
+| prod preview | ✅ فحص آلي: 15 مساراً + 3 أصول → HTTP 200 (`sweep-failures:0`) |
+| Android APK | ✅ `app-debug.apk` 4.6MB · `com.skillforge.os` · minSdk 24/target 36 · v2 signature · zipalign ✅ |
 | بوابة التحقق | `npm run verify` = typecheck + lint + test + audit:contrast + build |
+| npm audit | ✅ 0 vulnerabilities (بعد `overrides.tar = ^8.1.2`) |
 
 ### ما أُنجز في تقوية Phase 2 (MP-200–MP-205)
 
@@ -97,6 +99,30 @@ Vitest 3.2 + Testing Library + jsdom · ESLint 9 (flat) + jsx-a11y + react-hooks
   `backup-restore` (4، منها إلغاء الحذف) · `backup` (5، منها حجم UTF-8 وعدّ الحذف الجزئي) ·
   اختبار حجم زائد واسم ملف في `analytics-settings` · أربعة اختبارات نسخ مسودات في `builder`
   (منها إلغاء الحذف).
+
+### تحضير الإصدار + Android (2026-12-04)
+
+- **اتساق البيانات:** `resolveProfile` يحسب `publishedSkills` من المهارات المرئية فعلاً (بما فيها
+  المنشورة محلياً)، والمهارات المنشورة من المنشئ تحمل `isDemo: false`.
+- **مزامنة التبويبات:** `AppDataProvider` و`useBuilderWorkspace` يستمعان إلى `storage` ويتبنّيان
+  تغييرات تبويب آخر دون الكتابة فوقها. اختبارات جديدة في `tests/cross-tab-sync.test.tsx`.
+- **أمان النشر:** CSP (مع hash السكربت المضمّن)، `X-Frame-Options: DENY`، HSTS، COOP،
+  `nosniff`، Referrer/Permissions Policies في `public/_headers` و`vercel.json`.
+- **الهوية:** أيقونات PWA (192/512/maskable/apple-touch)، أيقونات Android التكيفية، وشاشات
+  بدء داكنة بهوية SkillForge بدل شعار Capacitor/Nova.
+- **Capacitor 8.6.3:** `capacitor.config.ts` + مشروع `android/` (`com.skillforge.os`, minSdk 24,
+  target 36). سكربت `scripts/build-android.sh` يبني الويب ويزامن ثم يبني APK، ويكتشف AAPT2
+  aarch64 تلقائياً في Termux.
+- **التحقق من APK:** `app-debug.apk` (4.6MB) موقّع v2 ومحاذى zipalign، و`aapt dump badging`
+  يؤكد `launchable-activity='com.skillforge.os.MainActivity'`.
+- **CI:** `.github/workflows/ci.yml` (typecheck/lint/test/contrast/build) و
+  `.github/workflows/android.yml` (بناء APK على Ubuntu + رفعه كـ artifact).
+- **التبعيات:** `overrides.tar = ^8.1.2` يعالج تحذير `node-tar` العالي؛ `npm audit` = 0.
+- **Git:** الفرع المحلي 14+ commit بلا upstream. `origin/main` (`eba9b3a`) تاريخ غير مرتبط
+  (README بسطر واحد)، لذا الدفع يحتاج قراراً صريحاً (force-push أو فرع جديد/PR). لم يُنفّذ أي
+  push/reset/حذف.
+- **المتبقي:** لمسة تأكيد التثبيت على الجهاز، بنود QA الحقيقية (TalkBack/360px/RTL المرئي/الحافظة)،
+  وقرار نشر GitHub/Cloudflare.
 
 ### ما أُنجز في Phase 8
 
@@ -249,7 +275,7 @@ src/
   store/    appData.ts · AppDataProvider.tsx · keys.ts
   styles/   index.css (توكنز V5 + motion utilities + reduced-motion يدوي)
   types/    domain.ts
-tests/      200 اختباراً في 29 ملفاً: qa · shell · overview · marketplace · library · builder · builder-store · builder-backups · markdown · reviews · community · analytics · workspace-import · analytics-settings · import-hardening · storage-recovery · backup · backup-restore · rank · appData · i18n · tabs · star-rating · copy-text · clipboard · date · text + legacy suites
+tests/      206 اختباراً في 30 ملفاً: qa · shell · overview · marketplace · library · builder · builder-store · builder-backups · markdown · reviews · community · analytics · workspace-import · analytics-settings · import-hardening · storage-recovery · backup · backup-restore · rank · appData · i18n · tabs · star-rating · copy-text · clipboard · date · text · cross-tab-sync + legacy suites
 ```
 
 **البنية المستهدفة لـ V5** (app/features/data/store/types) موثّقة في `docs/phase-0-audit.md §7`.

@@ -90,9 +90,16 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   )
 
   const latestData = useRef(data)
+  /** Skip the write caused by a storage event from another tab. */
+  const remoteUpdate = useRef(false)
 
   useEffect(() => {
     latestData.current = data
+
+    if (remoteUpdate.current) {
+      remoteUpdate.current = false
+      return
+    }
 
     // Keep the unreadable payload intact until the user actually changes
     // something. Checking reference equality also makes the guard safe under
@@ -106,6 +113,28 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     setSaveStatus(ok ? 'saved' : 'error')
     if (ok) setLastSavedAt(Date.now())
   }, [blockedInitialSave, data, initialLoad.data, initialLoad.raw, storage])
+
+  // Mirror workspace changes made in another tab instead of letting the last
+  // writer silently overwrite the other tab's library, reviews or skills.
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+
+    function handleStorage(event: StorageEvent) {
+      if (event.key !== APP_DATA_KEY || event.newValue === null) return
+
+      const next = loadAppDataResult(storage)
+      if (next.status !== 'ok') return
+      if (JSON.stringify(next.data) === JSON.stringify(latestData.current)) return
+
+      remoteUpdate.current = true
+      latestData.current = next.data
+      setLoadStatus('ok')
+      dispatch({ type: 'data/replace', data: next.data })
+    }
+
+    window.addEventListener('storage', handleStorage)
+    return () => window.removeEventListener('storage', handleStorage)
+  }, [storage])
 
   const retrySave = useCallback(() => {
     const ok = saveAppData(storage, latestData.current)

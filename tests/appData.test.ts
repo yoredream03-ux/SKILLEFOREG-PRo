@@ -22,6 +22,14 @@ describe('app data defaults and parsing', () => {
     expect(resolveProfile(data).rank).toBe('gold')
   })
 
+  it('derives the published count from visible authored skills', () => {
+    const data = createDefaultData()
+    const authored = resolveSkills(data).filter(
+      (skill) => skill.authorId === resolveProfile(data).id,
+    )
+    expect(resolveProfile(data).publishedSkills).toBe(authored.length)
+  })
+
   it('falls back to defaults for invalid JSON, wrong versions and unknown ids', () => {
     expect(parseAppData('{not json').schemaVersion).toBe(1)
     expect(parseAppData(JSON.stringify({ schemaVersion: 2 })).profile.xp).toBe(3420)

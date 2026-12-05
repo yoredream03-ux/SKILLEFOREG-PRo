@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
+  BUILDER_KEY,
   loadBuilderWorkspaceResult,
   preserveBuilderRecovery,
   saveBuilderWorkspace,
@@ -50,9 +51,16 @@ export function useBuilderWorkspace(): BuilderWorkspaceApi {
   )
 
   const latestWorkspace = useRef(workspace)
+  /** Skip the write caused by a storage event from another tab. */
+  const remoteUpdate = useRef(false)
 
   useEffect(() => {
     latestWorkspace.current = workspace
+
+    if (remoteUpdate.current) {
+      remoteUpdate.current = false
+      return
+    }
 
     // Preserve unreadable drafts until the user edits or replaces them.
     // Reference equality also covers StrictMode's double effect invocation.
@@ -63,6 +71,27 @@ export function useBuilderWorkspace(): BuilderWorkspaceApi {
 
     setSaveStatus(saveBuilderWorkspace(storage, workspace) ? 'saved' : 'error')
   }, [blockedInitialSave, initialLoad.raw, initialLoad.workspace, storage, workspace])
+
+  // Adopt draft changes written by another tab instead of overwriting them.
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+
+    function handleStorage(event: StorageEvent) {
+      if (event.key !== BUILDER_KEY || event.newValue === null) return
+
+      const next = loadBuilderWorkspaceResult(storage)
+      if (next.status !== 'ok') return
+      if (JSON.stringify(next.workspace) === JSON.stringify(latestWorkspace.current)) return
+
+      remoteUpdate.current = true
+      latestWorkspace.current = next.workspace
+      setLoadStatus('ok')
+      setWorkspaceState(next.workspace)
+    }
+
+    window.addEventListener('storage', handleStorage)
+    return () => window.removeEventListener('storage', handleStorage)
+  }, [storage])
 
   const setWorkspace = useCallback(
     (updater: (current: BuilderWorkspace) => BuilderWorkspace) => {

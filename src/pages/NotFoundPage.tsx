@@ -5,7 +5,7 @@ import { useSEO } from '@/hooks/useSEO'
 
 export function NotFoundPage() {
   const { t } = useI18n()
-  useSEO({ title: t('notFound.title'), description: t('notFound.body'), path: '/404' })
+  useSEO({ title: t('notFound.title'), description: t('notFound.body'), noindex: true })
 
   return (
     <Container className="flex min-h-[70dvh] flex-col items-center justify-center gap-4 py-16 text-center">

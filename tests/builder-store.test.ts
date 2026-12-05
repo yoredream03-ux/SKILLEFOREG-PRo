@@ -122,6 +122,7 @@ describe('builder workspace', () => {
     expect(published.slug).toBe('research-synthesizer')
     expect(published.content).toContain('Grounded answers only.')
     expect(published.ownedByUser).toBe(true)
+    expect(published.isDemo).toBe(false)
     expect(published.rating).toBe(0)
     expect(isPublishedEqual(draft, published)).toBe(true)
 

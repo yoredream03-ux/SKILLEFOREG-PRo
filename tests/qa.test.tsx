@@ -145,3 +145,38 @@ describe('honest placeholders', () => {
     expect(screen.getByText('Roadmap · Planned')).toBeInTheDocument()
   })
 })
+
+describe('404 SEO', () => {
+  it('marks unknown routes noindex and removes the canonical link', async () => {
+    renderApp('/this-route-does-not-exist')
+    await screen.findByRole('heading', { level: 1, name: 'This page went missing' })
+
+    expect(document.head.querySelector('meta[name="robots"]')).toHaveAttribute(
+      'content',
+      'noindex, follow',
+    )
+    expect(document.head.querySelector('link[rel="canonical"]')).toBeNull()
+  })
+
+  it('keeps normal routes indexable with a canonical URL', async () => {
+    renderApp('/')
+    await screen.findByRole('heading', { level: 1, name: 'Welcome back, Hakim' })
+
+    expect(document.head.querySelector('meta[name="robots"]')).toHaveAttribute(
+      'content',
+      'index, follow',
+    )
+    expect(document.head.querySelector('link[rel="canonical"]')).not.toBeNull()
+  })
+
+  it('marks a missing community profile noindex', async () => {
+    renderApp('/community/this-profile-does-not-exist')
+    await screen.findByRole('heading', { level: 1, name: 'Profile not found' })
+
+    expect(document.head.querySelector('meta[name="robots"]')).toHaveAttribute(
+      'content',
+      'noindex, follow',
+    )
+    expect(document.head.querySelector('link[rel="canonical"]')).toBeNull()
+  })
+})

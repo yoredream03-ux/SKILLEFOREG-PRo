@@ -836,7 +836,10 @@ export function resolveLocalReviews(state: AppData): Review[] {
 
 export function resolveProfile(state: AppData): UserProfile {
   const base = demoProfiles.find((entry) => entry.id === currentProfileId) ?? demoProfiles[0]
-  return { ...base, xp: state.profile.xp, reputation: state.profile.reputation }
+  // Keep the summary card coherent with Profile/Analytics: count only skills
+  // that are actually visible in this workspace (including local publishes).
+  const publishedSkills = resolveSkills(state).filter((skill) => skill.authorId === base.id).length
+  return { ...base, xp: state.profile.xp, reputation: state.profile.reputation, publishedSkills }
 }
 
 export function deletedSkillCount(state: AppData): number {
